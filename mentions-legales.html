@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <script src="/theme/theme.js"></script>
+  <script src="/js/theme-words.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mentions légales · {{marque}}</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    /* Override de styles.css (qui centre le body en flex pour le format mobile) */
+    html, body {
+      display: block !important;
+      align-items: initial !important;
+      justify-content: initial !important;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background: #0b0d12;
+      color: #f4f4f6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    .doc {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 22px 80px;
+    }
+    .doc h1 {
+      font-size: 1.7rem;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    .doc .updated {
+      color: #9aa0ad;
+      font-size: 0.85rem;
+      margin: 0 0 32px;
+    }
+    .doc h2 {
+      font-size: 1.15rem;
+      margin: 34px 0 10px;
+      color: #f4f4f6;
+    }
+    .doc p, .doc li { color: #d6d9e0; font-size: 0.96rem; }
+    .doc ul { padding-left: 20px; }
+    .doc li { margin: 6px 0; }
+    .doc a { color: #7aa2ff; }
+    .doc strong { color: #fff; }
+    .doc table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    .doc th, .doc td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid #232733;
+      vertical-align: top;
+    }
+    .doc th { color: #fff; }
+    .doc .back {
+      display: inline-block;
+      margin-bottom: 26px;
+      color: #9aa0ad;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .doc .back:hover { color: #f4f4f6; }
+    .doc .disclaimer {
+      margin: 22px 0 10px;
+      padding: 16px 18px;
+      background: #15171f;
+      border: 1px solid #2c3240;
+      border-left: 3px solid #ff6b81;
+      border-radius: 10px;
+    }
+    .doc .disclaimer h2 { margin-top: 0; }
+    .doc .disclaimer p { color: #e2e4ea; }
+    .doc .disclaimer p:last-child { margin-bottom: 0; }
+  
+    .doc .legal-nav { margin-top: 48px; padding-top: 18px; border-top: 1px solid #232733; display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; }
+    .doc .legal-nav a { color: #9aa0ad; text-decoration: none; }
+    .doc .legal-nav a:hover, .doc .legal-nav a[aria-current] { color: #f4f4f6; }
+  </style>
+</head>
+<body>
+  <main class="doc">
+    <a class="back" href="/">← Retour au jeu</a>
+    <h1>Mentions légales</h1>
+    <p class="updated">Application « {{marque}} » · Dernière mise à jour : 27 septembre 2026</p>
+
+    <h2>Éditeur</h2>
+    <p>{{publisher:legalName}} (nom commercial <strong>{{publisher:tradeName}}</strong>), SIREN {{publisher:siren}}.<br>Directeur de la publication : {{publisher:director}}.<br>Contact : <a href="mailto:{{publisher:email}}">{{publisher:email}}</a>.</p>
+
+    <h2>Hébergement</h2>
+    <p><strong>Vercel Inc.</strong>, 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis · <a href="https://vercel.com" target="_blank" rel="noopener">vercel.com</a><br>
+    Stockage des données : <strong>Upstash, Inc.</strong> · <a href="https://upstash.com" target="_blank" rel="noopener">upstash.com</a></p>
+
+    <h2>Propriété intellectuelle</h2>
+    <p>L'ensemble des éléments de l'Application (code, graphismes, textes, personnages originaux, logo) est la propriété de l'éditeur, sauf mention contraire. Toute reproduction non autorisée est interdite.</p>
+
+    <h2>Parodie</h2>
+    <p><strong>{{marque}}</strong> est une œuvre satirique et parodique de fiction. Les noms des personnalités et {{des:clans}} sont volontairement déformés ; aucune affiliation avec une personne, {{un:clan}}, une institution ou une marque réels n'existe. Voir l'avertissement complet dans les <a href="/cgu.html">conditions d'utilisation</a>.</p>
+
+    <h2>Données personnelles</h2>
+    <p>Voir la <a href="/confidentialite.html">politique de confidentialité</a>.</p>
+
+    <nav class="legal-nav"><a href="/">Le jeu</a><a href="/cgu.html">Conditions d'utilisation</a><a href="/confidentialite.html">Politique de confidentialité</a><a href="/mentions-legales.html" aria-current="page">Mentions légales</a></nav>
+  </main>
+</body>
+</html>

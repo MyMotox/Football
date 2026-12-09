@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <script src="/theme/theme.js"></script>
+  <script src="/js/theme-words.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Conditions d'utilisation · {{marque}}</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    /* Override de styles.css (qui centre le body en flex pour le format mobile) */
+    html, body {
+      display: block !important;
+      align-items: initial !important;
+      justify-content: initial !important;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background: #0b0d12;
+      color: #f4f4f6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    .doc {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 22px 80px;
+    }
+    .doc h1 {
+      font-size: 1.7rem;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    .doc .updated {
+      color: #9aa0ad;
+      font-size: 0.85rem;
+      margin: 0 0 32px;
+    }
+    .doc h2 {
+      font-size: 1.15rem;
+      margin: 34px 0 10px;
+      color: #f4f4f6;
+    }
+    .doc p, .doc li { color: #d6d9e0; font-size: 0.96rem; }
+    .doc ul { padding-left: 20px; }
+    .doc li { margin: 6px 0; }
+    .doc a { color: #7aa2ff; }
+    .doc strong { color: #fff; }
+    .doc table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    .doc th, .doc td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid #232733;
+      vertical-align: top;
+    }
+    .doc th { color: #fff; }
+    .doc .back {
+      display: inline-block;
+      margin-bottom: 26px;
+      color: #9aa0ad;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .doc .back:hover { color: #f4f4f6; }
+    .doc .disclaimer {
+      margin: 22px 0 10px;
+      padding: 16px 18px;
+      background: #15171f;
+      border: 1px solid #2c3240;
+      border-left: 3px solid #ff6b81;
+      border-radius: 10px;
+    }
+    .doc .disclaimer h2 { margin-top: 0; }
+    .doc .disclaimer p { color: #e2e4ea; }
+    .doc .disclaimer p:last-child { margin-bottom: 0; }
+  
+    .doc .legal-nav { margin-top: 48px; padding-top: 18px; border-top: 1px solid #232733; display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; }
+    .doc .legal-nav a { color: #9aa0ad; text-decoration: none; }
+    .doc .legal-nav a:hover, .doc .legal-nav a[aria-current] { color: #f4f4f6; }
+  </style>
+</head>
+<body>
+  <main class="doc">
+    <a class="back" href="/">← Retour au jeu</a>
+    <h1>Conditions générales d'utilisation</h1>
+    <p class="updated">Application « {{marque}} » · Dernière mise à jour : 3 octobre 2026</p>
+
+    <p>Les présentes conditions générales d'utilisation (« CGU ») encadrent l'utilisation de l'application <strong>{{marque}}</strong> (le jeu mobile et le site {{brand:domain}}, ensemble « l'Application »), éditée par {{publisher:legalName}} (nom commercial <strong>{{publisher:tradeName}}</strong>), SIREN {{publisher:siren}}. En créant un compte ou en utilisant l'Application, vous acceptez ces CGU.</p>
+    <section class="disclaimer">
+      <h2>Avertissement : œuvre parodique et de fiction</h2>
+      <p><strong>{{marque}}</strong> est une œuvre satirique, parodique et de fiction, à visée humoristique. Les personnages, {{clans}}, dialogues, {{programmes}} et situations sont des parodies et des inventions : les noms sont volontairement déformés et les répliques sont fictives, à des fins de caricature.</p>
+      <p>Toute ressemblance avec des personnes réelles, vivantes ou décédées, {{des:clans}} ou des événements réels n'est que le support de la satire et ne saurait être interprétée comme l'affirmation de faits réels. Les propos tenus dans le jeu, y compris ceux générés automatiquement par une intelligence artificielle, sont fictifs et ne reflètent en aucun cas les opinions, déclarations ou actes réels des personnalités évoquées.</p>
+      <p>Ce contenu relève de la liberté d'expression et du droit à la caricature, à la parodie et au pastiche (notamment art. L.122-5 du Code de la propriété intellectuelle). L'Application n'est ni affiliée, ni approuvée, ni sponsorisée par aucun parti, personnalité, institution ou marque, et ne constitue pas un message de propagande ou de communication électorale.</p>
+      <p>Si vous estimez qu'un contenu porte atteinte à vos droits, écrivez-nous à <a href="mailto:{{publisher:email}}">{{publisher:email}}</a> : nous l'examinerons et le retirerons si nécessaire.</p>
+    </section>
+
+    <h2>1. Accès et compte</h2>
+    <ul>
+      <li>L'Application est destinée aux personnes de <strong>13 ans et plus</strong>. Les mineurs l'utilisent sous la responsabilité de leurs parents.</li>
+      <li>Vous vous engagez à fournir une adresse e-mail valide et à garder votre mot de passe confidentiel. Vous êtes responsable de l'utilisation de votre compte.</li>
+      <li>Vous pouvez supprimer votre compte à tout moment dans les Réglages. La suppression est définitive et entraîne la perte de votre progression, de vos {{bulletins}} et de vos avantages.</li>
+    </ul>
+
+    <h2>2. Contenus générés par l'intelligence artificielle</h2>
+    <p>Les dialogues, scénarios, {{debats}}, publications « Piaf », sujets d'actualité parodiques et évaluations de vos réponses sont générés automatiquement par une intelligence artificielle. Ils sont <strong>fictifs</strong>, peuvent être inexacts ou décalés, et ne constituent ni une information, ni une opinion, ni un conseil. Les références à l'actualité sont transposées dans un univers parodique.</p>
+    <p><strong>Fournisseurs d'IA.</strong> Les textes sont générés via la plateforme <strong>Moon AI</strong> (<a href="https://realmoon.ai" target="_blank" rel="noopener">realmoon.ai</a>), qui donne accès à des modèles de langage de tiers, notamment <strong>GPT 6 Luna</strong> et <strong>GPT-5.6 Luna</strong> (OpenAI) pour le jeu, et un modèle <strong>Mistral</strong> pour le mode sans filtre. En cas d'indisponibilité, <strong>OpenAI</strong> prend directement le relais ; OpenAI fournit aussi l'outil de modération. Ces modèles peuvent évoluer dans le temps. Les textes que vous saisissez (réponses, slogans, sujets, notes du carnet {{de:campagne}}) leur sont transmis uniquement pour produire la réponse du jeu.</p>
+    <p><strong>Mode sans filtre (optionnel).</strong> Activable à tout moment dans les Réglages et désactivé par défaut, il rend les adversaires de l'IA insultants, moqueurs et grossiers dans {{les:debats}} et sur « Piaf ». Ces propos sont fictifs et visent les personnages du jeu ; les propos haineux envers un groupe, les menaces et les contenus sexuels restent exclus et filtrés. En l'activant, vous acceptez ce registre.</p>
+
+    <h2>3. Contenus des joueurs et règles de conduite</h2>
+    <p>Vous restez responsable des contenus que vous publiez (nom et photo {{de:candidat}}, propositions sur « La Place », messages en multijoueur, réponses libres, idées). Il est interdit de publier ou de diffuser :</p>
+    <ul>
+      <li>des propos haineux, discriminatoires, racistes, sexistes, homophobes ou incitant à la violence ;</li>
+      <li>du harcèlement, des menaces ou des insultes visant d'autres joueurs ou des personnes réelles ;</li>
+      <li>des contenus à caractère sexuel, violent ou choquant ;</li>
+      <li>des accusations ou fausses informations présentées comme réelles visant des personnes identifiables ;</li>
+      <li>des données personnelles de tiers, ou la photo d'une personne sans son accord ;</li>
+      <li>de la publicité, du spam, ou toute tentative de tricherie, de fraude ou d'exploitation de failles.</li>
+    </ul>
+    <p>En publiant un contenu visible des autres joueurs, vous nous autorisez à l'afficher dans l'Application pour la durée de sa publication.</p>
+
+    <h2>4. Modération et signalement</h2>
+    <p>Les contenus sont modérés par un outil automatique et par notre équipe. Nous pouvons, sans préavis, <strong>supprimer</strong> un contenu contraire aux présentes CGU, et <strong>suspendre ou supprimer</strong> le compte d'un joueur en cas de manquement grave ou répété, sans remboursement des éléments virtuels. Pour signaler un contenu ou un comportement, écrivez à <a href="mailto:{{publisher:email}}">{{publisher:email}}</a> en précisant l'écran concerné et, si possible, une capture.</p>
+
+    <h2>5. Éléments virtuels</h2>
+    <p>Les <strong>{{bulletins}}</strong>, l'<strong>énergie</strong>, les <strong>trophées</strong>, {{les:electeurs}} et autres éléments du jeu sont des éléments virtuels. Ils n'ont <strong>aucune valeur monétaire</strong>, ne sont ni échangeables, ni cessibles, ni convertibles en argent, et ne peuvent être utilisés qu'au sein de l'Application. Leurs règles d'obtention et d'utilisation peuvent évoluer pour l'équilibre du jeu.</p>
+
+    <h2>6. Achats</h2>
+    <ul>
+      <li>L'Application propose des <strong>offres payantes</strong> (Basique, Premium, Premium+) débloquant du contenu et des avantages, ainsi que des <strong>packs {{de:bulletins}}</strong>. Le contenu et le prix de chaque offre sont indiqués avant l'achat.</li>
+      <li>Les offres sont des <strong>achats uniques</strong>, sans abonnement : elles restent acquises tant que votre compte et l'Application existent. Les packs {{de:bulletins}} sont consommables.</li>
+      <li>Les paiements sont traités par <strong>Apple</strong> (App Store), <strong>Google</strong> (Google Play) ou <strong>Stripe</strong> (site web), selon leurs propres conditions.</li>
+      <li><strong>Remboursements</strong> : ils relèvent de la plateforme utilisée pour l'achat. Sur iPhone, depuis <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener">reportaproblem.apple.com</a> ; sur Android, depuis Google Play ; sur le site web, en nous écrivant à <a href="mailto:{{publisher:email}}">{{publisher:email}}</a>.</li>
+      <li><strong>Droit de rétractation</strong> : le contenu numérique étant fourni immédiatement après l'achat, vous acceptez expressément son exécution immédiate et renoncez à votre droit de rétractation (article L.221-28, 13° du Code de la consommation).</li>
+    </ul>
+
+    <h2>7. Publicité</h2>
+    <p>La version gratuite affiche des publicités. Les offres payantes suppriment les publicités imposées, selon l'offre choisie.</p>
+
+    <h2>8. Propriété intellectuelle</h2>
+    <p>L'Application, son code, ses graphismes, ses textes et ses personnages originaux sont protégés. Toute reproduction ou exploitation non autorisée est interdite. Les éléments parodiques relèvent de l'exception de parodie et de caricature.</p>
+
+    <h2>9. Disponibilité et responsabilité</h2>
+    <p>Nous faisons nos meilleurs efforts pour que l'Application fonctionne correctement, sans pouvoir garantir une disponibilité permanente ni l'absence d'erreurs. Le jeu, ses règles et son contenu peuvent évoluer. Nous ne pourrons être tenus responsables des dommages indirects liés à l'utilisation de l'Application, ni des contenus publiés par les joueurs.</p>
+
+    <h2>10. Données personnelles</h2>
+    <p>Le traitement de vos données est décrit dans la <a href="/confidentialite.html">politique de confidentialité</a>.</p>
+
+    <h2>11. Modification des CGU</h2>
+    <p>Ces CGU peuvent être modifiées. La version applicable est celle en ligne au moment de l'utilisation ; en cas de changement important, vous en serez informé dans l'Application.</p>
+
+    <h2>12. Droit applicable et litiges</h2>
+    <p>Les présentes CGU sont soumises au droit français. En cas de difficulté, contactez-nous d'abord à <a href="mailto:{{publisher:email}}">{{publisher:email}}</a> pour trouver une solution amiable. À défaut, le litige relève des tribunaux compétents, selon les règles applicables aux consommateurs.</p>
+
+    <nav class="legal-nav"><a href="/">Le jeu</a><a href="/cgu.html" aria-current="page">Conditions d'utilisation</a><a href="/confidentialite.html">Politique de confidentialité</a><a href="/mentions-legales.html">Mentions légales</a></nav>
+  </main>
+</body>
+</html>
