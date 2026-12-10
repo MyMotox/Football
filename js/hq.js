@@ -491,13 +491,15 @@
   // Chaque fonction reçoit (c, o, kit) : c = pinceaux (c.R, c.Q, c.L, c.E, c.T, c.B, c.raw…), o = la pièce
   // (W, H, f = ligne du sol, L/Rr = bords du mur du fond, ceil, light, col, wall(), fx(), depth()…).
   const SKIN_HQ = (window.GAME_SKIN && window.GAME_SKIN.hq) || {};
-  const KIT = { mix, shade, shell, wallQuad, floorPoly, rows, floorLines, checker, floorBox, glow, sky, cloud, city, garden,
+  // GAME_SKIN.hq.body(female, col, raised, kit) : le personnage (renvoie un <svg class="hq-body" viewBox="0 -10 24 40">…).
+  const SKIN_BODY = typeof SKIN_HQ.body === 'function' ? SKIN_HQ.body : null;
+  const KIT = { canvas, mix, shade, shell, wallQuad, floorPoly, rows, floorLines, checker, floorBox, glow, sky, cloud, city, garden,
     frenchWindow, curtain, flagPole, plant, frame, poster, lampPendant, lightCone, laptop, monitor, mug, papers, chair,
     FLAG, FLAG2, HT, STAGES };
 
   function render(o) {
     const { screen, illu, candidate, female, popularity, headSrc, headEmoji } = o;
-    const stage = (STAGES[o.stage] || SKIN_HQ[o.stage]) ? o.stage : 'elysee';
+    const stage = (STAGES[o.stage] || (o.stage !== 'body' && SKIN_HQ[o.stage])) ? o.stage : 'elysee';
     if (!screen) return;
     let bg = screen.querySelector('.hq-scene');
     if (!bg) { bg = document.createElement('div'); bg.className = 'hq-scene'; bg.setAttribute('aria-hidden', 'true'); screen.insertBefore(bg, screen.firstChild); }
@@ -515,7 +517,7 @@
         const key = [female, col, raised, headSrc, headEmoji].join('|');
         if (ch.dataset.key !== key) {
           ch.dataset.key = key;
-          ch.innerHTML = `<div class="hq-fig"><div class="hq-head">${headSrc ? '<img alt="">' : '<span></span>'}</div>${bodySVG(female, col, raised)}</div><i class="hq-shadow"></i>`;
+          ch.innerHTML = `<div class="hq-fig"><div class="hq-head">${headSrc ? '<img alt="">' : '<span></span>'}</div>${body(female, col, raised)}</div><i class="hq-shadow"></i>`;
           ch.querySelector('.hq-head').style.setProperty('--c-color', col);
           if (headSrc) ch.querySelector('.hq-head img').src = headSrc;   // photo perso (data URL) : jamais injectée en HTML
           else ch.querySelector('.hq-head span').textContent = headEmoji || '🙂';
@@ -549,7 +551,7 @@
     if (bg.dataset.key === key) return;
     bg.dataset.key = key;
     const c = canvas();
-    (SKIN_HQ[stage] || STAGES[stage])(c, room({ W, H, f, light, col }), KIT);
+    ((stage !== 'body' && SKIN_HQ[stage]) || STAGES[stage])(c, room({ W, H, f, light, col }), KIT);
     const tint = light === 'night' ? `<rect width="${W}" height="${H}" fill="#060a26" opacity=".34"/>` : light === 'dusk' ? `<rect width="${W}" height="${H}" fill="#4a2140" opacity=".14"/>` : '';
     // voiles légers (haut : derrière le titre ; bords : léger vignettage) — les petits textes du bas ont leur pastille
     const V = [.16, [[0, .5], [.16, .32], [.26, .1], [.34, 0], [.74, 0], [1, .26]]];
@@ -561,5 +563,6 @@
   }
 
   // body : réutilisé par le mode histoire (le personnage qui marche sur la frise de campagne)
-  window.GameHQ = { render, body: bodySVG };
+  function body(female, col, raised) { return SKIN_BODY ? SKIN_BODY(female, col, raised, KIT) : bodySVG(female, col, raised); }
+  window.GameHQ = { render, body };
 })();

@@ -371,6 +371,7 @@ toute clé absente garde le décor par défaut. `theme/skin.css` est chargé apr
 | Clé | Remplace |
 |---|---|
 | `hq.<étape>(c, o, kit)` | décor de l'accueil (`js/hq.js`) ; étapes : `vide` (pas de partie), `garage` (> J-225), `permanence` (> J-150), `qg` (> J-30), `soiree`, `elysee` (victoire). `c` = pinceaux SVG, `o` = géométrie de la pièce, `kit` = outils du moteur (`shell`, `floorLines`, `floorBox`, `glow`, `poster`, `flagPole`…) |
+| `hq.body(female, col, raised, kit)` | le personnage de l'accueil et de la frise ; renvoie `<svg class="hq-body" viewBox="0 -10 24 40">…</svg>` (`kit.canvas()` donne les pinceaux, `raised` = poing levé quand la popularité est haute) |
 | `timeline.colors` | couleurs du décor de la frise (`js/tlscenery.js` → `C` : `roofRed`, `roofBlue`, `wallA`…) |
 | `minigames.poster` | `sceneHTML` (décor), `paperHTML(cand, slogan, isOwn, kit)` (une carte), `bg` (couleurs des cartes adverses) |
 | `minigames.urne` | `wallHTML`, `tableHTML`, `envHTML` (garder `#mgu-env-name` si utile), `urnHTML` (garder `#mgu-fill` et `#mgu-counter`), `asseSVG`, `otherSVG` (les 2 personnages) |
