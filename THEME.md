@@ -401,6 +401,7 @@ Le moteur appelle `window.GAME_DUEL` s'il existe :
 | `stop()` | appelé quand le joueur quitte le scénario (fenêtre « Quitter ») : arrêter les animations, cacher l'écran. |
 | `hub(el)` | remplace le contenu de l'onglet {{Debats}} de la page Multijoueur (`el` = `#mp-view-debats`, rendu à chaque ouverture de l'onglet). Garder un élément `#mp-trophies` pour la puce des trophées. |
 | `history()` | bouton 📜 de la page Multijoueur. |
+| `rounds` | (facultatif) nombre de manches du duel, affiché au briefing à la place des tours du dialogue. |
 
 Outils du moteur : `GameUI` (`showScreen`, `toast`, `getUser`, `askAbort`, `rewardBurst`…), `GameState`, `L()`, `W()`, `I18N`,
 `Auth.theme(méthode, chemin, corps)` (appel authentifié à `/api/theme/<chemin>`).
