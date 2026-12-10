@@ -3079,7 +3079,7 @@
       npc.classList.remove('active'); npc.classList.add('dimmed');
       player.classList.remove('dimmed'); player.classList.add('active');
       divider.classList.remove('tilt-npc'); divider.classList.add('tilt-player');
-      tag.textContent = 'VOUS';
+      tag.textContent = L("VOUS");
       tag.classList.add('player');
     }
   }
