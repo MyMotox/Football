@@ -6391,7 +6391,7 @@
   // En-têtes du paywall selon ce qui a bloqué le joueur.
   // Noms tirés du thème : 3 rivaux connus et les personnages exclusifs Premium+.
   const PW_RIVALS = candidates.filter(c => !c.exclusive).slice(0, 3).map(c => c.name.split(' ').slice(-1)[0]).join(', ');
-  const PW_LEGENDS = candidates.filter(c => c.exclusive).map(c => c.name).join(' et ');
+  const PW_LEGENDS = candidates.filter(c => c.exclusive).map(c => c.name).join(L(" et "));
   // Portraits animés du paywall (Premium : 3 rivaux · Premium+ : les exclusifs) + noms des exclusifs.
   (function fillPaywallRoster() {
     const pool = { rival: candidates.filter(c => !c.exclusive), legend: candidates.filter(c => c.exclusive) };
@@ -6401,7 +6401,7 @@
       else im.closest('.pwc')?.remove();
     });
     const legends = pool.legend;
-    document.querySelectorAll('.pw-legends-names').forEach((el) => { el.innerHTML = legends.map(c => '<strong>' + escapeHtml(c.name) + '</strong> ' + (c.face || '')).join(' et '); });
+    document.querySelectorAll('.pw-legends-names').forEach((el) => { el.innerHTML = legends.map(c => '<strong>' + escapeHtml(c.name) + '</strong> ' + (c.face || '')).join(L(" et ")); });
     document.querySelectorAll('.pw-legends-short').forEach((el) => { el.textContent = legends.map(c => c.name.split(' ').slice(-1)[0]).join(' & '); });
   })();
   // Fonctions coupées par le thème (theme.js → features) : les éléments [data-feature="x"] disparaissent.
@@ -6879,13 +6879,15 @@
         : `<span class="bshop-n">${fmtNum(p.ballots)}</span>`;
       return `<button class="bshop-card${best ? ' popular' : ''}${bonus ? ' has-bonus' : ''}" data-action="buy-ballots" data-pack="${p.key}">
         ${best ? L("<span class=\"bshop-pop\">★ Le plus populaire</span>") : ''}
-        <div class="bshop-amt"><img class="bshop-img" src="${p.key}.png" alt="" /><span class="bshop-amt-col">${amt}${energyBonus(p.ballots)}</span></div>
+        <div class="bshop-amt"><img class="bshop-img" src="theme/assets/packs/${p.key}.png" alt="" /><span class="bshop-amt-col">${amt}${energyBonus(p.ballots)}</span></div>
         <div class="bshop-right">
           <span class="bshop-price-wrap">${p.was ? `<s class="bshop-old">${fmtEur(p.was)}</s>` : ''}<span class="bshop-price">${price}</span></span>
           ${disc > 0 ? `<span class="bshop-disc">-${disc}% 🔥</span>` : ''}
         </div>
       </button>`;
     }).join('');
+    // Image de pack absente du thème (theme/assets/packs/<key>.png) : on la retire plutôt que d'afficher un cadre vide
+    list.querySelectorAll('.bshop-img').forEach((im) => im.addEventListener('error', () => im.remove(), { once: true }));
     renderBshopBonusBanner(bonus);
   }
   // Compte à rebours du bonus bulletins — MÊME style que le paywall Premium
