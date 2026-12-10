@@ -33,7 +33,7 @@ const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
 
 /* ---------------- theme.js ---------------- */
 const B = THEME.brand || {};
-['name', 'tagline', 'description', 'seoTitle', 'domain', 'appId', 'appName', 'supportEmail', 'themeColor'].forEach((k) => {
+['name', 'tagline', 'description', 'seoTitle', 'domain', 'appId', 'appName', 'supportEmail', 'themeColor', 'newsName', 'newsTag'].forEach((k) => {
   if (!B[k] || typeof B[k] !== 'string') err(`brand.${k} manquant`);
 });
 if (!Array.isArray(B.wordmark) || B.wordmark.length !== 2) err('brand.wordmark doit être un tableau de 2 morceaux');
@@ -61,6 +61,15 @@ const HQ = THEME.hq || {};
 if (!Array.isArray(HQ.flag) || HQ.flag.length !== 3 || !HQ.flag.every((c) => HEX6.test(c))) err('hq.flag : 3 couleurs #rrggbb');
 if (!Array.isArray(HQ.flag2) || HQ.flag2.length !== 2 || !HQ.flag2.every((c) => HEX6.test(c))) err('hq.flag2 : 2 couleurs #rrggbb');
 
+/* Langue, devise, fuseau */
+const LOC = THEME.locale || 'fr';
+if (!/^[a-z]{2}$/.test(LOC)) err(`locale : code langue en 2 lettres (« fr », « en »)`);
+else if (LOC !== 'fr' && !fs.existsSync(path.join(ROOT, 'js', 'lang', LOC + '.js'))) err(`locale « ${LOC} » : dictionnaire js/lang/${LOC}.js absent`);
+const CUR = (THEME.monetization || {}).currency;
+if (CUR !== undefined && !/^[A-Z]{3}$/.test(CUR)) err('monetization.currency : code ISO 4217 (« EUR », « USD »)');
+const TZ = (THEME.game || {}).timezone;
+if (TZ) { try { new Intl.DateTimeFormat('en', { timeZone: TZ }); } catch (e) { err(`game.timezone « ${TZ} » inconnu (ex. « Europe/Paris », « America/New_York »)`); } }
+
 const WORDS = THEME.words || {};
 const REQUIRED_WORDS = ['marque', 'candidat', 'electeur', 'bulletin', 'campagne', 'election', 'president', 'elysee', 'parti', 'clan',
   'monument', 'qg', 'pays', 'sondage', 'debat', 'rival', 'programme', 'ligne', 'gauche', 'droite', 'axe', 'jour'];
@@ -68,7 +77,7 @@ REQUIRED_WORDS.forEach((k) => { if (WORDS[k] === undefined) err(`words.${k} manq
 Object.entries(WORDS).forEach(([k, w]) => {
   if (k !== k.toLowerCase() || /[^a-z]/.test(k)) err(`words : clé « ${k} » en minuscules sans accent`);
   const vals = typeof w === 'string' ? [w] : (isObj(w) ? [w.s, w.p] : []);
-  if (!isObj(w) && typeof w !== 'string') err(`words.${k} : chaîne ou { s, p, g, v }`);
+  if (!isObj(w) && typeof w !== 'string') err(`words.${k} : chaîne ou { s, p, g, v, an }`);
   if (isObj(w) && !w.s) err(`words.${k}.s manquant`);
   if (isObj(w) && w.g && !['m', 'f'].includes(w.g)) err(`words.${k}.g : 'm' ou 'f'`);
   vals.filter(Boolean).forEach((v) => { if (/["{}<>]/.test(v)) err(`words.${k} : caractères interdits (" { } < >) dans « ${v} »`); });

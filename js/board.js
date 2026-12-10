@@ -16,7 +16,7 @@ window.Board = (() => {
   let canPost = false, atLimit = false, loading = false;
   let limit = 5, myCount = 0, tierLevel = 0, female = false;
   // Accroche des propositions (vocabulaire du thème)
-  const lead = () => 'Si j\'étais {{president}}…';
+  const lead = () => L("Si j'étais {{president}}…");
   // Tri : 'top' (populaires), 'recent' (plus récentes) ou 'mine' (mes propositions). Mémorisé.
   let sortMode = 'top';
   try { const m = localStorage.getItem('board_sort'); if (m === 'recent' || m === 'mine') sortMode = m; } catch (_) {}
@@ -24,7 +24,7 @@ window.Board = (() => {
   async function open() {
     showScreen('board');
     const list = $('board-list');
-    if (list && !proposals.length) list.innerHTML = '<p class="board-empty"><span class="spinner spinner-sm"></span> Chargement…</p>';
+    if (list && !proposals.length) list.innerHTML = L("<p class=\"board-empty\"><span class=\"spinner spinner-sm\"></span> Chargement…</p>");
     await load();
   }
 
@@ -56,7 +56,7 @@ window.Board = (() => {
     const mineTab = $('board-sort-mine'); if (mineTab) mineTab.hidden = !(canPost || myCount);
     // Quota : 5 gratuit · 10 Premium · 20 Premium+. À la limite, le bouton propose l'offre au-dessus.
     const quota = $('board-quota');
-    if (quota) quota.textContent = '📝 ' + myCount + '/' + limit + ' propositions' + (atLimit ? ' · limite atteinte' : '');
+    if (quota) quota.textContent = '📝 ' + myCount + '/' + limit + ' propositions' + (atLimit ? L(" · limite atteinte") : '');
     const btn = $('board-post-btn'), label = $('board-post-label'), inpt = $('board-input');
     if (btn && label) {
       const upsell = atLimit && tierLevel < 3;
@@ -64,9 +64,9 @@ window.Board = (() => {
       btn.disabled = atLimit && !upsell;
       btn.classList.toggle('board-upsell', upsell);
       label.textContent = !atLimit ? 'Publier'
-        : tierLevel < 2 ? '⭐ 10 propositions avec Premium'
-        : tierLevel < 3 ? '⭐ 20 propositions avec Premium+'
-        : 'Limite atteinte : supprime une proposition';
+        : tierLevel < 2 ? L("⭐ 10 propositions avec Premium")
+        : tierLevel < 3 ? L("⭐ 20 propositions avec Premium+")
+        : L("Limite atteinte : supprime une proposition");
       if (inpt) inpt.disabled = atLimit;
       const row = btn.closest('.board-compose-row'); if (row) row.classList.toggle('at-limit', atLimit);
     }
@@ -87,17 +87,17 @@ window.Board = (() => {
     try { localStorage.setItem('board_sort', mode); } catch (_) {}
     renderSort();
     const list = $('board-list');
-    if (list) list.innerHTML = '<p class="board-empty"><span class="spinner spinner-sm"></span> Chargement…</p>';
+    if (list) list.innerHTML = L("<p class=\"board-empty\"><span class=\"spinner spinner-sm\"></span> Chargement…</p>");
     await load();
   }
   // « il y a 5 min », « il y a 3 h », « il y a 2 j »
   function timeAgo(ts) {
     if (!ts) return '';
     const s = Math.max(0, (Date.now() - ts) / 1000);
-    if (s < 60) return 'à l\'instant';
-    if (s < 3600) return 'il y a ' + Math.floor(s / 60) + ' min';
-    if (s < 86400) return 'il y a ' + Math.floor(s / 3600) + ' h';
-    return 'il y a ' + Math.floor(s / 86400) + ' j';
+    if (s < 60) return L("à l'instant");
+    if (s < 3600) return L("il y a {0} min", [Math.floor(s / 60)]);
+    if (s < 86400) return L("il y a {0} h", [Math.floor(s / 3600)]);
+    return L("il y a {0} j", [Math.floor(s / 86400)]);
   }
 
   function render() {
@@ -105,8 +105,8 @@ window.Board = (() => {
     const list = $('board-list'); if (!list) return;
     if (!proposals.length) {
       list.innerHTML = sortMode === 'mine'
-        ? '<p class="board-empty">Tu n\'as pas encore publié de proposition. Écris la tienne ci-dessus ! 💡</p>'
-        : '<p class="board-empty">Aucune proposition pour l\'instant. Sois le premier·e ! 💡</p>';
+        ? L("<p class=\"board-empty\">Tu n'as pas encore publié de proposition. Écris la tienne ci-dessus ! 💡</p>")
+        : L("<p class=\"board-empty\">Aucune proposition pour l'instant. Sois le premier·e ! 💡</p>");
       return;
     }
     list.innerHTML = proposals.map((p, i) => card(p, i)).join('');
@@ -167,7 +167,7 @@ window.Board = (() => {
   function vote(id, dir) {
     const p = proposals.find(x => x.id === id); if (!p) return;
     const bal = (UI().getBallots ? UI().getBallots() : 0);
-    if (bal < 1) { toast('Plus {{de:bulletins}} ! 🗳️', 1800); UI().openBallotsInfo && UI().openBallotsInfo(); return; }
+    if (bal < 1) { toast(L("Plus {{de:bulletins}} ! 🗳️"), 1800); UI().openBallotsInfo && UI().openBallotsInfo(); return; }
     // Optimiste : dépense 1 bulletin, met à jour le score, anime.
     if (UI().setBallots) UI().setBallots(bal - 1);
     if (dir > 0) p.up++; else p.down++;
@@ -186,7 +186,7 @@ window.Board = (() => {
       try {
         if (q.up)   { const r = await window.Auth.boardVote(id, 1, q.up);  applyVoteResult(id, r); }
         if (q.down) { const r = await window.Auth.boardVote(id, -1, q.down); applyVoteResult(id, r); }
-      } catch (e) { toast(e.message || 'Vote impossible.', 2500); load(); }
+      } catch (e) { toast(e.message || L("Vote impossible."), 2500); load(); }
     }
   }
   function applyVoteResult(id, r) {
@@ -204,40 +204,40 @@ window.Board = (() => {
     const inp = $('board-input'), err = $('board-err');
     if (err) err.hidden = true;
     const text = (inp && inp.value || '').trim();
-    if (!text) { showErr('Écris ta proposition.'); return; }
+    if (!text) { showErr(L("Écris ta proposition.")); return; }
     const btn = document.querySelector('[data-board="post"]');
     if (btn) btn.disabled = true;
     try {
       await window.Auth.boardPost(text);
       if (inp) inp.value = '';
       const cnt = $('board-count'); if (cnt) cnt.textContent = '0';
-      toast('✅ Proposition publiée !', 2500);
+      toast(L("✅ Proposition publiée !"), 2500);
       await setSort('mine');                                   // affiche « Mes propositions »
       if (sortMode !== 'mine') await load();
     } catch (e) {
       if (e && /limite atteinte/i.test(e.message || '')) { await load(); openUpsell(); }
-      else showErr(e.message || 'Publication impossible.');
+      else showErr(e.message || L("Publication impossible."));
     }
     if (btn) btn.disabled = false;
   }
 
   async function del(id) {
-    if (!confirm('Supprimer ta proposition ?')) return;
+    if (!confirm(L("Supprimer ta proposition ?"))) return;
     try { await window.Auth.boardDelete(id); await load(); }
-    catch (e) { toast(e.message || 'Suppression impossible.', 2500); }
+    catch (e) { toast(e.message || L("Suppression impossible."), 2500); }
   }
 
   // Pop-up : limite atteinte → passer à Premium (10) ou Premium+ (20)
   function openUpsell() {
     const m = $('modal-board-upgrade'); if (!m) return;
     const toPlus = tierLevel >= 2;
-    $('board-upg-title').textContent = toPlus ? '20 propositions avec Premium+' : '10 propositions avec Premium';
-    $('board-upg-desc').innerHTML = 'Tu as atteint ta limite de <strong>' + limit + ' propositions</strong> sur La Place.<br><br>' +
+    $('board-upg-title').textContent = toPlus ? L("20 propositions avec Premium+") : L("10 propositions avec Premium");
+    $('board-upg-desc').innerHTML = L("Tu as atteint ta limite de <strong>") + limit + L(" propositions</strong> sur La Place.<br><br>") +
       (toPlus
-        ? 'Passe à <strong>Premium+</strong> pour publier jusqu\'à <strong>20 propositions</strong> en même temps.'
-        : 'Passe à <strong>Premium</strong> pour publier jusqu\'à <strong>10 propositions</strong> en même temps (et <strong>20</strong> avec Premium+).') +
-      '<br><br>Tu peux aussi supprimer une de tes propositions (✕) pour en publier une nouvelle.';
-    $('board-upg-btn').textContent = toPlus ? '⭐ Passer à Premium+' : '⭐ Passer à Premium';
+        ? L("Passe à <strong>Premium+</strong> pour publier jusqu'à <strong>20 propositions</strong> en même temps.")
+        : L("Passe à <strong>Premium</strong> pour publier jusqu'à <strong>10 propositions</strong> en même temps (et <strong>20</strong> avec Premium+).")) +
+      L("<br><br>Tu peux aussi supprimer une de tes propositions (✕) pour en publier une nouvelle.");
+    $('board-upg-btn').textContent = toPlus ? L("⭐ Passer à Premium+") : L("⭐ Passer à Premium");
     m.hidden = false;
   }
   function closeUpsell() { const m = $('modal-board-upgrade'); if (m) m.hidden = true; }

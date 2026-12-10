@@ -42,7 +42,7 @@ window.AI = (() => {
 
     const parsed = await response.json();
     if (!parsed.npc_line || !Array.isArray(parsed.choices) || parsed.choices.length < 3) {
-      throw new Error('Réponse IA mal formée.');
+      throw new Error(L("Réponse IA mal formée."));
     }
 
     const validTones = ['absurd', 'left', 'right'];
@@ -100,7 +100,7 @@ window.AI = (() => {
       throw new Error(msg);
     }
     const parsed = await response.json();
-    if (!Array.isArray(parsed.options) || parsed.options.length < 3) throw new Error('Réponse IA mal formée.');
+    if (!Array.isArray(parsed.options) || parsed.options.length < 3) throw new Error(L("Réponse IA mal formée."));
     return parsed.options.slice(0, 3);
   }
 
@@ -112,7 +112,7 @@ window.AI = (() => {
     });
     if (!r.ok) { let m = `${r.status}`; try { const j = await r.json(); if (j.error) m = j.error; } catch (e) {} throw new Error(m); }
     const j = await r.json();
-    if (!j.text) throw new Error('Réponse IA mal formée.');
+    if (!j.text) throw new Error(L("Réponse IA mal formée."));
     return j.text;
   }
   async function clashJudge({ post, reply, candidate }) {
@@ -135,7 +135,7 @@ window.AI = (() => {
   }
   async function manifCauses(topics, avoid) {
     const j = await manifCall({ op: 'causes', topics: (topics || []).slice(0, 12), avoid: (avoid || []).slice(-30) });
-    if (!Array.isArray(j.causes) || j.causes.length < 5) throw new Error('Réponse IA mal formée.');
+    if (!Array.isArray(j.causes) || j.causes.length < 5) throw new Error(L("Réponse IA mal formée."));
     return j.causes;
   }
   async function manifJudge({ cause, side, slogan, stickers, candidate }) {
@@ -154,7 +154,7 @@ window.AI = (() => {
     });
     if (!r.ok) { let m = `${r.status}`; try { const j = await r.json(); if (j.error) m = j.error; } catch (e) {} throw new Error(m); }
     const j = await r.json();
-    if (!Array.isArray(j.episodes) || j.episodes.length < 5) throw new Error('Réponse IA mal formée.');
+    if (!Array.isArray(j.episodes) || j.episodes.length < 5) throw new Error(L("Réponse IA mal formée."));
     return j.episodes;
   }
 

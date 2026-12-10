@@ -94,7 +94,7 @@ window.GameState = (() => {
           // photo du candidat perso refusée par la modération : on la retire aussi ici
           if (r && r.photoRejected && state.candidate) {
             state.candidate.photo = null;
-            window.GameUI?.toast?.('📷 Ta photo {{de:candidat}} a été refusée par la modération. Choisis-en une autre.', 4500);
+            window.GameUI?.toast?.(L("📷 Ta photo {{de:candidat}} a été refusée par la modération. Choisis-en une autre."), 4500);
             window.GameUI?.refreshCandidateFace?.();
           }
         })

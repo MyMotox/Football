@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <script src="/theme/theme.js"></script>
+  <script src="/js/theme-words.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Privacy Policy · {{marque}}</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    /* Override de styles.css (qui centre le body en flex pour le format mobile) */
+    html, body {
+      display: block !important;
+      align-items: initial !important;
+      justify-content: initial !important;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background: #0b0d12;
+      color: #f4f4f6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    .doc {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 22px 80px;
+    }
+    .doc h1 {
+      font-size: 1.7rem;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    .doc .updated {
+      color: #9aa0ad;
+      font-size: 0.85rem;
+      margin: 0 0 32px;
+    }
+    .doc h2 {
+      font-size: 1.15rem;
+      margin: 34px 0 10px;
+      color: #f4f4f6;
+    }
+    .doc p, .doc li { color: #d6d9e0; font-size: 0.96rem; }
+    .doc ul { padding-left: 20px; }
+    .doc li { margin: 6px 0; }
+    .doc a { color: #7aa2ff; }
+    .doc strong { color: #fff; }
+    .doc table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    .doc th, .doc td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid #232733;
+      vertical-align: top;
+    }
+    .doc th { color: #fff; }
+    .doc .back {
+      display: inline-block;
+      margin-bottom: 26px;
+      color: #9aa0ad;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .doc .back:hover { color: #f4f4f6; }
+    .doc .disclaimer {
+      margin: 22px 0 10px;
+      padding: 16px 18px;
+      background: #15171f;
+      border: 1px solid #2c3240;
+      border-left: 3px solid #ff6b81;
+      border-radius: 10px;
+    }
+    .doc .disclaimer h2 { margin-top: 0; }
+    .doc .disclaimer p { color: #e2e4ea; }
+    .doc .disclaimer p:last-child { margin-bottom: 0; }
+  
+    .doc .legal-nav { margin-top: 48px; padding-top: 18px; border-top: 1px solid #232733; display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; }
+    .doc .legal-nav a { color: #9aa0ad; text-decoration: none; }
+    .doc .legal-nav a:hover, .doc .legal-nav a[aria-current] { color: #f4f4f6; }
+  </style>
+</head>
+<body>
+  <main class="doc">
+    <a class="back" href="/">← Back to the game</a>
+    <h1>Privacy Policy</h1>
+    <p class="updated">“{{marque}}” app · Last updated: December 9, 2026</p>
+
+    <p>This policy explains what personal information the <strong>{{marque}}</strong> app (the mobile game and the website {{brand:domain}}, together “the App”) collects, why, who it is shared with, how long it is kept, and the choices and rights you have.</p>
+    <section class="disclaimer">
+      <h2>Notice: parody and work of fiction</h2>
+      <p><strong>{{marque}}</strong> is a satirical, parody work of fiction made for entertainment. Its characters, {{clans}}, dialogue, {{programmes}} and storylines are parodies and inventions: names are deliberately altered and all lines are fictional, for the purpose of caricature.</p>
+      <p>Any resemblance to real people, living or dead, to real {{clans}} or to real events is only the subject of the satire and must not be read as a statement of fact. Everything said in the game, including text generated automatically by artificial intelligence, is fictional and does not reflect the actual opinions, statements or actions of any real person.</p>
+      <p>The App is <strong>not affiliated with, endorsed or sponsored by</strong> any league, team, player, players’ association, institution or brand. All trademarks belong to their respective owners.</p>
+      <p>If you believe any content infringes your rights, email us at <a href="mailto:{{publisher:email}}">{{publisher:email}}</a>: we will review it and remove it if appropriate.</p>
+    </section>
+
+    <h2>1. Who we are</h2>
+    <p>{{publisher:legalName}} (doing business as <strong>{{publisher:tradeName}}</strong>), French business registration (SIREN) {{publisher:siren}}. Contact: <a href="mailto:{{publisher:email}}">{{publisher:email}}</a>.</p>
+
+    <h2>2. Information we collect</h2>
+    <table>
+      <tr><th>Information</th><th>Why</th></tr>
+      <tr><td><strong>Account</strong>: email address and password (stored only as an encrypted hash, never in plain text), or your Apple / Google identifier if you use “Sign in with Apple” or “Continue with Google” (name and email provided by Google)</td><td>Create your account, sign you in, secure access</td></tr>
+      <tr><td><strong>Custom {{candidat}}</strong>: the name, {{parti}}, style and photo you choose to provide</td><td>Show your {{candidat}} in the game. <strong>The photo and name are stored on our servers and visible to other players</strong> (see section 3)</td></tr>
+      <tr><td><strong>Progress</strong>: {{campagne}}, choices, popularity, {{bulletins}}, trophies, goals, login streaks, referrals</td><td>Save your game, leaderboards, rewards</td></tr>
+      <tr><td><strong>Content you write</strong>: free-form answers, suggestions posted on “The Square”, ideas sent through the idea box, messages in multiplayer {{debats}}</td><td>Run the game (including AI-generated dialogue), show it to other players where that is its purpose, moderate it</td></tr>
+      <tr><td><strong>Video calls with a character</strong> (only if you start a call): your voice captured by the microphone during the call, its transcript, the character’s replies, call date and length, a technical device identifier</td><td>Run the voice conversation and apply the free-call limit (per account and per device). <strong>We do not record your voice</strong>: it is streamed live to OpenAI’s voice service for the duration of the call</td></tr>
+      <tr><td><strong>{{Clans}} (multiplayer)</strong>: {{clan}} joined or created, {{clan}} name and picture, join requests, {{clan}} chat messages, reports, trophies contributed</td><td>Run {{clans}}, their chat and leaderboard; moderate content</td></tr>
+      <tr><td><strong>Map</strong>: the home region you <em>optionally</em> pick and the {{candidat}} you support there</td><td>Notify you when your pick loses first place in your region and show weekly results. Never visible to other players; you can leave it blank</td></tr>
+      <tr><td><strong>Notifications</strong> (only if you allow them): the device push token provided by Apple or Google</td><td>Send game alerts (results, messages from your {{clan}}). You can turn them off at any time in your phone settings</td></tr>
+      <tr><td><strong>Daily “How much does it cost?” game</strong>: the nickname you choose and your daily score</td><td>Show the daily leaderboard (visible to other players)</td></tr>
+      <tr><td><strong>Personality quiz</strong> (no account needed): anonymous counters only (number of participants, result, answer breakdown), with no identifier; your detailed answers stay on your device</td><td>Show participant statistics</td></tr>
+      <tr><td><strong>Purchases</strong>: item purchased, transaction ID and amount</td><td>Unlock and verify your purchases. <strong>We never receive your payment card details</strong>, which are handled by Apple, Google or Stripe</td></tr>
+      <tr><td><strong>Usage data</strong>: login and activity dates, a temporary “online” flag, offers viewed</td><td>Internal usage statistics, improving the game, security</td></tr>
+      <tr><td><strong>Advertising and measurement</strong>: device advertising ID (IDFA/GAID, <em>only if you allow it</em>), technical device data, install source</td><td>Show ads and measure the effectiveness of our marketing</td></tr>
+    </table>
+    <p>Your settings (sound, vibration, difficulty) stay on your device. We do <strong>not</strong> collect your precise location or your contacts. The <strong>microphone</strong> is only used during a video call you start, after you grant permission, and never otherwise. We only access your photos if you pick an image for your {{candidat}}. Energy and reminder notifications are scheduled locally on your device.</p>
+
+    <h2>3. What other players can see</h2>
+    <ul>
+      <li>The <strong>name and photo</strong> of your custom {{candidat}}, and your score, on the <strong>leaderboards</strong>;</li>
+      <li>your <strong>suggestions on “The Square”</strong>, signed with your {{candidat}}’s name and photo, and their votes;</li>
+      <li>in <strong>multiplayer</strong>, your name, photo, trophies and the messages exchanged with your opponent during the {{debat}};</li>
+      <li>in <strong>{{clans}}</strong>: your nickname, your {{candidat}}’s portrait or photo and your trophies are visible to members; chat messages are visible to members; the {{clan}}’s name, picture and trophies are visible to everyone;</li>
+      <li>on the daily <strong>“How much does it cost?”</strong> leaderboard, your chosen nickname, your {{candidat}}’s portrait or photo and your score.</li>
+    </ul>
+    <p>Your email address is <strong>never</strong> shown to other players. Do not use a name or photo that identifies someone else without their consent.</p>
+
+    <h2>4. How we use information</h2>
+    <ul>
+      <li>To provide the App under our <a href="/terms.html">Terms of Use</a>: account, saves, gameplay, social features, purchases.</li>
+      <li>To comply with the law: keeping billing records, responding to lawful requests.</li>
+      <li>For security and integrity: preventing fraud and abuse, moderation, usage statistics.</li>
+      <li>With your permission: personalized advertising and ad measurement (Apple’s App Tracking Transparency prompt on iPhone, your Android ad settings). You can change this at any time in your device settings.</li>
+    </ul>
+
+    <h2>5. Content moderation</h2>
+    <p>Suggestions on “The Square”, {{clan}} messages, names and pictures, and some answers are checked by an <strong>automated moderation tool</strong> (OpenAI) before publication. Any content may also be <strong>reviewed and removed by our team</strong>.</p>
+
+    <h2>6. Service providers and partners</h2>
+    <p><strong>We do not sell your personal information for money.</strong> It is processed on our behalf or as partners by:</p>
+    <ul>
+      <li><strong>Moon AI</strong>: platform giving access to the AI models that generate dialogue, {{debats}} and answer evaluations (OpenAI and Mistral models) and some synthetic voices, from the game’s text and the text you type, including the transcript of what you say during “unfiltered mode” calls (<a href="https://realmoon.ai" target="_blank" rel="noopener">realmoon.ai</a>);</li>
+      <li><strong>OpenAI</strong>: <strong>voice for video calls</strong> (listening to and transcribing your voice, the character’s replies and speech, live during the call) and automated moderation of published content. Under OpenAI’s terms, data sent through its API is not used to train its models and may be retained for up to 30 days for abuse monitoring (<a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener">policy</a>);</li>
+      <li><strong>Google AdMob</strong> and its consent platform: ads (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policy</a>);</li>
+      <li><strong>AppLovin</strong> and <strong>Unity Ads</strong>: partner ad networks (<a href="https://www.applovin.com/privacy/" target="_blank" rel="noopener">AppLovin</a>, <a href="https://unity.com/legal/privacy-policy" target="_blank" rel="noopener">Unity</a>);</li>
+      <li><strong>Singular</strong>: measuring install sources and key in-app steps (sign-up, tutorial, in-app purchases and their amount), linked to your internal account ID (never your email), subject to your tracking choices (<a href="https://www.singular.net/privacy-policy/" target="_blank" rel="noopener">policy</a>);</li>
+      <li><strong>TikTok</strong> (TikTok Ads “Events API”): when you leave the website to download the app, we tell TikTok, with the click ID if you arrived from a TikTok ad, to measure our ads. No other data (no email, IP address or name) is sent (<a href="https://www.tiktok.com/legal/page/us/privacy-policy/en" target="_blank" rel="noopener">policy</a>);</li>
+      <li><strong>Apple</strong> and <strong>Google Play</strong>: in-app purchases and, if used, Sign in with Apple / Google; <strong>Apple (APNs)</strong> and <strong>Google (Firebase Cloud Messaging)</strong>: delivering notifications if you allow them;</li>
+      <li><strong>Stripe</strong>: website payments (<a href="https://stripe.com/privacy" target="_blank" rel="noopener">policy</a>);</li>
+      <li><strong>Vercel</strong> and <strong>Upstash</strong>: hosting and secure storage of accounts and saves.</li>
+    </ul>
+    <p>When you allow ad tracking, ad partners may use your advertising ID to show you personalized ads across apps. Some U.S. state laws call this “sharing” for cross-context behavioral advertising; see section 10 to opt out.</p>
+
+    <h2>7. Where your information is processed</h2>
+    <p>We are based in France. Our providers process information mainly in the United States and the European Union. Where required, transfers are covered by appropriate safeguards (such as the EU–U.S. Data Privacy Framework or standard contractual clauses).</p>
+
+    <h2>8. How long we keep information</h2>
+    <ul>
+      <li><strong>Account, progress, {{candidat}} and content</strong>: kept while your account exists and <strong>deleted when you delete your account</strong> (Settings → “Delete my account”) or on request to <a href="mailto:{{publisher:email}}">{{publisher:email}}</a>.</li>
+      <li><strong>Suggestions on “The Square”</strong>: until you delete them, they are moderated, or your account is deleted.</li>
+      <li><strong>Video calls</strong>: we do not keep your voice or transcripts after the call; only the date, length, number of calls and the last character called are kept (free-call limit, daily goals), and the associated device ID expires after about 26 hours.</li>
+      <li><strong>{{Clans}}</strong>: the last 100 chat messages of each {{clan}} are kept; your membership until you leave; a {{clan}} with no members is deleted with its chat.</li>
+      <li><strong>“How much does it cost?”</strong>: daily scores kept 3 days; nickname kept until you change it or delete your account.</li>
+      <li><strong>“Online” flag</strong>: a few minutes. <strong>Password reset codes</strong>: 48 hours at most, single use.</li>
+      <li><strong>Billing records</strong>: as long as accounting and tax laws require.</li>
+    </ul>
+
+    <h2>9. Security</h2>
+    <p>Connections are encrypted (HTTPS). Passwords and reset codes are never stored in plain text. Access to administrative data is protected and restricted. No method of transmission or storage is 100% secure, but we work to protect your information.</p>
+
+    <h2>10. Your privacy rights</h2>
+    <p>You can <strong>delete your account</strong> at any time in the App, and you can email us at <a href="mailto:{{publisher:email}}">{{publisher:email}}</a> to <strong>access</strong>, <strong>correct</strong>, <strong>delete</strong> or receive a <strong>copy</strong> of your personal information.</p>
+    <p><strong>California and other U.S. state residents.</strong> If you live in California (CCPA/CPRA) or another state with a comprehensive privacy law (such as Virginia, Colorado, Connecticut, Utah, Texas or Oregon), you have, subject to legal limits, the right to know what personal information we collect and how we use and disclose it, to access, correct and delete it, to obtain a portable copy, and to <strong>opt out of the “sale” or “sharing” of personal information and of targeted advertising</strong>. We do not sell personal information for money and do not use sensitive personal information to infer characteristics about you. To opt out of targeted advertising: on iPhone, decline or turn off “Allow Apps to Request to Track” (Settings → Privacy &amp; Security → Tracking); on Android, delete or reset your advertising ID (Settings → Google → Ads); on the website, we honor <strong>Global Privacy Control</strong> signals. You can also email us. We will not discriminate against you for exercising your rights. You may use an authorized agent; we may need to verify your identity (for example, by confirming the email on your account) before acting on a request. If we deny your request, you may appeal by replying to our answer.</p>
+    <p><strong>Users in the European Union / UK.</strong> You also have the GDPR rights to restrict or object to processing and to withdraw consent at any time, and may lodge a complaint with your data protection authority (in France, the <a href="https://www.cnil.fr" target="_blank" rel="noopener">CNIL</a>).</p>
+
+    <h2>11. Children</h2>
+    <p>The App is <strong>not directed to children under 13</strong>, and we do not knowingly collect personal information from children under 13. If we learn that we have collected information from a child under 13, we will delete it. If you believe a child under 13 has given us information, contact us at <a href="mailto:{{publisher:email}}">{{publisher:email}}</a>. Players aged 13 to 17 should use the App with a parent’s or guardian’s permission.</p>
+
+    <h2>12. Changes</h2>
+    <p>We may update this policy, for example when we add features. The date at the top of this page shows the latest version; we will notify you in the App of any material change.</p>
+
+    <h2>13. Contact</h2>
+    <p>Questions about your information: <a href="mailto:{{publisher:email}}">{{publisher:email}}</a>.</p>
+
+    <nav class="legal-nav"><a href="/">The game</a><a href="/terms.html">Terms of Use</a><a href="/privacy.html" aria-current="page">Privacy Policy</a><a href="/legal.html">Legal notice</a></nav>
+  </main>
+</body>
+</html>

@@ -100,7 +100,7 @@ window.ShareCard = (() => {
     ctx.fillStyle = '#ffffff'; ctx.font = '900 64px Silkscreen, monospace';
     ctx.fillText('{{MARQUE}}', W / 2, 300);
     ctx.fillStyle = '#ffd166'; ctx.font = '700 40px Silkscreen, monospace';
-    ctx.fillText(d.kicker || '{{LE:DEBAT}}', W / 2, 370);
+    ctx.fillText(d.kicker || L("{{LE:DEBAT}}"), W / 2, 370);
 
     // les deux candidats
     portrait(ctx, pImg, 300, 590, 150, '#e5484d', d.player.face);
@@ -134,7 +134,7 @@ window.ShareCard = (() => {
     const bx = 90, by = 1085, bw = W - 180, bh = 385;
     roundRect(ctx, bx, by, bw, bh, 36); ctx.fillStyle = '#ffffff'; ctx.fill();
     ctx.fillStyle = '#e5484d'; ctx.font = '900 30px Silkscreen, monospace'; ctx.textAlign = 'left';
-    ctx.fillText(d.punchLabel || 'MA MEILLEURE PUNCHLINE', bx + 50, by + 66);
+    ctx.fillText(d.punchLabel || L("MA MEILLEURE PUNCHLINE"), bx + 50, by + 66);
     ctx.fillStyle = 'rgba(47,107,255,.18)'; ctx.font = '900 220px Georgia, serif'; ctx.fillText('“', bx + 24, by + 230);
     // Le texte doit TENIR dans la hauteur du cadre (≈ 245 px utiles) : on réduit la police
     // jusqu'à ce que toutes les lignes rentrent (avant : 5 lignes en 50 px débordaient).
@@ -153,7 +153,7 @@ window.ShareCard = (() => {
 
     // QR code + appel à l'action
     ctx.fillStyle = '#fff'; ctx.font = '800 42px Inter, sans-serif';
-    ctx.fillText('Viens me défier 👇', W / 2, 1540);
+    ctx.fillText(L("Viens me défier 👇"), W / 2, 1540);
     const qs = 260, qx = W / 2 - qs / 2, qy = 1575;
     roundRect(ctx, qx - 16, qy - 16, qs + 32, qs + 32, 26); ctx.fillStyle = '#fff'; ctx.fill();
     ctx.drawImage(qrCanvas(d.link, qs), qx, qy, qs, qs);
@@ -167,14 +167,14 @@ window.ShareCard = (() => {
   const toB64 = (blob) => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
   async function share() {
     if (!lastBlob) return;
-    const text = (lastData && lastData.shareText) || 'Viens me défier sur {{marque}} 🗳️';
+    const text = (lastData && lastData.shareText) || L("Viens me défier sur {{marque}} 🗳️");
     const cap = window.Capacitor, P = cap && cap.Plugins;
     try {
       // App native : fichier dans le cache puis feuille de partage système (Stories, TikTok…)
       if (cap && cap.isNativePlatform && cap.isNativePlatform() && P && P.Share && P.Filesystem) {
         const w = await P.Filesystem.writeFile({ path: 'partage-debat.png', data: await toB64(lastBlob), directory: 'CACHE' });
         const TW = window.W || (x => x);
-        await P.Share.share({ title: TW('{{marque}}'), text: TW(text), files: [w.uri], dialogTitle: TW('Partager {{mon:debat}}') });
+        await P.Share.share({ title: TW('{{marque}}'), text: TW(text), files: [w.uri], dialogTitle: TW(L("Partager {{mon:debat}}")) });
         return;
       }
       const file = new File([lastBlob], 'partage-debat.png', { type: 'image/png' });

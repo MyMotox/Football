@@ -17,7 +17,7 @@
   const THQ = (window.THEME && window.THEME.hq) || {};
   const FLAG = THQ.flag || ['#0055a4', '#ffffff', '#ef4135'];
   const FLAG2 = THQ.flag2 || ['#1f3fa8', '#ffd23f'];
-  const HT = Object.assign({ poster: [String((window.THEME && THEME.game && THEME.game.eventYear) || ''), 'GO', 'MOI', '!'], office: 'BUREAU', night: 'GRANDE SOIRÉE', results: 'RÉSULTATS', live: 'DIRECT', estimate: 'ESTIMATION' },
+  const HT = Object.assign({ poster: [String((window.THEME && THEME.game && THEME.game.eventYear) || ''), 'GO', 'MOI', '!'], office: 'BUREAU', night: L("GRANDE SOIRÉE"), results: L("RÉSULTATS"), live: 'DIRECT', estimate: 'ESTIMATION' },
     (window.THEME_CONTENT && window.THEME_CONTENT.hq) || {});
 
   // ---------- heure (?hqhour=21 pour tester) ----------
@@ -262,7 +262,7 @@
       c.R(vx, vy + vh - 4, vw, 4, light === 'night' ? '#2b2f3c' : '#9aa4ad', .9);   // trottoir
       c.R(vx + vw * .15, vy + vh * .3, .6, vh * .62, '#2a2f3a'); c.R(vx + vw * .15 - 1, vy + vh * .3, 2.2, 1.2, light === 'night' ? '#ffe6a0' : '#ced6de');   // lampadaire
       c.T(vx + vw / 2, vy + 4.6, HT.office, Math.min(3.4, vw / 12), '#ffffff', 'middle', 'opacity=".92"');
-      c.T(vx + vw / 2, vy + 7.6, '{{DE:CAMPAGNE}}', Math.min(2.2, vw / 18), '#ffffff', 'middle', 'opacity=".8"');
+      c.T(vx + vw / 2, vy + 7.6, L("{{DE:CAMPAGNE}}"), Math.min(2.2, vw / 18), '#ffffff', 'middle', 'opacity=".8"');
       // mur gauche : tableau de liège avec tracts ; mur droit : affiche + calendrier
       wallQuad(c, o, -1, .2, .85, .25, .58, '#8a5a32'); wallQuad(c, o, -1, .24, .81, .28, .55, '#c48b55');
       [[.3, .32, '#ffffff'], [.45, .3, col], [.6, .34, '#ffe066'], [.36, .44, '#7fd3ff'], [.55, .45, '#ffffff'], [.7, .42, shade(col, .3)]].forEach(([u, v, cc]) => wallQuad(c, o, -1, u, u + .09, v, v + .09, cc));

@@ -83,7 +83,7 @@ window.GameAds = (() => {
   let consentErrors = 0;
   let canRequestAds = null;          // valeur UMP (info / diagnostic)
   let privacyOptionsRequired = false;
-  const diag = { consent: 'non demandé', status: '-', canRequestAds: '-', form: '-', lastLoad: '-', init: '-' };
+  const diag = { consent: L("non demandé"), status: '-', canRequestAds: '-', form: '-', lastLoad: '-', init: '-' };
   const errMsg = (e) => String((e && (e.message || e.errorMessage || e.code)) || e || 'erreur').slice(0, 90);
   function applyConsentInfo(info) {
     if (!info) return;
@@ -102,8 +102,8 @@ window.GameAds = (() => {
       diag.form = info && info.isConsentFormAvailable ? 'disponible' : 'aucun';
       if (info && info.status === 'REQUIRED') {
         if (info.isConsentFormAvailable && typeof am.showConsentForm === 'function') {
-          try { info = await am.showConsentForm(); applyConsentInfo(info); diag.form = 'affiché'; }
-          catch (e) { diag.form = 'erreur : ' + errMsg(e); }
+          try { info = await am.showConsentForm(); applyConsentInfo(info); diag.form = L("affiché"); }
+          catch (e) { diag.form = L("erreur : {0}", [errMsg(e)]); }
         } else {
           console.warn('UMP : consentement requis mais aucun message RGPD disponible pour cette app (AdMob → Confidentialité et messages).');
         }
@@ -113,7 +113,7 @@ window.GameAds = (() => {
       consentDone = !(info && info.status === 'REQUIRED' && info.canRequestAds === false);
     } catch (e) {
       console.warn('UMP consent failed', e);
-      diag.consent = 'erreur : ' + errMsg(e);
+      diag.consent = L("erreur : {0}", [errMsg(e)]);
       // On réessaie une fois (prochaine pub), puis on laisse tomber pour la session.
       if (++consentErrors >= 2) consentDone = true;
     }
@@ -124,7 +124,7 @@ window.GameAds = (() => {
   // vieille appli sans UMP) → on ne bloque pas.
   function adsAllowed() { return canRequestAds !== false; }
   function diagnostics() {
-    return `Consentement : ${diag.consent} · statut ${diag.status} · pubs autorisées ${diag.canRequestAds} · formulaire ${diag.form} · init ${diag.init} · dernier chargement : ${diag.lastLoad}`;
+    return L("Consentement : {0} · statut {1} · pubs autorisées {2} · formulaire {3} · init {4} · dernier chargement : {5}", [diag.consent, diag.status, diag.canRequestAds, diag.form, diag.init, diag.lastLoad]);
   }
   // Point d'entrée « Gérer mes choix publicitaires » (exigé par Google quand requis).
   function privacyOptionsNeeded() { return privacyOptionsRequired && !!getAdMob(); }
@@ -153,7 +153,7 @@ window.GameAds = (() => {
         return true;
       } catch (e) {
         console.warn('AdMob init failed', e);
-        diag.init = 'erreur : ' + errMsg(e);
+        diag.init = L("erreur : {0}", [errMsg(e)]);
         admobInitPromise = null;
         return false;
       }
@@ -249,17 +249,17 @@ window.GameAds = (() => {
 
       let remaining = Math.ceil(SKIP_DELAY_MS / 1000);
       btn.disabled = true;
-      label.textContent = `Passer dans ${remaining} s`;
+      label.textContent = L("Passer dans {0} s", [remaining]);
       overlay.hidden = false;
 
       const tick = setInterval(() => {
         remaining -= 1;
         if (remaining > 0) {
-          label.textContent = `Passer dans ${remaining} s`;
+          label.textContent = L("Passer dans {0} s", [remaining]);
         } else {
           clearInterval(tick);
           btn.disabled = false;
-          label.textContent = 'Passer →';
+          label.textContent = L("Passer →");
         }
       }, 1000);
 
@@ -290,11 +290,11 @@ window.GameAds = (() => {
     try {
       await am.prepareRewardVideoAd({ adId });
       rewardedReady = true;
-      diag.lastLoad = 'récompensée ok';
+      diag.lastLoad = L("récompensée ok");
       return true;
     } catch (e) {
       console.warn('AdMob rewarded prepare failed', e);
-      diag.lastLoad = 'récompensée : ' + errMsg(e);
+      diag.lastLoad = L("récompensée : {0}", [errMsg(e)]);
       rewardedReady = false;
       return false;
     }
@@ -315,8 +315,8 @@ window.GameAds = (() => {
     if (!adId) { rewardedNoFill = true; return false; }
 
     if (!rewardedReady) {
-      try { await am.prepareRewardVideoAd({ adId }); rewardedReady = true; diag.lastLoad = 'récompensée ok'; }
-      catch (e) { rewardedReady = false; rewardedNoFill = true; diag.lastLoad = 'récompensée : ' + errMsg(e); return false; }
+      try { await am.prepareRewardVideoAd({ adId }); rewardedReady = true; diag.lastLoad = L("récompensée ok"); }
+      catch (e) { rewardedReady = false; rewardedNoFill = true; diag.lastLoad = L("récompensée : {0}", [errMsg(e)]); return false; }
     }
 
     return new Promise(async (resolve) => {

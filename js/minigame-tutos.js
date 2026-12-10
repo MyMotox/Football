@@ -9,29 +9,29 @@ window.MiniTutos = (() => {
   const TUTOS = {
     /* ---- Mini-jeux de la campagne ---- */
     urne: [
-      ['stuff', 'Tape {{le:bulletin}} pour le glisser dans l\'urne'],
-      ['warn', '« Hmm ? » : il va se retourner, arrête-toi'],
-      ['caught', 'S\'il te voit, tu perds tout'],
+      ['stuff', L("Tape {{le:bulletin}} pour le glisser dans l'urne")],
+      ['warn', L("« Hmm ? » : il va se retourner, arrête-toi")],
+      ['caught', L("S'il te voit, tu perds tout")],
     ],
     discours: [
-      ['pick', 'À chaque tour, choisis 1 phrase parmi 3'],
-      ['build', 'Ton discours se construit ligne par ligne'],
-      ['crowd', 'La salle applaudit… ou lance des tomates'],
+      ['pick', L("À chaque tour, choisis 1 phrase parmi 3")],
+      ['build', L("Ton discours se construit ligne par ligne")],
+      ['crowd', L("La salle applaudit… ou lance des tomates")],
     ],
     twitter: [
-      ['clash', 'Un rival te clashe sur le réseau'],
-      ['type', 'Réponds en 140 caractères maximum'],
-      ['likes', 'Plus c\'est drôle et percutant, plus tu gagnes'],
+      ['clash', L("Un rival te clashe sur le réseau")],
+      ['type', L("Réponds en 140 caractères maximum")],
+      ['likes', L("Plus c'est drôle et percutant, plus tu gagnes")],
     ],
     manif: [
-      ['side', 'Choisis ton camp : pour ou contre'],
-      ['write', 'Écris ton slogan sur la pancarte'],
-      ['sticker', 'Colle jusqu\'à 2 autocollants'],
+      ['side', L("Choisis ton camp : pour ou contre")],
+      ['write', L("Écris ton slogan sur la pancarte")],
+      ['sticker', L("Colle jusqu'à 2 autocollants")],
     ],
     budget: [
-      ['target', 'On te demande de trouver des économies'],
-      ['check', 'Coche des mesures pour les trouver'],
-      ['deficit', 'Termine avec une dette sous 3 %'],
+      ['target', L("On te demande de trouver des économies")],
+      ['check', L("Coche des mesures pour les trouver")],
+      ['deficit', L("Termine avec une dette sous 3 %")],
     ],
   };
 
@@ -40,7 +40,7 @@ window.MiniTutos = (() => {
       case 'urne':
         return '<div class="mgxt-asse">' + (k === 'stuff' ? '💬' : k === 'warn' ? '❓' : '👀') + '</div>' +
           '<div class="mgxt-urn"><i class="slot"></i></div><div class="mgxt-ballot"></div>' +
-          (k === 'caught' ? '<div class="mgxt-stamp">PRIS !</div>' : k === 'warn' ? '<div class="mgxt-stop">✋</div>' : F);
+          (k === 'caught' ? L("<div class=\"mgxt-stamp\">PRIS !</div>") : k === 'warn' ? '<div class="mgxt-stop">✋</div>' : F);
       case 'discours':
         if (k === 'pick') return '<div class="mgxt-opts"><i></i><i class="good"></i><i></i></div>' + F;
         if (k === 'build') return '<div class="mgxt-paper"><i></i><i></i><i></i><i></i></div><div class="mgxt-desk">🎤</div>';
@@ -50,7 +50,7 @@ window.MiniTutos = (() => {
         if (k === 'type') return '<div class="mgxt-post rival small"><i class="av"></i><i class="l1"></i></div><div class="mgxt-reply"><i class="txt"></i><i class="caret"></i><b>140</b></div>';
         return '<div class="mgxt-post me"><i class="av"></i><i class="l1"></i><i class="l2"></i></div><div class="mgxt-likes">❤️ <span></span></div>';
       case 'manif':
-        if (k === 'side') return '<div class="mgxt-sides"><i class="pour">POUR</i><i class="contre">CONTRE</i></div>' + F;
+        if (k === 'side') return L("<div class=\"mgxt-sides\"><i class=\"pour\">POUR</i><i class=\"contre\">CONTRE</i></div>{0}", [F]);
         if (k === 'write') return '<div class="mgxt-sign"><i class="w1"></i><i class="w2"></i></div><div class="mgxt-pen">✏️</div>';
         return '<div class="mgxt-sign"><i class="w1 done"></i><i class="w2 done"></i><b class="stk">⭐</b></div><div class="mgxt-crowd">✊✊✊</div>';
       case 'budget':
@@ -66,7 +66,7 @@ window.MiniTutos = (() => {
     html(kind) {
       const steps = TUTOS[kind]; if (!steps) return '';
       return steps.map(([k, label]) =>
-        '<div class="mg-tuto-item"><div class="mgx-tuto ' + kind + ' ' + k + '">' + inner(kind, k) + '</div><div class="mg-tuto-label">' + label + '</div></div>').join('');
+        L("<div class=\"mg-tuto-item\"><div class=\"mgx-tuto {0} {1}\">{2}</div><div class=\"mg-tuto-label\">{3}</div></div>", [kind, k, inner(kind, k), label])).join('');
     },
   };
 })();

@@ -159,9 +159,9 @@ window.NavBar = (() => {
   const LBL = NB.labels || {};
   const TABS = [
     { key: 'debat',    action: 'go-debate',      ico: 'debat',    lbl: LBL.debat || '{{Debat}}' },
-    { key: 'map',      action: 'go-map',         ico: 'carte',    lbl: LBL.map || 'Carte', feature: 'map' },
+    { key: 'map',      action: 'go-map',         ico: 'carte',    lbl: LBL.map || L("Carte"), feature: 'map' },
     { key: 'campaign', action: 'go-campaign',    ico: 'campagne', lbl: LBL.campaign || '{{Campagne}}', big: true },
-    { key: 'board',    action: 'go-board',       ico: 'place',    lbl: LBL.board || 'La Place' },
+    { key: 'board',    action: 'go-board',       ico: 'place',    lbl: LBL.board || L("La Place") },
     { key: 'multi',    action: 'go-multiplayer', ico: 'multi',    lbl: LBL.multi || 'Multi', feature: 'multiplayer' },
   ].filter(t => !t.feature || FEAT[t.feature] !== false);
   function tabHTML(t, active) {

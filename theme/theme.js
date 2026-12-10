@@ -11,6 +11,12 @@
 })(this, function () {
   'use strict';
   return {
+    /* ---------- LANGUE ----------
+       'fr' (défaut) ou 'en'. Le moteur est écrit en français ; les autres langues passent
+       par js/lang/<locale>.js. Les textes du thème (words, content, ai) s'écrivent
+       directement dans la langue choisie. */
+    locale: 'fr',
+
     /* ---------- MARQUE ---------- */
     brand: {
       name: 'Valmont',                       // nom affiché du jeu (écran d'accueil, titres, partages)
@@ -30,6 +36,8 @@
       supportEmail: 'contact@penguinstudio.fr',
       appleTeamId: '',                       // équipe Apple Developer (ex. 'AB12CD34EF'), vide = inchangé dans le projet iOS
       themeColor: '#0b1024',
+      newsName: 'BFN',                       // logo de la chaîne d'info parodique du bandeau d'actu (1er morceau)…
+      newsTag: 'TV',                         // …et 2e morceau, plus petit
     },
 
     /* ---------- ÉDITEUR (mentions légales, CGU, confidentialité) ---------- */
@@ -99,19 +107,27 @@
       right: { label: 'Audacieux', emoji: '🚀', color: '#ffb54f' },
     },
 
+    /* ---------- ICÔNES ----------
+       coin : emoji de la monnaie (words.bulletin). Le moteur écrit 🗳️ partout ; il est
+       remplacé à l'affichage par cette valeur. */
+    icons: {
+      coin: '🗳️',
+    },
+
     /* ---------- SCORE & ÉPOQUE ---------- */
     game: {
       startDay: 300,             // 1re case de la frise complète (J-300)
       winPopularity: 75,         // % de popularité requis à la case finale pour gagner
       presentYear: 2026,
       eventYear: 2027,           // année de l'épreuve finale (utilisée dans les prompts)
-      timezone: 'Europe/Paris',
+      timezone: 'Europe/Paris',  // fuseau du jeu (journées, semaines, notifications). Ex. 'America/New_York'
     },
 
     /* ---------- MONÉTISATION ----------
        Offres à vie (cumulatives) + packs de monnaie. Les ids de produits doivent exister
        à l'identique dans App Store Connect (non-consommables / consommables) et Google Play. */
     monetization: {
+      currency: 'EUR',                       // devise ISO 4217 des prix (« EUR », « USD »)
       tiers: {
         basique:     { level: 1, cents: 499, label: 'Basique',  refEur: 4.99 },
         premium:     { level: 2, cents: 599, label: 'Premium',  refEur: 9.99 },

@@ -14,7 +14,7 @@ window.MP = (() => {
   const toast = (m, ms) => UI().toast && UI().toast(m, ms);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const LOADING = '<p class="mp-empty mp-loading"><span class="spinner spinner-sm"></span> Chargement…</p>';
+  const LOADING = L("<p class=\"mp-empty mp-loading\"><span class=\"spinner spinner-sm\"></span> Chargement…</p>");
   const MAX_TURNS = 10;
   const TURN_MS = 180000;     // 3 min par réponse
   const COUNTDOWN_MS = 5000;  // 5 s avant le débat
@@ -57,7 +57,7 @@ window.MP = (() => {
     // Perso : photo = data URL (c.photo). Classique : portrait candidats/<img>0.png.
     const photo = (typeof c.photo === 'string' && c.photo) ? c.photo
                 : (c.img ? 'theme/assets/portraits/' + c.img + '0.png' : null);
-    return { id: c.id, name: c.name || '{{Mon:candidat}}', party: c.party || '', axis, color: axisColor(axis), photo };
+    return { id: c.id, name: c.name || L("{{Mon:candidat}}"), party: c.party || '', axis, color: axisColor(axis), photo };
   }
   const isCustom = () => {
     const c = (window.GameState && GameState.get && GameState.get().candidate) || null;
@@ -138,15 +138,15 @@ window.MP = (() => {
     a = Math.max(-100, Math.min(100, Number(a) || 0));
     const AX = (window.THEME && window.THEME.axis) || {};
     const L = (AX.left && AX.left.label) || 'Gauche', R = (AX.right && AX.right.label) || 'Droite';
-    if (a <= -60) return 'Très ' + L.toLowerCase();
+    if (a <= -60) return L("Très {0}", [L.toLowerCase()]);
     if (a <= -20) return L;
-    if (a < 20)   return 'Entre les deux';
+    if (a < 20)   return L("Entre les deux");
     if (a < 60)   return R;
-    return 'Très ' + R.toLowerCase();
+    return L("Très {0}", [R.toLowerCase()]);
   }
   function waitedTxt(t) {
     const m = Math.max(0, Math.floor((Date.now() - (Number(t) || Date.now())) / 60000));
-    return m < 1 ? 'à l\'instant' : 'il y a ' + m + ' min';
+    return m < 1 ? L("à l'instant") : L("il y a {0} min", [m]);
   }
   const initialsOf = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   // Débat EN COURS : carte grisée, les deux débatteurs, bouton « En cours » inactif
@@ -154,30 +154,14 @@ window.MP = (() => {
     const o = g.opp || {};
     const ava = (ph, n, ax) => `<div class="mpl-ava" style="--ac:${axisColor(ax)}">${ph ? `<img src="${esc(ph)}" alt="">` : `<span>${esc(initialsOf(n))}</span>`}</div>`;
     const who = [g.pseudo, o.pseudo].filter(Boolean);
-    return `<div class="mp-lobby-card mpl-live" style="--ac:${axisColor(g.axis)};--ac2:${axisColor(o.axis)}">
-        <div class="mpl-duo">${ava(g.photo, g.name, g.axis)}${ava(o.photo, o.name, o.axis)}</div>
-        <div class="mpl-txt">
-          <b class="mpl-name">${esc(g.name)}</b>
-          <span class="mpl-party"><i class="mpl-vs">vs</i> ${esc(o.name || '?')}</span>
-          <span class="mpl-meta"><span class="mpl-phase">${g.phase === 'opinion' ? '🗳️ Choix du sujet' : '⚔️ Tour ' + (g.turn || 1) + '/' + (g.maxTurns || MAX_TURNS)}</span>${who.length === 2 ? `<span>${esc(who[0])} contre ${esc(who[1])}</span>` : ''}</span>
-        </div>
-        <button class="mpl-join mpl-join-off" disabled aria-disabled="true"><span class="mpl-dot"></span>En cours</button>
-      </div>`;
+    return L("<div class=\"mp-lobby-card mpl-live\" style=\"--ac:{0};--ac2:{1}\">\n        <div class=\"mpl-duo\">{2}{3}</div>\n        <div class=\"mpl-txt\">\n          <b class=\"mpl-name\">{4}</b>\n          <span class=\"mpl-party\"><i class=\"mpl-vs\">vs</i> {5}</span>\n          <span class=\"mpl-meta\"><span class=\"mpl-phase\">{6}</span>{7}</span>\n        </div>\n        <button class=\"mpl-join mpl-join-off\" disabled aria-disabled=\"true\"><span class=\"mpl-dot\"></span>En cours</button>\n      </div>", [axisColor(g.axis), axisColor(o.axis), ava(g.photo, g.name, g.axis), ava(o.photo, o.name, o.axis), esc(g.name), esc(o.name || '?'), g.phase === 'opinion' ? L("🗳️ Choix du sujet") : '⚔️ Tour ' + (g.turn || 1) + '/' + (g.maxTurns || MAX_TURNS), who.length === 2 ? `<span>${esc(who[0])} contre ${esc(who[1])}</span>` : '']);
   }
   function lobbyCardHTML(g) {
     if (g.live) return liveCardHTML(g);
     const ac = axisColor(g.axis);
     const initials = initialsOf(g.name);
     const ava = g.photo ? `<img src="${esc(g.photo)}" alt="">` : `<span>${esc(initials)}</span>`;
-    return `<div class="mp-lobby-card" style="--ac:${ac}">
-        <div class="mpl-ava">${ava}</div>
-        <div class="mpl-txt">
-          <b class="mpl-name">${esc(g.name)}</b>
-          ${g.party ? `<span class="mpl-party">${esc(g.party)}</span>` : ''}
-          <span class="mpl-meta"><i class="mpl-axis">${axisLabel(g.axis)}</i>${g.pseudo ? `<span>par ${esc(g.pseudo)}</span>` : ''}<span>${waitedTxt(g.createdAt)}</span></span>
-        </div>
-        <button class="mpl-join mp-join-btn" data-mp="join" data-id="${esc(g.id)}">Affronter</button>
-      </div>`;
+    return L("<div class=\"mp-lobby-card\" style=\"--ac:{0}\">\n        <div class=\"mpl-ava\">{1}</div>\n        <div class=\"mpl-txt\">\n          <b class=\"mpl-name\">{2}</b>\n          {3}\n          <span class=\"mpl-meta\"><i class=\"mpl-axis\">{4}</i>{5}<span>{6}</span></span>\n        </div>\n        <button class=\"mpl-join mp-join-btn\" data-mp=\"join\" data-id=\"{7}\">Affronter</button>\n      </div>", [ac, ava, esc(g.name), g.party ? `<span class="mpl-party">${esc(g.party)}</span>` : '', axisLabel(g.axis), g.pseudo ? L("<span>par {0}</span>", [esc(g.pseudo)]) : '', waitedTxt(g.createdAt), esc(g.id)]);
   }
 
   async function refreshLobby(force) {
@@ -191,13 +175,13 @@ window.MP = (() => {
       lastLobbyJson = j;
       if (!box) return;
       const open = games.filter(g => !g.live), live = games.filter(g => g.live);
-      if (!games.length) { box.innerHTML = '<p class="mp-empty">Aucun {{debat}} ouvert. Lance le tien&nbsp;!</p>'; return; }
+      if (!games.length) { box.innerHTML = L("<p class=\"mp-empty\">Aucun {{debat}} ouvert. Lance le tien&nbsp;!</p>"); return; }
       // Débats ouverts d'abord (à rejoindre), puis ceux en cours (grisés)
-      box.innerHTML = (open.length ? open.map(lobbyCardHTML).join('') : '<p class="mp-empty">Aucun {{debat}} ouvert. Lance le tien&nbsp;!</p>')
+      box.innerHTML = (open.length ? open.map(lobbyCardHTML).join('') : L("<p class=\"mp-empty\">Aucun {{debat}} ouvert. Lance le tien&nbsp;!</p>"))
         + live.map(lobbyCardHTML).join('');
     } catch (e) {
       // On surface le vrai message d'erreur pour diagnostiquer (401, 500…).
-      if (force && box) box.innerHTML = '<p class="mp-empty">Erreur : ' + esc(e.message || 'inconnue') + '</p>';
+      if (force && box) box.innerHTML = L("<p class=\"mp-empty\">Erreur : {0}</p>", [esc(e.message || 'inconnue')]);
     }
   }
 
@@ -207,7 +191,7 @@ window.MP = (() => {
       const r = await window.Auth.mpCreate(myCandidate());
       cur = r.match; mySide = 'p1'; energyCharged = false; judgeSent = false; verdictAt = 0; cancelSent = false;
       enterMatch();
-    } catch (e) { toast(e.message || 'Impossible de créer la partie.', 3000); }
+    } catch (e) { toast(e.message || L("Impossible de créer la partie."), 3000); }
   }
 
   async function joinGame(id) {
@@ -215,7 +199,7 @@ window.MP = (() => {
       const r = await window.Auth.mpJoin(id, myCandidate());
       cur = r.match; mySide = 'p2'; energyCharged = true; judgeSent = false; verdictAt = 0; cancelSent = false;  // le joiner ne paie pas
       enterMatch();
-    } catch (e) { toast(e.message || 'Impossible de rejoindre.', 3000); refreshLobby(true); }
+    } catch (e) { toast(e.message || L("Impossible de rejoindre."), 3000); refreshLobby(true); }
   }
 
   /* ---------- PAGE « DÉBAT » (ring) : choix de l'adversaire IA au swipe ---------- */
@@ -233,9 +217,9 @@ window.MP = (() => {
   // Catégorie « de combat » selon la position gauche/droite.
   function dbtWeightClass(axis) {
     const a = Number(axis) || 0, abs = Math.abs(a);
-    const w = abs >= 60 ? 'Poids lourd' : abs >= 30 ? 'Poids moyen' : 'Poids plume';
+    const w = abs >= 60 ? L("Poids lourd") : abs >= 30 ? L("Poids moyen") : L("Poids plume");
     const AX = (window.THEME && window.THEME.axis) || {};
-    return a <= -15 ? w + ' · ' + ((AX.left && AX.left.label) || 'Gauche') : a >= 15 ? w + ' · ' + ((AX.right && AX.right.label) || 'Droite') : 'Poids plume · entre les deux';
+    return a <= -15 ? w + ' · ' + ((AX.left && AX.left.label) || 'Gauche') : a >= 15 ? w + ' · ' + ((AX.right && AX.right.label) || 'Droite') : L("Poids plume · entre les deux");
   }
   function dbtCardHTML(c, i) {
     return `<div class="dbt-card" data-i="${i}" style="--c:${esc(c.color || '#4f6db4')}">
@@ -248,20 +232,14 @@ window.MP = (() => {
     const box = $('dbt-me'); if (!box) return;
     const me = myCandidate();
     box.innerHTML = (me.photo ? `<img src="${esc(me.photo)}" alt="">` : '<span>🧑</span>')
-      + `<em>${esc((me.name || 'Toi').split(' ')[0])}</em>`;
+      + `<em>${esc((me.name || L("Toi")).split(' ')[0])}</em>`;
   }
   function dbtRenderTape() {
     const box = $('dbt-tape'); const c = dbtRoster[dbtIdx]; if (!box || !c) return;
     const f = c.fixette || {};
     const axis = Math.max(-100, Math.min(100, Number(c.axisStart) || 0));
-    box.innerHTML = `
-      <div class="dbt-tape-title">Fiche du combattant <span>${esc(c.style || '')}</span></div>
-      <div class="dbt-tape-row"><b>Catégorie</b><span>${esc(dbtWeightClass(axis))}</span></div>
-      <div class="dbt-tape-row"><b>Obsession</b><span class="dbt-l2">${esc(f.theme || '—')}</span></div>
-      <div class="dbt-tape-row"><b>Coup spécial</b><span class="dbt-sig dbt-l3">${esc(f.signature || '—')}</span></div>
-      <div class="dbt-tape-row"><b>Garde</b><span class="dbt-axis"><i style="left:${(axis + 100) / 2}%"></i></span></div>
-      <div class="dbt-axis-lbl"><span>{{Gauche}}</span><span>{{Droite}}</span></div>`;
-    const lbl = $('dbt-fight-lbl'); if (lbl) lbl.textContent = '🔔 Affronter ' + ((c.name || '').split(' ').slice(1).join(' ') || c.name);
+    box.innerHTML = L("\n      <div class=\"dbt-tape-title\">Fiche du combattant <span>{0}</span></div>\n      <div class=\"dbt-tape-row\"><b>Catégorie</b><span>{1}</span></div>\n      <div class=\"dbt-tape-row\"><b>Obsession</b><span class=\"dbt-l2\">{2}</span></div>\n      <div class=\"dbt-tape-row\"><b>Coup spécial</b><span class=\"dbt-sig dbt-l3\">{3}</span></div>\n      <div class=\"dbt-tape-row\"><b>Garde</b><span class=\"dbt-axis\"><i style=\"left:{4}%\"></i></span></div>\n      <div class=\"dbt-axis-lbl\"><span>{{Gauche}}</span><span>{{Droite}}</span></div>", [esc(c.style || ''), esc(dbtWeightClass(axis)), esc(f.theme || '—'), esc(f.signature || '—'), (axis + 100) / 2]);
+    const lbl = $('dbt-fight-lbl'); if (lbl) lbl.textContent = L("🔔 Affronter ") + ((c.name || '').split(' ').slice(1).join(' ') || c.name);
   }
   function dbtGo(i, silent) {
     if (!dbtRoster.length) return;
@@ -368,10 +346,10 @@ window.MP = (() => {
   }
   /* ----- Choix du sujet : « Je suis POUR / CONTRE [sujet] » (actu + dé, ou sujet libre) ----- */
   const DBT_FALLBACK_TOPICS = [
-    'la retraite à 64 ans', 'la semaine de 4 jours', 'l\'interdiction des réseaux sociaux avant 15 ans', 'la limitation à 80 km/h',
-    'le retour du service militaire', 'la hausse du SMIC', 'la taxe sur les superprofits', 'la gratuité des transports en commun',
-    'l\'interdiction du portable à l\'école', 'le vote obligatoire', 'l\'encadrement des loyers', 'les éoliennes en mer',
-    'la suppression du Sénat', 'le référendum d\'initiative citoyenne', 'l\'uniforme à l\'école', 'la légalisation du cannabis',
+    L("la retraite à 64 ans"), L("la semaine de 4 jours"), L("l'interdiction des réseaux sociaux avant 15 ans"), L("la limitation à 80 km/h"),
+    L("le retour du service militaire"), L("la hausse du SMIC"), L("la taxe sur les superprofits"), L("la gratuité des transports en commun"),
+    L("l'interdiction du portable à l'école"), L("le vote obligatoire"), L("l'encadrement des loyers"), L("les éoliennes en mer"),
+    L("la suppression du Sénat"), L("le référendum d'initiative citoyenne"), L("l'uniforme à l'école"), L("la légalisation du cannabis"),
   ];
   let dbtTopics = null, dbtTopicsAt = 0, dbtSide = 'pour';
   async function dbtLoadTopics() {
@@ -390,11 +368,7 @@ window.MP = (() => {
     let pool = dbtTopics.filter(t => dbtShown.indexOf(t) === -1);
     if (pool.length < 4) pool = dbtTopics.slice();
     dbtShown = pool.sort(() => Math.random() - .5).slice(0, 4);
-    box.innerHTML = dbtShown.map(t => `<div class="dbt-trow">
-        <span class="dbt-ttxt">${esc(dbtCap(t))}</span>
-        <button type="button" class="dbt-pick pour" data-mp="dbt-pick" data-side="pour" data-t="${esc(t)}">👍 Pour</button>
-        <button type="button" class="dbt-pick contre" data-mp="dbt-pick" data-side="contre" data-t="${esc(t)}">👎 Contre</button>
-      </div>`).join('');
+    box.innerHTML = dbtShown.map(t => L("<div class=\"dbt-trow\">\n        <span class=\"dbt-ttxt\">{0}</span>\n        <button type=\"button\" class=\"dbt-pick pour\" data-mp=\"dbt-pick\" data-side=\"pour\" data-t=\"{1}\">👍 Pour</button>\n        <button type=\"button\" class=\"dbt-pick contre\" data-mp=\"dbt-pick\" data-side=\"contre\" data-t=\"{2}\">👎 Contre</button>\n      </div>", [esc(dbtCap(t)), esc(t), esc(t)])).join('');
   }
   function dbtRollTopic() {
     const d = $('dbt-dice-ico'); if (d) { d.classList.remove('spin'); void d.offsetWidth; d.classList.add('spin'); }
@@ -410,7 +384,7 @@ window.MP = (() => {
     if (!isPremiumNow() && botFreeUsed()) { UI().openPaywall && UI().openPaywall(-1, 'bot'); return; }
     const c = dbtRoster[dbtIdx]; if (!c) return;
     const m = $('modal-dbt-topic'); if (!m) return;
-    const d = $('dbt-topic-desc'); if (d) d.textContent = 'Choisis un sujet et ton camp. ' + (c.name || 'Ton adversaire') + ' défendra l\'inverse.';
+    const d = $('dbt-topic-desc'); if (d) d.textContent = L("Choisis un sujet et ton camp. ") + (c.name || L("Ton adversaire")) + L(" défendra l'inverse.");
     const own = $('dbt-own'); if (own) own.hidden = true;
     const inp = $('dbt-topic-input'); if (inp) inp.value = '';
     dbtShown = [];
@@ -420,7 +394,7 @@ window.MP = (() => {
   }
   function dbtLaunch(topicRaw, side) {
     const topic = String(topicRaw || '').replace(/\s+/g, ' ').trim();
-    if (topic.length < 3) { toast('Écris ton sujet 🙂', 2500); const inp = $('dbt-topic-input'); if (inp) inp.focus(); return; }
+    if (topic.length < 3) { toast(L("Écris ton sujet 🙂"), 2500); const inp = $('dbt-topic-input'); if (inp) inp.focus(); return; }
     dbtSide = side === 'contre' ? 'contre' : 'pour';
     window.GameHaptics?.medium?.();
     const m = $('modal-dbt-topic'); if (m) m.hidden = true;
@@ -492,7 +466,7 @@ window.MP = (() => {
       enterMatch();
     } catch (e) {
       if (e && e.code === 'premium_bot') { setBotFreeLeft(0); updateBotBadge(); UI().openPaywall && UI().openPaywall(-1, 'bot'); return; }
-      toast(e.message || 'Impossible de lancer {{le:debat}}.', 3000);
+      toast(e.message || L("Impossible de lancer {{le:debat}}."), 3000);
     } finally { botStarting = false; }
   }
 
@@ -585,7 +559,7 @@ window.MP = (() => {
       // Partie disparue (ex. : on attendait un adversaire, l'app est restée en veille,
       // la partie a été nettoyée) → retour au lobby au lieu de rester bloqué.
       if (cur && cur.status === 'open' && /introuvable|404/i.test(e && e.message || '')) {
-        toast('Partie expirée, retour au lobby.', 2500); stopMatch(); open();
+        toast(L("Partie expirée, retour au lobby."), 2500); stopMatch(); open();
       }
       /* sinon : erreur transitoire, on laisse le tick gérer */
     }
@@ -696,23 +670,23 @@ window.MP = (() => {
 
   // Page « recherche d'un adversaire » : phrases qui tournent (sérieuses et drôles) + chrono
   const SEEK_SERIOUS = [
-    '👀 {{Ton:debat}} est affiché dans la liste {{des:debats}} ouverts, visible par tous les joueurs.',
-    '📲 Les joueurs qui ont activé les notifications sont prévenus que tu lances {{un:debat}}.',
-    '⏳ Reste ici : {{le:debat}} démarre automatiquement dès qu\'un adversaire te rejoint.',
-    '🗳️ Une fois l\'adversaire arrivé, quelques questions oui/non choisissent le sujet sur lequel vous n\'êtes pas d\'accord.',
-    '🏆 Une victoire rapporte des trophées, à toi et à {{ton:clan}}.',
-    '🎙️ Astuce : pendant {{le:debat}}, tu peux répondre en message vocal avec le micro.',
-    '🧑‍⚖️ À la fin, une IA arbitre {{le:debat}} et désigne le gagnant.',
+    L("👀 {{Ton:debat}} est affiché dans la liste {{des:debats}} ouverts, visible par tous les joueurs."),
+    L("📲 Les joueurs qui ont activé les notifications sont prévenus que tu lances {{un:debat}}."),
+    L("⏳ Reste ici : {{le:debat}} démarre automatiquement dès qu'un adversaire te rejoint."),
+    L("🗳️ Une fois l'adversaire arrivé, quelques questions oui/non choisissent le sujet sur lequel vous n'êtes pas d'accord."),
+    L("🏆 Une victoire rapporte des trophées, à toi et à {{ton:clan}}."),
+    L("🎙️ Astuce : pendant {{le:debat}}, tu peux répondre en message vocal avec le micro."),
+    L("🧑‍⚖️ À la fin, une IA arbitre {{le:debat}} et désigne le gagnant."),
   ];
   const SEEK_FUN = [
-    '🧐 On cherche un adversaire à la hauteur de ton éloquence…',
-    '☕ Ton futur adversaire finit son café et arrive…',
-    '🎤 Réglage des micros sur le plateau télé…',
-    '📊 Les sondeurs hésitent encore sur le vainqueur…',
-    '🗞️ Les éditorialistes affûtent déjà leurs commentaires…',
-    '🧹 On dépoussière les pupitres…',
-    '📜 Les conseillers préparent les fiches de ton adversaire…',
-    '😬 Quelque part, un joueur révise ses éléments de langage…',
+    L("🧐 On cherche un adversaire à la hauteur de ton éloquence…"),
+    L("☕ Ton futur adversaire finit son café et arrive…"),
+    L("🎤 Réglage des micros sur le plateau télé…"),
+    L("📊 Les sondeurs hésitent encore sur le vainqueur…"),
+    L("🗞️ Les éditorialistes affûtent déjà leurs commentaires…"),
+    L("🧹 On dépoussière les pupitres…"),
+    L("📜 Les conseillers préparent les fiches de ton adversaire…"),
+    L("😬 Quelque part, un joueur révise ses éléments de langage…"),
   ];
   const SEEK_LINES = (() => { const out = []; for (let k = 0; k < Math.max(SEEK_SERIOUS.length, SEEK_FUN.length); k++) { if (SEEK_SERIOUS[k]) out.push(SEEK_SERIOUS[k]); if (SEEK_FUN[k]) out.push(SEEK_FUN[k]); } return out; })();
   let seekIv = 0;
@@ -744,7 +718,7 @@ window.MP = (() => {
     return `<div class="mp-vs-row ${big ? 'big' : ''}">
       ${card(p1, 'p1')}
       <div class="mp-vs-mid">VS</div>
-      ${p2 && p2.name ? card(p2, 'p2') : `<div class="mp-vscard waiting seeking"><div class="mp-vs-ava mp-seek"><span class="mp-seek-ring"></span><span class="mp-seek-ring r2"></span><span class="mp-seek-ico">🔎</span></div><div class="mp-vs-name">Recherche…</div></div>`}
+      ${p2 && p2.name ? card(p2, 'p2') : L("<div class=\"mp-vscard waiting seeking\"><div class=\"mp-vs-ava mp-seek\"><span class=\"mp-seek-ring\"></span><span class=\"mp-seek-ring r2\"></span><span class=\"mp-seek-ico\">🔎</span></div><div class=\"mp-vs-name\">Recherche…</div></div>")}
     </div>`;
   }
 
@@ -752,8 +726,8 @@ window.MP = (() => {
   function stanceLine() {
     if (!cur || !cur.motion || !cur.stance || !mySide) return '';
     const other = mySide === 'p1' ? 'p2' : 'p1';
-    const on = (cur[other] && cur[other].name || 'L\'adversaire').split(' ').slice(-1)[0];
-    return `<div class="mp-stance"><span class="me">Tu es ${esc(String(cur.stance[mySide]).toUpperCase())}</span> · <span>${esc(on)} est ${esc(String(cur.stance[other]).toUpperCase())}</span></div>`;
+    const on = (cur[other] && cur[other].name || L("L'adversaire")).split(' ').slice(-1)[0];
+    return L("<div class=\"mp-stance\"><span class=\"me\">Tu es {0}</span> · <span>{1} est {2}</span></div>", [esc(String(cur.stance[mySide]).toUpperCase()), esc(on), esc(String(cur.stance[other]).toUpperCase())]);
   }
 
   // Le serveur efface les messages en fin de match → on garde une copie pour la carte de partage.
@@ -770,15 +744,15 @@ window.MP = (() => {
     const outcome = cur.draw ? 'draw' : (cur.winner === mySide ? 'win' : 'loss');
     const link = await window.GameShareCard.myInviteLink();
     window.ShareCard.open({
-      kicker: cur.bot ? '{{LE:DEBAT}} · vs IA' : '{{LE:DEBAT}} · EN DIRECT',
-      player: { name: me.name || gc.name || 'Moi', src: me.photo || window.GameShareCard.candSrc(gc), face: gc.face },
+      kicker: cur.bot ? L("{{LE:DEBAT}} · vs IA") : L("{{LE:DEBAT}} · EN DIRECT"),
+      player: { name: me.name || gc.name || L("Moi"), src: me.photo || window.GameShareCard.candSrc(gc), face: gc.face },
       opponent: { name: op.name || 'Adversaire', src: op.photo || null, face: '🗳️' },
       outcome,
-      resultTitle: outcome === 'win' ? (cur.forfeit ? 'VICTOIRE (FORFAIT)' : 'VICTOIRE') : outcome === 'draw' ? 'MATCH NUL' : 'DÉFAITE',
-      resultSub: outcome === 'win' ? (cur.bot ? 'Victoire d\'entraînement 💪' : '+100 trophées 🏆 pour toi et {{ton:clan}}') : (cur.motion ? 'Sujet : ' + cur.motion : ''),
+      resultTitle: outcome === 'win' ? (cur.forfeit ? L("VICTOIRE (FORFAIT)") : 'VICTOIRE') : outcome === 'draw' ? L("MATCH NUL") : L("DÉFAITE"),
+      resultSub: outcome === 'win' ? (cur.bot ? L("Victoire d'entraînement 💪") : L("+100 trophées 🏆 pour toi et {{ton:clan}}")) : (cur.motion ? L("Sujet : {0}", [cur.motion]) : ''),
       punchline: myBestPunchline() || cur.verdict || '',
       link,
-      shareText: `{{Debat}} sur {{marque}} ${cur.motion ? '« ' + cur.motion + ' » ' : ''}🗳️ Viens me défier 👉 ${link}`,
+      shareText: L("{{Debat}} sur {{marque}} {0}🗳️ Viens me défier 👉 {1}", [cur.motion ? '« ' + cur.motion + ' » ' : '', link]),
     });
   }
 
@@ -800,52 +774,24 @@ window.MP = (() => {
 
     if (st === 'open') {
       box.className = 'mp-match-wrap';
-      box.innerHTML = `<div class="mp-phase mp-seeking">
-        ${vsHeader(true)}
-        <div class="mp-seek-title">Recherche d'un adversaire<span class="mp-dots"></span></div>
-        <div class="mp-seek-bar"><i></i></div>
-        <p class="mp-seek-msg" id="mp-seek-msg">${SEEK_LINES[0]}</p>
-        <p class="mp-seek-time">En attente depuis <b id="mp-seek-time">${fmtDur((Date.now() - (cur.createdAt || Date.now())) / 1000)}</b></p>
-        <div class="mp-seek-stay">⚠️ <b>Ne quitte pas cette page</b> et ne ferme pas l'appli&nbsp;: sinon ta partie disparaît de la liste et personne ne pourra te rejoindre.</div>
-        <button class="btn btn-ghost" data-mp="leave"><span class="btn-label btn-label-center">Annuler la partie</span></button>
-      </div>`;
+      box.innerHTML = L("<div class=\"mp-phase mp-seeking\">\n        {0}\n        <div class=\"mp-seek-title\">Recherche d'un adversaire<span class=\"mp-dots\"></span></div>\n        <div class=\"mp-seek-bar\"><i></i></div>\n        <p class=\"mp-seek-msg\" id=\"mp-seek-msg\">{1}</p>\n        <p class=\"mp-seek-time\">En attente depuis <b id=\"mp-seek-time\">{2}</b></p>\n        <div class=\"mp-seek-stay\">⚠️ <b>Ne quitte pas cette page</b> et ne ferme pas l'appli&nbsp;: sinon ta partie disparaît de la liste et personne ne pourra te rejoindre.</div>\n        <button class=\"btn btn-ghost\" data-mp=\"leave\"><span class=\"btn-label btn-label-center\">Annuler la partie</span></button>\n      </div>", [vsHeader(true), SEEK_LINES[0], fmtDur((Date.now() - (cur.createdAt || Date.now())) / 1000)]);
       startSeekTicker();
       return;
     }
     if (st === 'cancelled') {
       box.className = 'mp-match-wrap';
-      box.innerHTML = `<div class="mp-phase">
-        <div class="mp-result-icon">🚫</div>
-        <h2 class="mp-result-title">Partie annulée</h2>
-        <p class="mp-wait">Un joueur n'a pas répondu à temps (ou a quitté). Aucun trophée.</p>
-        <button class="btn btn-primary" data-mp="hub"><span class="btn-label btn-label-center">Retour</span></button>
-      </div>`;
+      box.innerHTML = L("<div class=\"mp-phase\">\n        <div class=\"mp-result-icon\">🚫</div>\n        <h2 class=\"mp-result-title\">Partie annulée</h2>\n        <p class=\"mp-wait\">Un joueur n'a pas répondu à temps (ou a quitté). Aucun trophée.</p>\n        <button class=\"btn btn-primary\" data-mp=\"hub\"><span class=\"btn-label btn-label-center\">Retour</span></button>\n      </div>");
       return;
     }
     if (st === 'done') {
       box.className = 'mp-match-wrap';
       if (cur.draw) {
-        box.innerHTML = `<div class="mp-phase">
-          <div class="mp-result-icon">🤝</div>
-          <h2 class="mp-result-title">Match nul</h2>
-          ${cur.verdict ? `<p class="mp-verdict">« ${esc(cur.verdict)} »</p>` : ''}
-          <p class="mp-trophy-line">+0 🏆</p>
-          <button class="btn btn-primary btn-sharecard" data-mp="share-card"><span class="btn-label btn-label-center">📲 Partager en story</span></button>
-          <button class="btn btn-primary" data-mp="hub"><span class="btn-label btn-label-center">Retour</span></button>
-        </div>`;
+        box.innerHTML = L("<div class=\"mp-phase\">\n          <div class=\"mp-result-icon\">🤝</div>\n          <h2 class=\"mp-result-title\">Match nul</h2>\n          {0}\n          <p class=\"mp-trophy-line\">+0 🏆</p>\n          <button class=\"btn btn-primary btn-sharecard\" data-mp=\"share-card\"><span class=\"btn-label btn-label-center\">📲 Partager en story</span></button>\n          <button class=\"btn btn-primary\" data-mp=\"hub\"><span class=\"btn-label btn-label-center\">Retour</span></button>\n        </div>", [cur.verdict ? `<p class="mp-verdict">« ${esc(cur.verdict)} »</p>` : '']);
         return;
       }
       const iWon = cur.winner === mySide;
       const winName = cur.winner === 'p1' ? (cur.p1 && cur.p1.name) : (cur.p2 && cur.p2.name);
-      box.innerHTML = `<div class="mp-phase">
-        <div class="mp-result-icon">${iWon ? '🏆' : '🥈'}</div>
-        <h2 class="mp-result-title">${iWon ? (cur.forfeit ? 'Victoire par forfait !' : 'Victoire !') : (cur.forfeit ? 'Défaite par forfait' : 'Défaite')}</h2>
-        <p class="mp-result-win">Vainqueur : <strong>${esc(winName || '')}</strong></p>
-        ${cur.verdict ? `<p class="mp-verdict">« ${esc(cur.verdict)} »</p>` : ''}
-        <p class="mp-trophy-line">${iWon ? '+' + (cur.bot ? 50 : 100) + ' 🏆' : '+0 🏆'}${cur.bot ? ' <span class="mp-vs-ai">(vs IA)</span>' : ''}</p>
-        <button class="btn btn-primary btn-sharecard" data-mp="share-card"><span class="btn-label btn-label-center">📲 Partager en story</span></button>
-          <button class="btn btn-primary" data-mp="hub"><span class="btn-label btn-label-center">Retour</span></button>
-      </div>`;
+      box.innerHTML = L("<div class=\"mp-phase\">\n        <div class=\"mp-result-icon\">{0}</div>\n        <h2 class=\"mp-result-title\">{1}</h2>\n        <p class=\"mp-result-win\">Vainqueur : <strong>{2}</strong></p>\n        {3}\n        <p class=\"mp-trophy-line\">{4}{5}</p>\n        <button class=\"btn btn-primary btn-sharecard\" data-mp=\"share-card\"><span class=\"btn-label btn-label-center\">📲 Partager en story</span></button>\n          <button class=\"btn btn-primary\" data-mp=\"hub\"><span class=\"btn-label btn-label-center\">Retour</span></button>\n      </div>", [iWon ? '🏆' : '🥈', iWon ? (cur.forfeit ? 'Victoire par forfait !' : 'Victoire !') : (cur.forfeit ? L("Défaite par forfait") : L("Défaite")), esc(winName || ''), cur.verdict ? `<p class="mp-verdict">« ${esc(cur.verdict)} »</p>` : '', iWon ? '+' + (cur.bot ? 50 : 100) + ' 🏆' : '+0 🏆', cur.bot ? ' <span class="mp-vs-ai">(vs IA)</span>' : '']);
       return;
     }
     if (st === 'opinion') {
@@ -854,29 +800,14 @@ window.MP = (() => {
       // Compte à rebours de 5 s avant la 1re question oui/non.
       if (now < (cur.opReadyAt || 0)) {
         const cd = Math.max(0, Math.ceil(((cur.opReadyAt || 0) - now) / 1000));
-        box.innerHTML = `<div class="mp-phase">
-          ${vsHeader(true)}
-          <p class="mp-op-intro">On va chercher un sujet qui vous <strong>oppose</strong>…</p>
-          <div class="mp-countdown" id="mp-op-precd">${cd}</div>
-          <p class="mp-wait">Prépare-toi à répondre par Oui ou Non&nbsp;!</p>
-        </div>`;
+        box.innerHTML = L("<div class=\"mp-phase\">\n          {0}\n          <p class=\"mp-op-intro\">On va chercher un sujet qui vous <strong>oppose</strong>…</p>\n          <div class=\"mp-countdown\" id=\"mp-op-precd\">{1}</div>\n          <p class=\"mp-wait\">Prépare-toi à répondre par Oui ou Non&nbsp;!</p>\n        </div>", [vsHeader(true), cd]);
         return;
       }
       const s = Math.max(0, Math.ceil(((cur.opStartAt || 0) + OPINION_MS - now) / 1000));
       const answered = myOpAnsweredIdx === cur.opIdx;
-      box.innerHTML = `<div class="mp-phase">
-        ${vsHeader(true)}
-        <p class="mp-op-intro">On cherche un sujet qui vous <strong>oppose</strong>…</p>
-        <div class="mp-op-q">🤔 ${esc(cur.opQ || '')}</div>
-        ${answered
-          ? `<p class="mp-wait">Ton avis est enregistré. En attente de l'autre joueur…</p>`
-          : `<div class="mp-op-btns">
-               <button class="mp-op-btn yes" data-mp="op-yes">👍 Oui</button>
-               <button class="mp-op-btn no" data-mp="op-no">👎 Non</button>
-             </div>
-             ${cur.bot ? `<button class="mp-op-pass" data-mp="op-pass">Passer cette question →</button>` : ''}`}
-        <div class="mp-op-timer ${s <= 3 ? 'low' : ''}" id="mp-op-timer">${s}s</div>
-      </div>`;
+      box.innerHTML = L("<div class=\"mp-phase\">\n        {0}\n        <p class=\"mp-op-intro\">On cherche un sujet qui vous <strong>oppose</strong>…</p>\n        <div class=\"mp-op-q\">🤔 {1}</div>\n        {2}\n        <div class=\"mp-op-timer {3}\" id=\"mp-op-timer\">{4}s</div>\n      </div>", [vsHeader(true), esc(cur.opQ || ''), answered
+          ? L("<p class=\"mp-wait\">Ton avis est enregistré. En attente de l'autre joueur…</p>")
+          : L("<div class=\"mp-op-btns\">\n               <button class=\"mp-op-btn yes\" data-mp=\"op-yes\">👍 Oui</button>\n               <button class=\"mp-op-btn no\" data-mp=\"op-no\">👎 Non</button>\n             </div>\n             {0}", [cur.bot ? L("<button class=\"mp-op-pass\" data-mp=\"op-pass\">Passer cette question →</button>") : '']), s <= 3 ? 'low' : '', s]);
       return;
     }
 
@@ -887,11 +818,7 @@ window.MP = (() => {
     const inCountdown = now < (cur.startAt || 0) + COUNTDOWN_MS;
     if (inCountdown) {
       const s = Math.ceil(((cur.startAt || 0) + COUNTDOWN_MS - now) / 1000);
-      box.innerHTML = `<div class="mp-phase">
-        ${vsHeader(true)}
-        <div class="mp-countdown" id="mp-cd">${s}</div>
-        <p class="mp-wait">{{Le:debat}} commence…</p>
-      </div>`;
+      box.innerHTML = L("<div class=\"mp-phase\">\n        {0}\n        <div class=\"mp-countdown\" id=\"mp-cd\">{1}</div>\n        <p class=\"mp-wait\">{{Le:debat}} commence…</p>\n      </div>", [vsHeader(true), s]);
       return;
     }
 
@@ -902,17 +829,12 @@ window.MP = (() => {
       if (cur.status === 'active' && !cur.judged && verdictAt && now < verdictAt) {
         const secs = Math.max(0, Math.ceil((verdictAt - now) / 1000));
         const tr = turns.map(turnHTML).join('');
-        box.innerHTML = `
-          <div class="mp-match-head">${vsHeader(false)}</div>
-          <div class="mp-dilemma">🗳️ ${esc(cur.dilemma || '')}${stanceLine()}</div>
-          <div class="mp-transcript" id="mp-transcript">${tr}</div>
-          <div class="mp-verdict-wait">🧑‍⚖️ Verdict dans <b id="mp-verdict-cd">${secs}</b>&nbsp;s — relis la dernière réplique&nbsp;!</div>`;
+        box.innerHTML = L("\n          <div class=\"mp-match-head\">{0}</div>\n          <div class=\"mp-dilemma\">🗳️ {1}{2}</div>\n          <div class=\"mp-transcript\" id=\"mp-transcript\">{3}</div>\n          <div class=\"mp-verdict-wait\">🧑‍⚖️ Verdict dans <b id=\"mp-verdict-cd\">{4}</b>&nbsp;s — relis la dernière réplique&nbsp;!</div>", [vsHeader(false), esc(cur.dilemma || ''), stanceLine(), tr, secs]);
         const trEnd = $('mp-transcript'); if (trEnd) trEnd.scrollTop = trEnd.scrollHeight;   // on voit direct la dernière réplique
         afterVoiceRender();
         return;
       }
-      box.innerHTML = `<div class="mp-phase">${vsHeader(false)}
-        <div class="mp-judging"><span class="spinner spinner-sm"></span> L'IA délibère…</div></div>`;
+      box.innerHTML = L("<div class=\"mp-phase\">{0}\n        <div class=\"mp-judging\"><span class=\"spinner spinner-sm\"></span> L'IA délibère…</div></div>", [vsHeader(false)]);
       return;
     }
 
@@ -923,31 +845,9 @@ window.MP = (() => {
     const remaining = Math.max(0, Math.ceil((turnStartAt() + TURN_MS - now) / 1000));
     const transcript = turns.map(turnHTML).join('');
 
-    box.innerHTML = `
-      <div class="mp-match-head">${vsHeader(false)}</div>
-      <div class="mp-dilemma">🗳️ ${esc(cur.dilemma || '')}${stanceLine()}</div>
-      <div class="mp-transcript" id="mp-transcript">${transcript || '<p class="mp-empty">Le premier joueur ouvre {{le:debat}}…</p>'}</div>
-      <div class="mp-turnbar">
-        <span class="mp-tour">Tour ${turns.length + 1}/${MAX_TURNS}</span>
-        <span class="mp-timer ${remaining <= 10 ? 'low' : ''}" id="mp-timer">${remaining}s</span>
-      </div>
-      ${myTurn
-        ? `<div class="mp-answer">
-             <div class="mp-compose" id="mp-compose">
-               <textarea id="mp-answer" maxlength="1500" rows="4" placeholder="${turns.length === 0 ? 'Ouvre {{le:debat}} sur ce dilemme…' : 'Réplique à ton adversaire…'}"></textarea>
-               <button type="button" class="mp-mic" data-mp="mic" aria-label="Enregistrer un message vocal">${MIC_SVG}</button>
-             </div>
-             <div class="mp-rec" id="mp-rec" hidden>
-               <button type="button" class="mp-rec-x" data-mp="rec-cancel" aria-label="Annuler le vocal">✕</button>
-               <span class="mp-rec-dot"></span><span class="mp-rec-t" id="mp-rec-t">0:00</span>
-               <span class="mp-rec-wave" id="mp-rec-wave"></span>
-               <button type="button" class="mp-rec-send" data-mp="rec-send" aria-label="Envoyer le vocal">${SEND_SVG}</button>
-             </div>
-             <button class="btn btn-primary btn-centered" id="mp-send-btn" data-mp="send"><span class="btn-label btn-label-center">Envoyer</span></button>
-           </div>`
-        : `<p class="mp-wait">✍️ ${esc((owner === 'p1' ? cur.p1 && cur.p1.name : cur.p2 && cur.p2.name) || 'L\'adversaire')} rédige sa réplique<span class="mp-dots"></span></p>`}
-      <button class="mp-end-btn" id="mp-end-btn" data-mp="end">🤝 Terminer {{le:debat}}</button>
-    `;
+    box.innerHTML = L("\n      <div class=\"mp-match-head\">{0}</div>\n      <div class=\"mp-dilemma\">🗳️ {1}{2}</div>\n      <div class=\"mp-transcript\" id=\"mp-transcript\">{3}</div>\n      <div class=\"mp-turnbar\">\n        <span class=\"mp-tour\">Tour {4}/{5}</span>\n        <span class=\"mp-timer {6}\" id=\"mp-timer\">{7}s</span>\n      </div>\n      {8}\n      <button class=\"mp-end-btn\" id=\"mp-end-btn\" data-mp=\"end\">🤝 Terminer {{le:debat}}</button>\n    ", [vsHeader(false), esc(cur.dilemma || ''), stanceLine(), transcript || L("<p class=\"mp-empty\">Le premier joueur ouvre {{le:debat}}…</p>"), turns.length + 1, MAX_TURNS, remaining <= 10 ? 'low' : '', remaining, myTurn
+        ? L("<div class=\"mp-answer\">\n             <div class=\"mp-compose\" id=\"mp-compose\">\n               <textarea id=\"mp-answer\" maxlength=\"1500\" rows=\"4\" placeholder=\"{0}\"></textarea>\n               <button type=\"button\" class=\"mp-mic\" data-mp=\"mic\" aria-label=\"Enregistrer un message vocal\">{1}</button>\n             </div>\n             <div class=\"mp-rec\" id=\"mp-rec\" hidden>\n               <button type=\"button\" class=\"mp-rec-x\" data-mp=\"rec-cancel\" aria-label=\"Annuler le vocal\">✕</button>\n               <span class=\"mp-rec-dot\"></span><span class=\"mp-rec-t\" id=\"mp-rec-t\">0:00</span>\n               <span class=\"mp-rec-wave\" id=\"mp-rec-wave\"></span>\n               <button type=\"button\" class=\"mp-rec-send\" data-mp=\"rec-send\" aria-label=\"Envoyer le vocal\">{2}</button>\n             </div>\n             <button class=\"btn btn-primary btn-centered\" id=\"mp-send-btn\" data-mp=\"send\"><span class=\"btn-label btn-label-center\">Envoyer</span></button>\n           </div>", [turns.length === 0 ? L("Ouvre {{le:debat}} sur ce dilemme…") : L("Réplique à ton adversaire…"), MIC_SVG, SEND_SVG])
+        : L("<p class=\"mp-wait\">✍️ {0} rédige sa réplique<span class=\"mp-dots\"></span></p>", [esc((owner === 'p1' ? cur.p1 && cur.p1.name : cur.p2 && cur.p2.name) || 'L\'adversaire')])]);
     const tr = $('mp-transcript'); if (tr) tr.scrollTop = tr.scrollHeight;
     updateEndBtn();
     afterVoiceRender();
@@ -1043,7 +943,7 @@ window.MP = (() => {
     mr.onerror = () => {
       if (mr !== r.mr || r.done) return;
       if (!r.chunks.length && !r.t1 && r.mi + 1 < r.mimes.length) { r.mi++; if (startRecorder(r)) return; }
-      toast('Enregistrement impossible sur cet appareil.', 3000); stopRec(false);
+      toast(L("Enregistrement impossible sur cet appareil."), 3000); stopRec(false);
     };
     mr.onstop = () => { if (mr === r.mr) finishRec(r); };
     try { mr.start(250); } catch (_) { if (r.mi + 1 < r.mimes.length) { r.mi++; return startRecorder(r); } return false; }
@@ -1058,7 +958,7 @@ window.MP = (() => {
   async function startRec() {
     if (rec || voiceSending || !myTurnNow()) return;
     const mimes = recMimes();
-    if (!mimes || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { toast('Les vocaux ne sont pas pris en charge sur cet appareil.', 3000); return; }
+    if (!mimes || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { toast(L("Les vocaux ne sont pas pris en charge sur cet appareil."), 3000); return; }
     stopVoice();
     holdMusic();
     micBegin();
@@ -1067,13 +967,13 @@ window.MP = (() => {
     catch (e) {
       micEnd(); releaseMusic();
       toast(e && e.name === 'NotAllowedError'
-        ? '🎙️ Accès au micro refusé : autorise-le dans les réglages du téléphone ({{marque}} → Micro).'
-        : '🎙️ Micro indisponible pour le moment, réessaie (il est peut-être utilisé par une autre appli).', 4000);
+        ? L("🎙️ Accès au micro refusé : autorise-le dans les réglages du téléphone ({{marque}} → Micro).")
+        : L("🎙️ Micro indisponible pour le moment, réessaie (il est peut-être utilisé par une autre appli)."), 4000);
       return;
     }
     if (rec || !myTurnNow() || !$('mp-rec')) { stream.getTracks().forEach(t => t.stop()); micEnd(); releaseMusic(); return; }
     const r = rec = { mr: null, stream, mimes, mi: 0, chunks: [], levels: [], t0: Date.now(), t1: 0, send: false };
-    if (!startRecorder(r)) { rec = null; stream.getTracks().forEach(t => t.stop()); micEnd(); releaseMusic(); toast('Enregistrement impossible sur cet appareil.', 3000); return; }
+    if (!startRecorder(r)) { rec = null; stream.getTracks().forEach(t => t.stop()); micEnd(); releaseMusic(); toast(L("Enregistrement impossible sur cet appareil."), 3000); return; }
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       r.ctx = new AC(); r.an = r.ctx.createAnalyser(); r.an.fftSize = 1024;
@@ -1125,10 +1025,10 @@ window.MP = (() => {
     releaseMusic();
     if (!r.send) return;
     const dur = ((r.t1 || Date.now()) - r.t0) / 1000;
-    if (dur < 1) { toast('Vocal trop court : maintiens l\'enregistrement au moins 1 seconde.', 2500); return; }
+    if (dur < 1) { toast(L("Vocal trop court : maintiens l'enregistrement au moins 1 seconde."), 2500); return; }
     const mime = (r.mr.mimeType || r.chunks[0]?.type || 'audio/mp4').split(';')[0];
     const blob = new Blob(r.chunks, { type: mime });
-    if (blob.size > VOICE_MAX_BYTES) { toast('Vocal trop lourd, fais plus court.', 3000); return; }
+    if (blob.size > VOICE_MAX_BYTES) { toast(L("Vocal trop lourd, fais plus court."), 3000); return; }
     await sendVoice(blob, mime, dur, peaksOf(r.levels));
   }
   async function sendVoice(blob, mime, dur, peaks) {
@@ -1148,7 +1048,7 @@ window.MP = (() => {
         if ((cur.turns || []).length >= MAX_TURNS && !cur.judged && !judgeSent) requestJudge(VERDICT_DELAY_MS);
         afterState();
       }
-    } catch (e) { toast(e.message || 'Envoi du vocal impossible.', 3000); }
+    } catch (e) { toast(e.message || L("Envoi du vocal impossible."), 3000); }
     finally {
       voiceSending = false;
       const a2 = document.querySelector('.mp-answer'); if (a2) a2.classList.remove('sending');
@@ -1198,7 +1098,7 @@ window.MP = (() => {
     if (!url) {
       if (el) el.classList.add('loading');
       try { url = await loadVoice(cur.id, i); }
-      catch (e) { if (el) el.classList.remove('loading'); toast(/expir|introuvable/i.test(e.message || '') ? 'Ce vocal a expiré.' : (e.message || 'Vocal indisponible.'), 2500); return; }
+      catch (e) { if (el) el.classList.remove('loading'); toast(/expir|introuvable/i.test(e.message || '') ? L("Ce vocal a expiré.") : (e.message || L("Vocal indisponible.")), 2500); return; }
       if (el) el.classList.remove('loading');
     }
     const audio = new Audio(url);
@@ -1210,7 +1110,7 @@ window.MP = (() => {
     audio.onended = () => { if (vp === me) { cancelAnimationFrame(me.raf); vp = null; syncVoiceUI(); } releaseMusic(); };
     holdMusic();
     try { await audio.play(); }
-    catch (e) { if (vp === me) vp = null; syncVoiceUI(); releaseMusic(); toast(e && e.name === 'NotAllowedError' ? 'Touche encore ▶ pour écouter.' : 'Lecture impossible sur cet appareil.', 2500); }
+    catch (e) { if (vp === me) vp = null; syncVoiceUI(); releaseMusic(); toast(e && e.name === 'NotAllowedError' ? L("Touche encore ▶ pour écouter.") : L("Lecture impossible sur cet appareil."), 2500); }
   }
   function syncVoiceUI() {
     document.querySelectorAll('.mp-voice').forEach(el => {
@@ -1236,14 +1136,14 @@ window.MP = (() => {
     b.classList.toggle('waiting', mine);
     b.disabled = mine;
     // Bouton grisé = ça charge : roue + 3 petits points animés
-    if (mine) b.innerHTML = '<span class="spinner spinner-sm mp-end-spin"></span>' + (other ? '{{Debat}} terminé, verdict en cours' : 'En attente de l\'adversaire (1/2)') + '<span class="mp-dots"></span>';
-    else b.textContent = other ? '🤝 L\'adversaire veut arrêter, accepter (1/2)' : '🤝 Terminer {{le:debat}}';
+    if (mine) b.innerHTML = '<span class="spinner spinner-sm mp-end-spin"></span>' + (other ? L("{{Debat}} terminé, verdict en cours") : L("En attente de l'adversaire (1/2)")) + '<span class="mp-dots"></span>';
+    else b.textContent = other ? L("🤝 L'adversaire veut arrêter, accepter (1/2)") : L("🤝 Terminer {{le:debat}}");
   }
   async function endEarly() {
     if (!cur || cur.status !== 'active') return;
-    if (cur.endReq && cur.endReq[mySide]) { toast('En attente que l\'adversaire accepte…', 2500); return; }
+    if (cur.endReq && cur.endReq[mySide]) { toast(L("En attente que l'adversaire accepte…"), 2500); return; }
     const b = $('mp-end-btn');
-    if (b) { b.disabled = true; b.classList.add('waiting'); b.innerHTML = '<span class="spinner spinner-sm mp-end-spin"></span>Un instant<span class="mp-dots"></span>'; }
+    if (b) { b.disabled = true; b.classList.add('waiting'); b.innerHTML = L("<span class=\"spinner spinner-sm mp-end-spin\"></span>Un instant<span class=\"mp-dots\"></span>"); }
     try {
       const r = await window.Auth.mpEnd(cur.id);
       if (r && r.match) {
@@ -1254,7 +1154,7 @@ window.MP = (() => {
         }
         afterState();
       }
-    } catch (e) { toast(e.message || 'Erreur.', 3000); if (b) { b.disabled = false; b.classList.remove('waiting'); b.textContent = '🤝 Terminer {{le:debat}}'; } }
+    } catch (e) { toast(e.message || 'Erreur.', 3000); if (b) { b.disabled = false; b.classList.remove('waiting'); b.textContent = L("🤝 Terminer {{le:debat}}"); } }
   }
 
   async function sendOpinion(answer) {
@@ -1280,7 +1180,7 @@ window.MP = (() => {
     if (!cur) return;
     const ta = $('mp-answer'); if (!ta) return;
     const text = (ta.value || '').trim();
-    if (!text) { toast('Écris ta réplique.', 2000); return; }
+    if (!text) { toast(L("Écris ta réplique."), 2000); return; }
     ta.disabled = true;
     try {
       const r = await window.Auth.mpAnswer(cur.id, text);
@@ -1291,7 +1191,7 @@ window.MP = (() => {
         if ((cur.turns || []).length >= MAX_TURNS && !cur.judged && !judgeSent) requestJudge(VERDICT_DELAY_MS);
         afterState();
       }
-    } catch (e) { toast(e.message || 'Envoi impossible.', 3000); if (ta) ta.disabled = false; }
+    } catch (e) { toast(e.message || L("Envoi impossible."), 3000); if (ta) ta.disabled = false; }
   }
 
   async function leaveMatch() {
@@ -1307,7 +1207,7 @@ window.MP = (() => {
       const r = await window.Auth.mpHistory();
       const rows = (r && r.rows) || [];
       if (!box) return;
-      if (!rows.length) { box.innerHTML = '<p class="mp-empty">Aucun match joué pour l\'instant.</p>'; return; }
+      if (!rows.length) { box.innerHTML = L("<p class=\"mp-empty\">Aucun match joué pour l'instant.</p>"); return; }
       const stat = `<div class="mp-winrate">Victoires : <strong>${r.winRate || 0}%</strong> <span>(${r.wins || 0}/${r.total || 0})</span></div>`;
       const cls = (m) => m.result === 'win' ? 'win' : (m.result === 'draw' ? 'draw' : 'loss');
       const ico = (m) => m.result === 'win' ? '🏆' : (m.result === 'draw' ? '🤝' : '🥈');
@@ -1316,17 +1216,14 @@ window.MP = (() => {
         <div class="mp-hist-body">
           <div class="mp-hist-vs"><strong>${esc(m.me)}</strong> vs ${esc(m.opp)}</div>
           <div class="mp-hist-meta">${esc(m.dilemma || '')}</div>
-          <div class="mp-hist-date">${new Date(m.at).toLocaleDateString('fr-FR')}${m.forfeit ? ' · par forfait' : ''}</div>
+          <div class="mp-hist-date">${new Date(m.at).toLocaleDateString(I18N.tag)}${m.forfeit ? L(" · par forfait") : ''}</div>
         </div>
         <span class="mp-hist-go">›</span>
       </button>`;
       histRows = rows;
-      const lock = r.hidden > 0 ? `<div class="mp-hist-lock">
-          <p>🔒 ${r.hidden} {{debat}}${r.hidden > 1 ? 's' : ''} plus ancien${r.hidden > 1 ? 's' : ''}. Sans Premium, tu vois tes ${rows.length} derniers {{debats}}.</p>
-          <button class="btn btn-primary btn-centered" data-mp="hist-premium"><span class="btn-label btn-label-center">Tout mon historique avec Premium</span></button>
-        </div>` : '';
+      const lock = r.hidden > 0 ? L("<div class=\"mp-hist-lock\">\n          <p>🔒 {0} {{debat}}{1} plus ancien{2}. Sans Premium, tu vois tes {3} derniers {{debats}}.</p>\n          <button class=\"btn btn-primary btn-centered\" data-mp=\"hist-premium\"><span class=\"btn-label btn-label-center\">Tout mon historique avec Premium</span></button>\n        </div>", [r.hidden, r.hidden > 1 ? 's' : '', r.hidden > 1 ? 's' : '', rows.length]) : '';
       box.innerHTML = stat + rows.map(card).join('') + lock;
-    } catch (e) { if (box) box.innerHTML = '<p class="mp-empty">Erreur de chargement.</p>'; }
+    } catch (e) { if (box) box.innerHTML = L("<p class=\"mp-empty\">Erreur de chargement.</p>"); }
   }
 
   // Conversation complète d'un débat (vocaux = leur transcription : l'audio est supprimé en fin de partie)
@@ -1340,21 +1237,14 @@ window.MP = (() => {
       const r = await window.Auth.mpLog(id);
       const log = r && r.log;
       const side = row.side || (r.entry && r.entry.side) || null;
-      const res = row.result === 'win' ? '🏆 Victoire' : (row.result === 'draw' ? '🤝 Match nul' : '🥈 Défaite');
+      const res = row.result === 'win' ? L("🏆 Victoire") : (row.result === 'draw' ? L("🤝 Match nul") : L("🥈 Défaite"));
       const turns = (log && log.turns) || [];
-      const nameOf = by => (side ? (by === side ? row.me : row.opp) : (by === 'p1' ? 'Joueur 1' : 'Joueur 2')) || '';
-      const bubbles = turns.map(t => `<div class="mp-turn${side && t.by === side ? ' mine' : ''}"><span class="mp-turn-who">${esc(nameOf(t.by))}${t.voice ? ' · 🎙️ vocal' : ''}</span><span class="mp-turn-txt">${esc(t.text)}</span></div>`).join('');
-      box.innerHTML = `<button class="mp-hist-back" data-mp="hist-back">‹ Tous {{mes:debats}}</button>
-        <div class="mp-hist-head">
-          <div class="mp-hist-vs"><strong>${esc(row.me || '')}</strong> vs ${esc(row.opp || '')}</div>
-          <div class="mp-hist-date">${row.at ? new Date(row.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''} · ${res}${row.forfeit ? ' par forfait' : ''}</div>
-        </div>
-        ${(row.dilemma || (log && log.dilemma)) ? `<div class="mp-dilemma">🗳️ ${esc(row.dilemma || log.dilemma)}</div>` : ''}
-        <div class="mp-hist-thread">${bubbles || '<p class="mp-empty">' + (log ? 'Aucune réplique échangée.' : 'Les messages de {{ce:debat}} ne sont pas disponibles ({{debat}} joué avant cette mise à jour).') + '</p>'}</div>
-        ${log && log.verdict ? `<div class="mp-hist-verdict"><b>🧑‍⚖️ Verdict</b><p>${esc(log.verdict)}</p></div>` : ''}`;
+      const nameOf = by => (side ? (by === side ? row.me : row.opp) : (by === 'p1' ? L("Joueur 1") : L("Joueur 2"))) || '';
+      const bubbles = turns.map(t => `<div class="mp-turn${side && t.by === side ? ' mine' : ''}"><span class="mp-turn-who">${esc(nameOf(t.by))}${t.voice ? L(" · 🎙️ vocal") : ''}</span><span class="mp-turn-txt">${esc(t.text)}</span></div>`).join('');
+      box.innerHTML = L("<button class=\"mp-hist-back\" data-mp=\"hist-back\">‹ Tous {{mes:debats}}</button>\n        <div class=\"mp-hist-head\">\n          <div class=\"mp-hist-vs\"><strong>{0}</strong> vs {1}</div>\n          <div class=\"mp-hist-date\">{2} · {3}{4}</div>\n        </div>\n        {5}\n        <div class=\"mp-hist-thread\">{6}</div>\n        {7}", [esc(row.me || ''), esc(row.opp || ''), row.at ? new Date(row.at).toLocaleDateString(I18N.tag, { day: 'numeric', month: 'long', year: 'numeric' }) : '', res, row.forfeit ? L(" par forfait") : '', (row.dilemma || (log && log.dilemma)) ? `<div class="mp-dilemma">🗳️ ${esc(row.dilemma || log.dilemma)}</div>` : '', bubbles || '<p class="mp-empty">' + (log ? L("Aucune réplique échangée.") : L("Les messages de {{ce:debat}} ne sont pas disponibles ({{debat}} joué avant cette mise à jour).")) + '</p>', log && log.verdict ? `<div class="mp-hist-verdict"><b>🧑‍⚖️ Verdict</b><p>${esc(log.verdict)}</p></div>` : '']);
     } catch (e) {
       if (e && e.data && e.data.code === 'premium_hist') { UI().openPaywall && UI().openPaywall(-1, 'debate'); return openHistory(); }
-      box.innerHTML = `<button class="mp-hist-back" data-mp="hist-back">‹ Tous {{mes:debats}}</button><p class="mp-empty">${esc((e && e.message) || 'Erreur de chargement.')}</p>`;
+      box.innerHTML = L("<button class=\"mp-hist-back\" data-mp=\"hist-back\">‹ Tous {{mes:debats}}</button><p class=\"mp-empty\">{0}</p>", [esc((e && e.message) || L("Erreur de chargement."))]);
     }
   }
 
@@ -1366,16 +1256,16 @@ window.MP = (() => {
       ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.focus(); ta.select();
       document.execCommand('copy'); ta.remove(); cb();
-    } catch (_) { toast('Lien : ' + text, 6000); }
+    } catch (_) { toast(L("Lien : {0}", [text]), 6000); }
   }
   async function inviteLink() {
-    const text = 'Viens m\'affronter sur {{marque}} 🎉 ' + ((window.THEME && THEME.brand && THEME.brand.tagline) || '') + '.';
+    const text = L("Viens m'affronter sur {{marque}} 🎉 ") + ((window.THEME && THEME.brand && THEME.brand.tagline) || '') + '.';
     // Feuille de partage native (iMessage, WhatsApp…) comme le partage de score.
     if (navigator.share) {
       try { await navigator.share({ title: '{{marque}}', text, url: INVITE_LINK }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
-    const done = () => toast('Lien copié ! 📋 Partage-le à tes amis.', 3000);
+    const done = () => toast(L("Lien copié ! 📋 Partage-le à tes amis."), 3000);
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(INVITE_LINK).then(done).catch(() => fallbackCopy(INVITE_LINK, done));
@@ -1398,7 +1288,7 @@ window.MP = (() => {
   }
   async function openRdv() {
     const m = $('modal-mp-rdv'); if (m) m.hidden = false;
-    const body = $('mp-rdv-body'); if (body) body.innerHTML = '<p class="modal-mini-desc">Chargement…</p>';
+    const body = $('mp-rdv-body'); if (body) body.innerHTML = L("<p class=\"modal-mini-desc\">Chargement…</p>");
     try { const r = await window.Auth.mpEvent(); rdvEvent = (r && r.event) || null; }
     catch (_) { rdvEvent = null; }
     renderRdv();
@@ -1409,45 +1299,37 @@ window.MP = (() => {
   function renderRdv() {
     const body = $('mp-rdv-body'); if (!body) return;
     if (!rdvEvent || !rdvEvent.at) {
-      body.innerHTML = '<p class="modal-mini-desc">Aucun {{debat}} programmé pour l\'instant. Reviens plus tard&nbsp;! 👀</p>' +
-        '<button class="btn btn-ghost" data-mp="rdv-close"><span class="btn-label btn-label-center">Fermer</span></button>';
+      body.innerHTML = L("<p class=\"modal-mini-desc\">Aucun {{debat}} programmé pour l'instant. Reviens plus tard&nbsp;! 👀</p><button class=\"btn btn-ghost\" data-mp=\"rdv-close\"><span class=\"btn-label btn-label-center\">Fermer</span></button>");
       return;
     }
     const d = new Date(rdvEvent.at);
-    const dateStr = d.toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    const dateStr = d.toLocaleString(I18N.tag, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     const past = rdvEvent.at <= Date.now();
     const subbed = !!(window.GameNotifications && GameNotifications.mpSubscribedAt() === rdvEvent.at);
     const subBtn = past ? '' : (subbed
-      ? `<button class="btn btn-ghost btn-centered" data-mp="rdv-unsub"><span class="btn-label btn-label-center">🔕 Annuler le rappel</span></button>`
-      : `<button class="btn btn-primary btn-centered" data-mp="rdv-sub"><span class="btn-label btn-label-center">🔔 M'alerter (rappel notif)</span></button>`);
-    body.innerHTML = `
-      ${rdvEvent.title ? `<p class="mp-rdv-title">${esc(rdvEvent.title)}</p>` : ''}
-      <p class="modal-mini-desc">Retrouve les autres joueurs pour débattre en direct&nbsp;:</p>
-      <p class="mp-rdv-date">🗓️ ${esc(dateStr)}</p>
-      <div class="mp-rdv-cd" id="mp-rdv-countdown">…</div>
-      ${subBtn}
-      ${past ? '' : `<button class="btn btn-ghost btn-centered" data-mp="rdv-cal"><span class="btn-label btn-label-center">📆 Ajouter à mon agenda</span></button>`}
-      <button class="btn btn-ghost" data-mp="rdv-close"><span class="btn-label btn-label-center">Fermer</span></button>`;
+      ? L("<button class=\"btn btn-ghost btn-centered\" data-mp=\"rdv-unsub\"><span class=\"btn-label btn-label-center\">🔕 Annuler le rappel</span></button>")
+      : L("<button class=\"btn btn-primary btn-centered\" data-mp=\"rdv-sub\"><span class=\"btn-label btn-label-center\">🔔 M'alerter (rappel notif)</span></button>"));
+    body.innerHTML = L("\n      {0}\n      <p class=\"modal-mini-desc\">Retrouve les autres joueurs pour débattre en direct&nbsp;:</p>\n      <p class=\"mp-rdv-date\">🗓️ {1}</p>\n      <div class=\"mp-rdv-cd\" id=\"mp-rdv-countdown\">…</div>\n      {2}\n      {3}\n      <button class=\"btn btn-ghost\" data-mp=\"rdv-close\"><span class=\"btn-label btn-label-center\">Fermer</span></button>", [rdvEvent.title ? `<p class="mp-rdv-title">${esc(rdvEvent.title)}</p>` : '', esc(dateStr), subBtn, past ? '' : L("<button class=\"btn btn-ghost btn-centered\" data-mp=\"rdv-cal\"><span class=\"btn-label btn-label-center\">📆 Ajouter à mon agenda</span></button>")]);
     updateRdvCountdown();
   }
   async function subscribeRdv() {
     if (!rdvEvent || !rdvEvent.at) return;
-    if (!window.GameNotifications) { toast('Notifications indisponibles.'); return; }
+    if (!window.GameNotifications) { toast(L("Notifications indisponibles.")); return; }
     const ok = await GameNotifications.subscribeMpEvent(rdvEvent.at, rdvEvent.title);
-    if (ok) { toast('🔔 Rappel programmé ! On te préviendra avant {{le:debat}}.', 3000); renderRdv(); }
+    if (ok) { toast(L("🔔 Rappel programmé ! On te préviendra avant {{le:debat}}."), 3000); renderRdv(); }
     else if (UI().openNotifOptin) { closeRdv(); UI().openNotifOptin(); }   // notifs refusées → tuto d'activation
-    else { toast('Active les notifications pour recevoir le rappel.', 3500); }
+    else { toast(L("Active les notifications pour recevoir le rappel."), 3500); }
   }
   async function unsubscribeRdv() {
     if (!window.GameNotifications) return;
     await GameNotifications.unsubscribeMpEvent();
-    toast('Rappel annulé.', 2000);
+    toast(L("Rappel annulé."), 2000);
     renderRdv();
   }
   function updateRdvCountdown() {
     const el = $('mp-rdv-countdown'); if (!el || !rdvEvent) return;
     const ms = rdvEvent.at - Date.now();
-    if (ms <= 0) { el.textContent = "C'est maintenant ! 🔥"; el.classList.add('live'); return; }
+    if (ms <= 0) { el.textContent = L("C'est maintenant ! 🔥"); el.classList.add('live'); return; }
     const s = Math.floor(ms / 1000);
     const dd = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), mi = Math.floor((s % 3600) / 60), se = s % 60;
     const pad = n => String(n).padStart(2, '0');

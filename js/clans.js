@@ -10,7 +10,7 @@ window.Clans = (() => {
   const UI = () => window.GameUI || {};
   const toast = (m, ms) => UI().toast && UI().toast(m, ms);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmt = (n) => Number(n || 0).toLocaleString('fr-FR');
+  const fmt = (n) => Number(n || 0).toLocaleString(I18N.tag);
   const api = (m, p, b) => window.Auth.clan(m, p, b);
   const CONTACT = 'contact@penguinstudio.fr';
   const TAB_KEY = 'GAME_MP_TAB';
@@ -35,9 +35,9 @@ window.Clans = (() => {
   /* ---------- chargement + rendu ---------- */
   async function load() {
     const box = $('mp-view-partis'); if (!box) return;
-    if (!st) box.innerHTML = '<p class="mp-empty"><span class="spinner spinner-sm"></span> Chargement…</p>';
+    if (!st) box.innerHTML = L("<p class=\"mp-empty\"><span class=\"spinner spinner-sm\"></span> Chargement…</p>");
     try { st = await api('GET', 'me'); }
-    catch (e) { box.innerHTML = '<p class="mp-empty">' + esc(e.status === 401 ? 'Connecte-toi pour rejoindre {{un:clan}}.' : e.message) + '</p>'; return; }
+    catch (e) { box.innerHTML = '<p class="mp-empty">' + esc(e.status === 401 ? L("Connecte-toi pour rejoindre {{un:clan}}.") : e.message) + '</p>'; return; }
     render();
     updateNotifButtons();
   }
@@ -47,46 +47,30 @@ window.Clans = (() => {
     else { stopChat(); box.innerHTML = hubHTML(); loadList(); }
   }
   const photoHTML = (src, cls) => src ? `<img class="${cls}" src="${esc(src)}" alt="" />` : `<span class="${cls} clan-ph-empty">🏛️</span>`;
-  const capTxt = (n, cap) => cap == null ? fmt(n) + ' membres · ∞' : fmt(n) + '/' + cap;
+  const capTxt = (n, cap) => cap == null ? L("{0} membres · ∞", [fmt(n)]) : fmt(n) + '/' + cap;
   const cert = (on) => on ? '<span class="clan-cert" title="{{Clan}} certifié">✔</span>' : '';
 
   // Sans parti
   function hubHTML() {
-    const promo = st.canCreate ? '' : `
-      <button class="clan-promo" data-clan="promo">
-        <span class="clan-promo-ico">🏛️</span>
-        <span><b>Fonde ton propre parti</b><small>Avec Premium : 5 membres · Premium+ : 10 membres</small></span>
-        <span class="clan-promo-go">›</span>
-      </button>`;
-    const cd = st.cooldownMs > 0 ? `<p class="clan-note">⏳ Tu as quitté {{un:clan}} : tu pourras en rejoindre un autre dans ${Math.ceil(st.cooldownMs / 3600000)} h.</p>` : '';
-    return `${promo}
-      <div class="clan-actions one">
-        <button class="btn btn-primary clan-create" data-clan="create"><span class="btn-label btn-label-center">🏛️ Fonder {{un:clan}}</span></button>
-      </div>
-      <p class="clan-rule">🏆 Les trophées des membres s'additionnent. Chaque lundi, le top 3 se partage <b>${fmt(st.pool[0])}</b>, <b>${fmt(st.pool[1])}</b> et <b>${fmt(st.pool[2])}</b> {{bulletins}} 🗳️.</p>
-      ${cd}
-      <input class="clan-search" id="clan-search" type="search" maxlength="28" placeholder="🔎 Rechercher {{un:clan}}" value="${esc(query)}" autocomplete="off" />
-      <div class="clan-list" id="clan-list"><p class="mp-empty"><span class="spinner spinner-sm"></span> Chargement…</p></div>
-      <button class="clan-link" data-clan="certif">✔ Tu représentes un vrai parti ? Demande la certification</button>`;
+    const promo = st.canCreate ? '' : L("\n      <button class=\"clan-promo\" data-clan=\"promo\">\n        <span class=\"clan-promo-ico\">🏛️</span>\n        <span><b>Fonde ton propre parti</b><small>Avec Premium : 5 membres · Premium+ : 10 membres</small></span>\n        <span class=\"clan-promo-go\">›</span>\n      </button>");
+    const cd = st.cooldownMs > 0 ? L("<p class=\"clan-note\">⏳ Tu as quitté {{un:clan}} : tu pourras en rejoindre un autre dans {0} h.</p>", [Math.ceil(st.cooldownMs / 3600000)]) : '';
+    return L("{0}\n      <div class=\"clan-actions one\">\n        <button class=\"btn btn-primary clan-create\" data-clan=\"create\"><span class=\"btn-label btn-label-center\">🏛️ Fonder {{un:clan}}</span></button>\n      </div>\n      <p class=\"clan-rule\">🏆 Les trophées des membres s'additionnent. Chaque lundi, le top 3 se partage <b>{1}</b>, <b>{2}</b> et <b>{3}</b> {{bulletins}} 🗳️.</p>\n      {4}\n      <input class=\"clan-search\" id=\"clan-search\" type=\"search\" maxlength=\"28\" placeholder=\"🔎 Rechercher {{un:clan}}\" value=\"{5}\" autocomplete=\"off\" />\n      <div class=\"clan-list\" id=\"clan-list\"><p class=\"mp-empty\"><span class=\"spinner spinner-sm\"></span> Chargement…</p></div>\n      <button class=\"clan-link\" data-clan=\"certif\">✔ Tu représentes un vrai parti ? Demande la certification</button>", [promo, fmt(st.pool[0]), fmt(st.pool[1]), fmt(st.pool[2]), cd, esc(query)]);
   }
   async function loadList() {
     const box = $('clan-list'); if (!box) return;
     try {
       const r = await api('GET', 'list' + (query ? '?q=' + encodeURIComponent(query) : ''));
-      if (!r.clans.length) { box.innerHTML = `<p class="mp-empty">${query ? 'Aucun{{e:clan}} {{clan}} ne correspond.' : 'Aucun{{e:clan}} {{clan}} pour l\'instant. Crée-en un{{e:clan}} !'}</p>`; return; }
+      if (!r.clans.length) { box.innerHTML = `<p class="mp-empty">${query ? L("Aucun{{e:clan}} {{clan}} ne correspond.") : L("Aucun{{e:clan}} {{clan}} pour l'instant. Crée-en un{{e:clan}} !")}</p>`; return; }
       box.innerHTML = r.clans.map(c => {
         const isFull = c.cap != null && c.count >= c.cap;
         const inClan = !!(st && st.clan);
-        const btn = c.mine ? '<span class="clan-btn mine">{{Ton:clan}}</span>'
+        const btn = c.mine ? L("<span class=\"clan-btn mine\">{{Ton:clan}}</span>")
           : inClan ? ''   // déjà dans un parti : on consulte seulement (quitter d'abord pour rejoindre)
-          : c.pending ? `<button class="clan-btn wait" data-clan="cancel" data-id="${c.id}">⏳ En attente</button>`
-          : isFull ? '<span class="clan-btn full">Complet</span>'
-          : `<button class="clan-btn ${c.open ? 'go' : 'ask'}" data-clan="join" data-id="${c.id}" data-open="${c.open ? 1 : 0}">${c.open ? 'Rejoindre' : 'Demander'}</button>`;
-        return `<div class="clan-card">${photoHTML(c.photo, 'clan-ph')}
-          <div class="clan-card-txt"><b>${esc(c.name)}${cert(c.certified)}</b>
-            <small>👥 ${capTxt(c.count, c.cap)} · ${c.open ? '🔓 Ouvert' : '🔒 Sur demande'}</small>
-            <span class="clan-troph" title="Trophées gagnés cette semaine">🏆 <b>${fmt(c.week)}</b> trophée${c.week > 1 ? 's' : ''}</span></div>${btn}</div>`;
-      }).join('') + (r.total > r.clans.length ? `<p class="clan-note">${fmt(r.total - r.clans.length)} autres partis : affine ta recherche.</p>` : '');
+          : c.pending ? L("<button class=\"clan-btn wait\" data-clan=\"cancel\" data-id=\"{0}\">⏳ En attente</button>", [c.id])
+          : isFull ? L("<span class=\"clan-btn full\">Complet</span>")
+          : `<button class="clan-btn ${c.open ? 'go' : 'ask'}" data-clan="join" data-id="${c.id}" data-open="${c.open ? 1 : 0}">${c.open ? L("Rejoindre") : 'Demander'}</button>`;
+        return L("<div class=\"clan-card\">{0}\n          <div class=\"clan-card-txt\"><b>{1}{2}</b>\n            <small>👥 {3} · {4}</small>\n            <span class=\"clan-troph\" title=\"Trophées gagnés cette semaine\">🏆 <b>{5}</b> trophée{6}</span></div>{7}</div>", [photoHTML(c.photo, 'clan-ph'), esc(c.name), cert(c.certified), capTxt(c.count, c.cap), c.open ? '🔓 Ouvert' : L("🔒 Sur demande"), fmt(c.week), c.week > 1 ? 's' : '', btn]);
+      }).join('') + (r.total > r.clans.length ? L("<p class=\"clan-note\">{0} autres partis : affine ta recherche.</p>", [fmt(r.total - r.clans.length)]) : '');
     } catch (e) { box.innerHTML = '<p class="mp-empty">' + esc(e.message) + '</p>'; }
   }
 
@@ -98,23 +82,7 @@ window.Clans = (() => {
   function clanHTML(c) {
     const admin = c.adminId === myId();
     const isFull = c.cap != null && c.count >= c.cap;
-    return `<div class="clan-bar">
-        ${photoHTML(c.photo, 'clan-ph')}
-        <div class="clan-bar-txt">
-          <b>${esc(c.name)}${cert(c.certified)}</b>
-          <span>👥 ${capTxt(c.count, c.cap)}${isFull ? ' · complet' : ''} · 🏆 ${fmt(c.week.score)}${c.week.rank ? ` · #${c.week.rank}` : ''}</span>
-        </div>
-        ${notifBtnHTML()}
-        ${admin ? `<button class="clan-ico" data-clan="edit" aria-label="Gérer {{le:clan}}" title="Gérer {{le:clan}}">${ICO_GEAR}</button>` : ''}
-        <button class="clan-ico" data-clan="leave" aria-label="Quitter {{le:clan}}" title="Quitter {{le:clan}}">${ICO_EXIT}</button>
-      </div>
-      <div class="clan-tabs">
-        <button class="clan-tab" data-clantab="chat">💬 Chat</button>
-        <button class="clan-tab" data-clantab="members">👥 ${c.count}</button>
-        ${admin ? `<button class="clan-tab" data-clantab="requests"><span class="clan-tab-t">📨 Demandes</span>${c.requestCount ? `<i class="clan-badge">${c.requestCount > 9 ? '9+' : c.requestCount}</i>` : ''}</button>` : ''}
-        <button class="clan-tab" data-clantab="partis">🔎 {{Clans}}</button>
-      </div>
-      <div class="clan-pane" id="clan-pane"></div>`;
+    return L("<div class=\"clan-bar\">\n        {0}\n        <div class=\"clan-bar-txt\">\n          <b>{1}{2}</b>\n          <span>👥 {3}{4} · 🏆 {5}{6}</span>\n        </div>\n        {7}\n        {8}\n        <button class=\"clan-ico\" data-clan=\"leave\" aria-label=\"Quitter {{le:clan}}\" title=\"Quitter {{le:clan}}\">{9}</button>\n      </div>\n      <div class=\"clan-tabs\">\n        <button class=\"clan-tab\" data-clantab=\"chat\">💬 Chat</button>\n        <button class=\"clan-tab\" data-clantab=\"members\">👥 {10}</button>\n        {11}\n        <button class=\"clan-tab\" data-clantab=\"partis\">🔎 {{Clans}}</button>\n      </div>\n      <div class=\"clan-pane\" id=\"clan-pane\"></div>", [photoHTML(c.photo, 'clan-ph'), esc(c.name), cert(c.certified), capTxt(c.count, c.cap), isFull ? L(" · complet") : '', fmt(c.week.score), c.week.rank ? ` · #${c.week.rank}` : '', notifBtnHTML(), admin ? L("<button class=\"clan-ico\" data-clan=\"edit\" aria-label=\"Gérer {{le:clan}}\" title=\"Gérer {{le:clan}}\">{0}</button>", [ICO_GEAR]) : '', ICO_EXIT, c.count, admin ? L("<button class=\"clan-tab\" data-clantab=\"requests\"><span class=\"clan-tab-t\">📨 Demandes</span>{0}</button>", [c.requestCount ? `<i class="clan-badge">${c.requestCount > 9 ? '9+' : c.requestCount}</i>` : '']) : '']);
   }
   const myId = () => (UI().getUser && UI().getUser() || {}).id;
 
@@ -125,7 +93,7 @@ window.Clans = (() => {
   const BELL_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2h-15M10 20a2 2 0 0 0 4 0M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   function notifBtnHTML() {
     const on = !!(st && st.notif && st.notif.on);
-    const lbl = on ? 'Désactiver les messages {{du:clan}} et {{des:debats}}' : 'Activer les messages {{du:clan}} et {{des:debats}}';
+    const lbl = on ? L("Désactiver les messages {{du:clan}} et {{des:debats}}") : L("Activer les messages {{du:clan}} et {{des:debats}}");
     return `<button class="clan-ico clan-notif${on ? ' on' : ''}" data-clan="notif" aria-pressed="${on}" aria-label="${lbl}" title="${lbl}">${on ? BELL : BELL_OFF}</button>`;
   }
   // Bouton de la page Débats : même réglage que la cloche du parti
@@ -135,8 +103,8 @@ window.Clans = (() => {
     const on = !!(st && st.notif && st.notif.on);
     document.querySelectorAll('.mp-notif-btn').forEach(b => {
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-      b.innerHTML = `<span class="btn-label btn-label-center">${on ? BELL : BELL_OFF}<span>${on ? 'Notifs activées' : 'Activer les notifs'}</span></span>`;
-      b.title = on ? 'Désactiver les notifications ({{debats}} lancés et messages {{du:clan}})' : 'Être prévenu quand un joueur lance {{un:debat}} (et des messages de {{ton:clan}})';
+      b.innerHTML = `<span class="btn-label btn-label-center">${on ? BELL : BELL_OFF}<span>${on ? L("Notifs activées") : L("Activer les notifs")}</span></span>`;
+      b.title = on ? L("Désactiver les notifications ({{debats}} lancés et messages {{du:clan}})") : L("Être prévenu quand un joueur lance {{un:debat}} (et des messages de {{ton:clan}})");
     });
   }
   async function ensureState() { if (!st) { try { st = await api('GET', 'me'); } catch (_) {} } updateNotifButtons(); }
@@ -145,10 +113,7 @@ window.Clans = (() => {
     if (!st || !st.clan || !st.notif || st.notif.asked || notifAskedSession) return;
     if (st.clan.adminId === myId()) return;          // le chef est notifié d'office
     notifAskedSession = true;
-    modal(`<div class="modal-mini-icon">💬</div><h3 class="modal-title">Messages {{du:clan}}</h3>
-      <p class="modal-mini-desc">Veux-tu recevoir une notification quand un membre de <b>${esc(st.clan.name)}</b> écrit dans le chat, et quand un joueur lance {{un:debat}} multijoueur ? Tu pourras changer d'avis à tout moment avec la cloche en haut {{du:clan}}.</p>
-      <div class="modal-mini-actions"><button class="btn btn-ghost" data-clan="notif-no"><span class="btn-label btn-label-center">Non merci</span></button>
-      <button class="btn btn-primary" data-clan="notif-yes"><span class="btn-label btn-label-center">Activer</span></button></div>`);
+    modal(L("<div class=\"modal-mini-icon\">💬</div><h3 class=\"modal-title\">Messages {{du:clan}}</h3>\n      <p class=\"modal-mini-desc\">Veux-tu recevoir une notification quand un membre de <b>{0}</b> écrit dans le chat, et quand un joueur lance {{un:debat}} multijoueur ? Tu pourras changer d'avis à tout moment avec la cloche en haut {{du:clan}}.</p>\n      <div class=\"modal-mini-actions\"><button class=\"btn btn-ghost\" data-clan=\"notif-no\"><span class=\"btn-label btn-label-center\">Non merci</span></button>\n      <button class=\"btn btn-primary\" data-clan=\"notif-yes\"><span class=\"btn-label btn-label-center\">Activer</span></button></div>", [esc(st.clan.name)]));
   }
   async function setNotif(on, el) {
     if (el) el.disabled = true;
@@ -157,12 +122,12 @@ window.Clans = (() => {
         let ok = true;
         try { ok = !!(await window.GameNotifications?.requestPermission?.()); } catch (_) { ok = false; }
         try { await window.GamePush?.register?.(); } catch (_) {}
-        if (!ok && window.GamePush?.available?.()) toast('Autorise les notifications de {{marque}} dans les réglages de ton téléphone pour les recevoir.', 4200);
+        if (!ok && window.GamePush?.available?.()) toast(L("Autorise les notifications de {{marque}} dans les réglages de ton téléphone pour les recevoir."), 4200);
       }
       const r = await api('POST', 'notif', { on });
       st.notif = r.notif;
       updateNotifButtons();
-      toast(on ? '🔔 Tu seras prévenu des messages {{du:clan}} et {{des:debats}} lancés' : '🔕 Notifications {{du:clan}} et {{des:debats}} désactivées', 2600);
+      toast(on ? L("🔔 Tu seras prévenu des messages {{du:clan}} et {{des:debats}} lancés") : L("🔕 Notifications {{du:clan}} et {{des:debats}} désactivées"), 2600);
     } catch (e) { toast(e.message, 3000); }
     finally { if (el) el.disabled = false; }
   }
@@ -171,19 +136,15 @@ window.Clans = (() => {
     if (tab === 'requests' && c.adminId !== myId()) tab = 'chat';
     document.querySelectorAll('.clan-tab').forEach(b => b.classList.toggle('on', b.dataset.clantab === tab));
     if (tab === 'partis') {
-      pane.innerHTML = `<input class="clan-search" id="clan-search" type="search" maxlength="28" placeholder="🔎 Rechercher {{un:clan}}" value="${esc(query)}" autocomplete="off" />
-        <p class="clan-note">Pour rejoindre {{un:clan}} différent{{e:clan}}, quitte d'abord {{ton:clan}}.</p>
-        <div class="clan-list" id="clan-list"><p class="mp-empty"><span class="spinner spinner-sm"></span> Chargement…</p></div>`;
+      pane.innerHTML = L("<input class=\"clan-search\" id=\"clan-search\" type=\"search\" maxlength=\"28\" placeholder=\"🔎 Rechercher {{un:clan}}\" value=\"{0}\" autocomplete=\"off\" />\n        <p class=\"clan-note\">Pour rejoindre {{un:clan}} différent{{e:clan}}, quitte d'abord {{ton:clan}}.</p>\n        <div class=\"clan-list\" id=\"clan-list\"><p class=\"mp-empty\"><span class=\"spinner spinner-sm\"></span> Chargement…</p></div>", [esc(query)]);
       loadList();
     }
     else if (tab === 'members') pane.innerHTML = '<div class="clan-members">' + c.members.map(m => memberHTML(m, c)).join('') + '</div>';
     else if (tab === 'requests') pane.innerHTML = c.requests && c.requests.length
-      ? '<div class="clan-members">' + c.requests.map(r => `<div class="clan-mem">${photoHTML(r.photo, 'clan-ava')}<span class="clan-mem-n"><b>${esc(r.name)}</b><small>🏆 ${fmt(r.trophies)}</small></span>
-          <button class="clan-btn" data-clan="accept" data-uid="${r.id}">Accepter</button><button class="clan-btn off" data-clan="refuse" data-uid="${r.id}">✕</button></div>`).join('') + '</div>'
-      : '<p class="mp-empty">Aucune demande en attente.</p>';
+      ? '<div class="clan-members">' + c.requests.map(r => L("<div class=\"clan-mem\">{0}<span class=\"clan-mem-n\"><b>{1}</b><small>🏆 {2}</small></span>\n          <button class=\"clan-btn\" data-clan=\"accept\" data-uid=\"{3}\">Accepter</button><button class=\"clan-btn off\" data-clan=\"refuse\" data-uid=\"{4}\">✕</button></div>", [photoHTML(r.photo, 'clan-ava'), esc(r.name), fmt(r.trophies), r.id, r.id])).join('') + '</div>'
+      : L("<p class=\"mp-empty\">Aucune demande en attente.</p>");
     else {
-      pane.innerHTML = `<div class="clan-chat" id="clan-chat"></div>
-        <form class="clan-send" id="clan-send"><input id="clan-input" maxlength="300" placeholder="Écris à {{ton:clan}}…" autocomplete="off" /><button type="submit" aria-label="Envoyer">➤</button></form>`;
+      pane.innerHTML = L("<div class=\"clan-chat\" id=\"clan-chat\"></div>\n        <form class=\"clan-send\" id=\"clan-send\"><input id=\"clan-input\" maxlength=\"300\" placeholder=\"Écris à {{ton:clan}}…\" autocomplete=\"off\" /><button type=\"submit\" aria-label=\"Envoyer\">➤</button></form>");
       renderChat(true);
     }
   }
@@ -191,9 +152,7 @@ window.Clans = (() => {
     const admin = c.adminId === myId(), self = m.id === myId();
     const canLead = m.premium || c.certified;   // admin = membre Premium ou Premium+ uniquement
     const acts = admin && !self ? `${canLead ? `<button class="clan-mini" data-clan="promote" data-uid="${m.id}" title="Nommer admin">👑</button>` : ''}<button class="clan-mini danger" data-clan="kick" data-uid="${m.id}" title="Exclure">✕</button>` : '';
-    return `<div class="clan-mem">${photoHTML(m.photo, 'clan-ava')}
-      <span class="clan-mem-n"><b>${esc(m.name)}${self ? ' <em>(toi)</em>' : ''}</b>
-        <small>${m.admin ? '<span class="clan-admin">ADMIN</span> ' : ''}${m.plus ? '<span class="clan-plus">⭐ Premium+</span> ' : m.premium ? '<span class="clan-prem">Premium</span> ' : ''}🏆 +${fmt(m.week)} cette semaine</small></span>${acts}</div>`;
+    return L("<div class=\"clan-mem\">{0}\n      <span class=\"clan-mem-n\"><b>{1}{2}</b>\n        <small>{3}{4}🏆 +{5} cette semaine</small></span>{6}</div>", [photoHTML(m.photo, 'clan-ava'), esc(m.name), self ? ' <em>(toi)</em>' : '', m.admin ? '<span class="clan-admin">ADMIN</span> ' : '', m.plus ? '<span class="clan-plus">⭐ Premium+</span> ' : m.premium ? '<span class="clan-prem">Premium</span> ' : '', fmt(m.week), acts]);
   }
 
   /* ---------- chat ---------- */
@@ -203,14 +162,14 @@ window.Clans = (() => {
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     box.innerHTML = chat.length ? chat.map(m => {
       if (m.sys === 'join') {   // message automatique : un nouveau membre arrive
-        const at = new Date(m.ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-        return `<p class="clan-sys"><span><b>${esc(m.n)}</b> a rejoint {{le:clan}}</span><time>${at}</time></p>`;
+        const at = new Date(m.ts).toLocaleTimeString(I18N.tag, { hour: '2-digit', minute: '2-digit' });
+        return L("<p class=\"clan-sys\"><span><b>{0}</b> a rejoint {{le:clan}}</span><time>{1}</time></p>", [esc(m.n), at]);
       }
       const mine = m.uid === me;
-      const time = new Date(m.ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      const time = new Date(m.ts).toLocaleTimeString(I18N.tag, { hour: '2-digit', minute: '2-digit' });
       const tool = admin ? `<button class="clan-msg-x" data-clan="delmsg" data-mid="${m.id}" title="Supprimer">🗑️</button>` : (!mine ? `<button class="clan-msg-x" data-clan="report" data-mid="${m.id}" title="Signaler">⚑️</button>` : '');
       return `<div class="clan-msg${mine ? ' me' : ''}"><div class="clan-msg-h"><b>${esc(m.n)}</b>${m.uid === st.clan.adminId ? '<span class="clan-admin">ADMIN</span>' : ''}<time>${time}</time>${tool}</div><p>${esc(m.t)}</p></div>`;
-    }).join('') : '<p class="mp-empty">Aucun message. Lance la discussion !</p>';
+    }).join('') : L("<p class=\"mp-empty\">Aucun message. Lance la discussion !</p>");
     if (scrollEnd || atEnd) box.scrollTop = box.scrollHeight;
   }
   async function pollChat() {
@@ -253,29 +212,16 @@ window.Clans = (() => {
   function modal(html) { const b = $('clan-modal-body'), m = $('modal-clan'); if (!b || !m) return; b.innerHTML = '<button class="modal-x" data-clan="close" aria-label="Fermer">✕</button>' + html; m.hidden = false; }
   function closeModal() { const m = $('modal-clan'); if (m) m.hidden = true; }
   function confirmBox(title, text, action, extra) {
-    modal(`<h3 class="modal-title">${title}</h3><p class="modal-mini-desc">${text}</p>
-      <div class="modal-mini-actions"><button class="btn btn-ghost" data-clan="close"><span class="btn-label btn-label-center">Annuler</span></button>
-      <button class="btn btn-primary" data-clan="${action}" ${extra || ''}><span class="btn-label btn-label-center">Confirmer</span></button></div>`);
+    modal(L("<h3 class=\"modal-title\">{0}</h3><p class=\"modal-mini-desc\">{1}</p>\n      <div class=\"modal-mini-actions\"><button class=\"btn btn-ghost\" data-clan=\"close\"><span class=\"btn-label btn-label-center\">Annuler</span></button>\n      <button class=\"btn btn-primary\" data-clan=\"{2}\" {3}><span class=\"btn-label btn-label-center\">Confirmer</span></button></div>", [title, text, action, extra || '']));
   }
   function promo(plus) {
-    modal(`<div class="modal-mini-icon">🏛️</div><h3 class="modal-title">${plus ? '{{Un:clan}} de 10 membres' : 'Fonde {{ton:clan}}'}</h3>
-      <div class="clan-offers">
-        <div class="clan-offer${plus ? '' : ' hl'}"><b>Premium</b><ul><li>🏛️ Crée {{ton:clan}}</li><li>👥 Jusqu'à <b>5 membres</b></li><li>🖼️ Nom, photo, parti ouvert ou sur demande</li><li>💬 Chat {{de:clan}}</li></ul></div>
-        <div class="clan-offer${plus ? ' hl' : ''}"><b>Premium+ ⭐</b><ul><li>Tout le Premium</li><li>👥 Jusqu'à <b>10 membres</b></li><li>🏆 Plus de membres = plus de trophées</li></ul></div>
-      </div>
-      <p class="modal-mini-desc">🏆 Le top 3 {{des:clans}} se partage chaque semaine <b>10 000</b>, <b>5 000</b> et <b>2 500</b> {{bulletins}} 🗳️.<br>✔ {{Les:clans}} <b>certifiés</b> ont des places illimitées.</p>
-      ${plus ? '' : '<button class="btn btn-primary" data-clan="pay" data-r="party"><span class="btn-label btn-label-center">Voir Premium</span></button>'}
-      <button class="btn btn-plus-gold" data-clan="pay" data-r="partyplus"><span class="btn-label btn-label-center">Voir Premium+ ⭐</span></button>`);
+    modal(L("<div class=\"modal-mini-icon\">🏛️</div><h3 class=\"modal-title\">{0}</h3>\n      <div class=\"clan-offers\">\n        <div class=\"clan-offer{1}\"><b>Premium</b><ul><li>🏛️ Crée {{ton:clan}}</li><li>👥 Jusqu'à <b>5 membres</b></li><li>🖼️ Nom, photo, parti ouvert ou sur demande</li><li>💬 Chat {{de:clan}}</li></ul></div>\n        <div class=\"clan-offer{2}\"><b>Premium+ ⭐</b><ul><li>Tout le Premium</li><li>👥 Jusqu'à <b>10 membres</b></li><li>🏆 Plus de membres = plus de trophées</li></ul></div>\n      </div>\n      <p class=\"modal-mini-desc\">🏆 Le top 3 {{des:clans}} se partage chaque semaine <b>10 000</b>, <b>5 000</b> et <b>2 500</b> {{bulletins}} 🗳️.<br>✔ {{Les:clans}} <b>certifiés</b> ont des places illimitées.</p>\n      {3}\n      <button class=\"btn btn-plus-gold\" data-clan=\"pay\" data-r=\"partyplus\"><span class=\"btn-label btn-label-center\">Voir Premium+ ⭐</span></button>", [plus ? L("{{Un:clan}} de 10 membres") : 'Fonde {{ton:clan}}', plus ? '' : ' hl', plus ? ' hl' : '', plus ? '' : '<button class="btn btn-primary" data-clan="pay" data-r="party"><span class="btn-label btn-label-center">Voir Premium</span></button>']));
   }
   function certif() {
     const c = st && st.clan;
-    const subject = encodeURIComponent('Certification {{de:clan}}' + (c ? ' : ' + c.name + ' (' + c.id + ')' : ''));
-    const body = encodeURIComponent('Bonjour,\n\nJe représente officiellement {{le:clan}} suivant et je souhaite certifier {{son:clan}} dans {{marque}} :\n\n- {{Clan}} réel :\n- Ma fonction :\n- Lien vers une page officielle prouvant mon rôle :\n- Nom {{du:clan}} dans le jeu : ' + (c ? c.name : '') + '\n- Mon pseudo dans le jeu : ' + (st && st.pseudo || '') + '\n\nMerci !');
-    modal(`<div class="modal-mini-icon">✔</div><h3 class="modal-title">Certifier {{ton:clan}}</h3>
-      <p class="modal-mini-desc">La certification est réservée aux <b>représentants officiels d'un vrai {{clan}}</b> (élus, responsables, équipe de communication).<br><br>
-      {{Un:clan}} certifié reçoit :<br>✔ le <b>badge de certification</b><br>👥 des <b>places illimitées</b><br>🏷️ le droit de porter le <b>nom officiel</b> {{du:clan}}<br><br>
-      Écris-nous avec une preuve de ton rôle (adresse e-mail ou page officielle {{du:clan}}). Nous vérifions chaque demande à la main.</p>
-      <a class="btn btn-primary" href="mailto:${CONTACT}?subject=${subject}&body=${body}"><span class="btn-label btn-label-center">✉️ Écrire à ${CONTACT}</span></a>`);
+    const subject = encodeURIComponent(L("Certification {{de:clan}}") + (c ? ' : ' + c.name + ' (' + c.id + ')' : ''));
+    const body = encodeURIComponent(L("Bonjour,\n\nJe représente officiellement {{le:clan}} suivant et je souhaite certifier {{son:clan}} dans {{marque}} :\n\n- {{Clan}} réel :\n- Ma fonction :\n- Lien vers une page officielle prouvant mon rôle :\n- Nom {{du:clan}} dans le jeu : ") + (c ? c.name : '') + L("\n- Mon pseudo dans le jeu : ") + (st && st.pseudo || '') + L("\n\nMerci !"));
+    modal(L("<div class=\"modal-mini-icon\">✔</div><h3 class=\"modal-title\">Certifier {{ton:clan}}</h3>\n      <p class=\"modal-mini-desc\">La certification est réservée aux <b>représentants officiels d'un vrai {{clan}}</b> (élus, responsables, équipe de communication).<br><br>\n      {{Un:clan}} certifié reçoit :<br>✔ le <b>badge de certification</b><br>👥 des <b>places illimitées</b><br>🏷️ le droit de porter le <b>nom officiel</b> {{du:clan}}<br><br>\n      Écris-nous avec une preuve de ton rôle (adresse e-mail ou page officielle {{du:clan}}). Nous vérifions chaque demande à la main.</p>\n      <a class=\"btn btn-primary\" href=\"mailto:{0}?subject={1}&body={2}\"><span class=\"btn-label btn-label-center\">✉️ Écrire à {3}</span></a>", [CONTACT, subject, body, CONTACT]));
   }
   // Classement des partis : une vraie page (podium, liste, récompenses, semaine dernière)
   let boardFrom = 'multiplayer';
@@ -284,7 +230,7 @@ window.Clans = (() => {
     if (cur && cur.dataset.screen !== 'clan-board') boardFrom = cur.dataset.screen || 'multiplayer';
     UI().showScreen && UI().showScreen('clan-board');
     const box = $('clan-board-page'); if (!box) return;
-    box.innerHTML = '<p class="mp-empty"><span class="spinner spinner-sm"></span> Chargement…</p>';
+    box.innerHTML = L("<p class=\"mp-empty\"><span class=\"spinner spinner-sm\"></span> Chargement…</p>");
     box.scrollTop = 0;
     try {
       const r = await api('GET', 'leaderboard');
@@ -299,44 +245,19 @@ window.Clans = (() => {
           <div class="cb-block"><span>${x.rank}</span><small>🗳️ ${fmt(r.pool[x.rank - 1])}</small></div>
         </div>` : `<div class="cb-step s${i + 1} empty"><span class="cb-medal">${medal[i]}</span><span class="cb-pph clan-ph-empty">?</span><b class="cb-pname">Place libre</b><span class="cb-score">🏆 0</span><div class="cb-block"><span>${i + 1}</span><small>🗳️ ${fmt(r.pool[i])}</small></div></div>`;
       const podium = r.rows.length ? `<div class="cb-podium">${step(top[1], 1)}${step(top[0], 0)}${step(top[2], 2)}</div>` : '';
-      const rows = rest.map(x => `<li class="${x.mine ? 'me' : ''}"><b class="cb-rk">#${x.rank}</b>${photoHTML(x.photo, 'clan-ava')}
-          <span class="clan-mem-n"><b>${esc(x.name)}${cert(x.certified)}</b><small>👥 ${x.count} membre${x.count > 1 ? 's' : ''}</small></span><span class="cb-pill">🏆 ${fmt(x.score)}</span></li>`).join('');
+      const rows = rest.map(x => L("<li class=\"{0}\"><b class=\"cb-rk\">#{1}</b>{2}\n          <span class=\"clan-mem-n\"><b>{3}{4}</b><small>👥 {5} membre{6}</small></span><span class=\"cb-pill\">🏆 {7}</span></li>", [x.mine ? 'me' : '', x.rank, photoHTML(x.photo, 'clan-ava'), esc(x.name), cert(x.certified), x.count, x.count > 1 ? 's' : '', fmt(x.score)])).join('');
       const mine = r.mine ? (r.mine.score > 0
-          ? `<div class="cb-mine">🏛️ {{Ton:clan}} : <b>#${r.mine.rank}</b> <span class="cb-pill">🏆 ${fmt(r.mine.score)}</span></div>`
-          : `<div class="cb-mine">🏛️ {{Ton:clan}} n'a pas encore de trophée cette semaine : gagne {{des:debats}} pour le faire monter !</div>`) : '';
-      const last = r.last.length ? `<h3 class="cb-h">Podium de la semaine dernière</h3><ol class="clan-board small">` + r.last.map(w => `<li><b class="clan-rk">${medal[w.rank - 1]}</b>${photoHTML(w.photo, 'clan-ava')}<span class="clan-mem-n"><b>${esc(w.name)}</b><small>${fmt(w.share)} 🗳️ gagnés par membre</small></span><span class="cb-pill">🏆 ${fmt(w.score)}</span></li>`).join('') + '</ol>' : '';
-      box.innerHTML = `
-        <div class="cb-hero">
-          <div class="cb-hero-t">🏆 Classement {{des:clans}}</div>
-          <div class="cb-hero-s">Trophées gagnés en {{debat}} par les membres <b>cette semaine</b></div>
-          <div class="cb-timer">⏱️ Fin de la semaine dans <b>${dd} j ${hh} h</b></div>
-        </div>
-        <div class="cb-prizes">
-          ${[0, 1, 2].map(i => `<div class="cb-prize p${i + 1}"><span>${medal[i]}</span><b>${fmt(r.pool[i])}</b><small>{{bulletins}}</small></div>`).join('')}
-        </div>
-        <p class="cb-note">{{Les:bulletins}} du top 3 sont partagés à parts égales entre les membres {{du:clan}}.</p>
-        ${mine}
-        ${podium || '<p class="mp-empty">Aucun trophée cette semaine. Gagne {{des:debats}} pour {{ton:clan}} !</p>'}
-        ${rows ? `<ol class="clan-board cb-list">${rows}</ol>` : ''}
-        ${last}`;
-    } catch (e) { box.innerHTML = `<p class="mp-empty">${esc(e.message || 'Erreur de chargement.')}</p>`; }
+          ? L("<div class=\"cb-mine\">🏛️ {{Ton:clan}} : <b>#{0}</b> <span class=\"cb-pill\">🏆 {1}</span></div>", [r.mine.rank, fmt(r.mine.score)])
+          : L("<div class=\"cb-mine\">🏛️ {{Ton:clan}} n'a pas encore de trophée cette semaine : gagne {{des:debats}} pour le faire monter !</div>")) : '';
+      const last = r.last.length ? L("<h3 class=\"cb-h\">Podium de la semaine dernière</h3><ol class=\"clan-board small\">{0}</ol>", [r.last.map(w => L("<li><b class=\"clan-rk\">{0}</b>{1}<span class=\"clan-mem-n\"><b>{2}</b><small>{3} 🗳️ gagnés par membre</small></span><span class=\"cb-pill\">🏆 {4}</span></li>", [medal[w.rank - 1], photoHTML(w.photo, 'clan-ava'), esc(w.name), fmt(w.share), fmt(w.score)])).join('')]) : '';
+      box.innerHTML = L("\n        <div class=\"cb-hero\">\n          <div class=\"cb-hero-t\">🏆 Classement {{des:clans}}</div>\n          <div class=\"cb-hero-s\">Trophées gagnés en {{debat}} par les membres <b>cette semaine</b></div>\n          <div class=\"cb-timer\">⏱️ Fin de la semaine dans <b>{0} j {1} h</b></div>\n        </div>\n        <div class=\"cb-prizes\">\n          {2}\n        </div>\n        <p class=\"cb-note\">{{Les:bulletins}} du top 3 sont partagés à parts égales entre les membres {{du:clan}}.</p>\n        {3}\n        {4}\n        {5}\n        {6}", [dd, hh, [0, 1, 2].map(i => `<div class="cb-prize p${i + 1}"><span>${medal[i]}</span><b>${fmt(r.pool[i])}</b><small>{{bulletins}}</small></div>`).join(''), mine, podium || L("<p class=\"mp-empty\">Aucun trophée cette semaine. Gagne {{des:debats}} pour {{ton:clan}} !</p>"), rows ? `<ol class="clan-board cb-list">${rows}</ol>` : '', last]);
+    } catch (e) { box.innerHTML = `<p class="mp-empty">${esc(e.message || L("Erreur de chargement."))}</p>`; }
   }
   // Création / réglages
   let pendingPhoto;   // undefined = inchangée, null = retirée, string = nouvelle
   function editForm(c) {
     pendingPhoto = undefined;
-    modal(`<h3 class="modal-title">${c ? '⚙️ Gérer {{le:clan}}' : '🏛️ Créer {{ton:clan}}'}</h3>
-      <form class="clan-form" id="clan-form">
-        <label class="clan-photo-pick">${photoHTML(c && c.photo, 'clan-ph big')}<span>📷 ${c && c.photo ? 'Changer' : 'Ajouter'} la photo</span><input type="file" accept="image/*" id="clan-photo" hidden /></label>
-        ${c && c.photo ? '<button type="button" class="clan-link" data-clan="nophoto">Retirer la photo</button>' : ''}
-        <input class="clan-search" id="clan-name" maxlength="28" placeholder="Nom {{du:clan}}" value="${esc(c ? c.name : '')}" autocomplete="off" required />
-        <label class="clan-toggle"><input type="checkbox" id="clan-open" ${!c || c.open ? 'checked' : ''} /> <span><b>{{Clan}} ouvert</b><small>Coché : on entre directement. Décoché : tu acceptes chaque demande.</small></span></label>
-        ${c ? '' : `<p class="clan-note">{{Ton:clan}} aura <b>${st.capIfCreate} places</b>${st.capIfCreate < 10 ? ' (10 avec Premium+)' : ''}. Les noms de vrais partis sont réservés {{au:clans}} certifiés.</p>`}
-        <p class="gate-err" id="clan-err" hidden></p>
-        <button class="btn btn-primary" type="submit" id="clan-save"><span class="btn-label btn-label-center">${c ? 'Enregistrer' : 'Fonder {{le:clan}}'}</span></button>
-        ${c && !c.certified && c.cap === 5 ? '<button type="button" class="clan-promo small" data-clan="promo-plus"><span class="clan-promo-ico">⭐</span><span><b>Passe à 10 membres</b><small>{{Ton:clan}} double ses places avec Premium+</small></span><span class="clan-promo-go">›</span></button>' : ''}
-        ${c && !c.certified ? '<button type="button" class="clan-link" data-clan="certif">✔ Demander la certification de {{ton:clan}}</button>' : ''}
-      </form>`);
+    modal(L("<h3 class=\"modal-title\">{0}</h3>\n      <form class=\"clan-form\" id=\"clan-form\">\n        <label class=\"clan-photo-pick\">{1}<span>📷 {2} la photo</span><input type=\"file\" accept=\"image/*\" id=\"clan-photo\" hidden /></label>\n        {3}\n        <input class=\"clan-search\" id=\"clan-name\" maxlength=\"28\" placeholder=\"Nom {{du:clan}}\" value=\"{4}\" autocomplete=\"off\" required />\n        <label class=\"clan-toggle\"><input type=\"checkbox\" id=\"clan-open\" {5} /> <span><b>{{Clan}} ouvert</b><small>Coché : on entre directement. Décoché : tu acceptes chaque demande.</small></span></label>\n        {6}\n        <p class=\"gate-err\" id=\"clan-err\" hidden></p>\n        <button class=\"btn btn-primary\" type=\"submit\" id=\"clan-save\"><span class=\"btn-label btn-label-center\">{7}</span></button>\n        {8}\n        {9}\n      </form>", [c ? L("⚙️ Gérer {{le:clan}}") : L("🏛️ Créer {{ton:clan}}"), photoHTML(c && c.photo, 'clan-ph big'), c && c.photo ? 'Changer' : 'Ajouter', c && c.photo ? L("<button type=\"button\" class=\"clan-link\" data-clan=\"nophoto\">Retirer la photo</button>") : '', esc(c ? c.name : ''), !c || c.open ? 'checked' : '', c ? '' : L("<p class=\"clan-note\">{{Ton:clan}} aura <b>{0} places</b>{1}. Les noms de vrais partis sont réservés {{au:clans}} certifiés.</p>", [st.capIfCreate, st.capIfCreate < 10 ? L(" (10 avec Premium+)") : '']), c ? L("Enregistrer") : 'Fonder {{le:clan}}', c && !c.certified && c.cap === 5 ? L("<button type=\"button\" class=\"clan-promo small\" data-clan=\"promo-plus\"><span class=\"clan-promo-ico\">⭐</span><span><b>Passe à 10 membres</b><small>{{Ton:clan}} double ses places avec Premium+</small></span><span class=\"clan-promo-go\">›</span></button>") : '', c && !c.certified ? L("<button type=\"button\" class=\"clan-link\" data-clan=\"certif\">✔ Demander la certification de {{ton:clan}}</button>") : '']));
   }
   function resizePhoto(file) {
     return new Promise((resolve, reject) => {
@@ -358,7 +279,7 @@ window.Clans = (() => {
     try {
       const r = await api('POST', st.clan ? 'update' : 'create', payload);
       st.clan = r.clan; if (!st.notif) st.notif = { on: st.clan.adminId === myId(), asked: false };   // nouveau parti : le chef est notifié d'office
-      closeModal(); render(); toast(st.clan && payload.name ? '🏛️ {{Clan}} enregistré' : 'Enregistré', 2200);
+      closeModal(); render(); toast(st.clan && payload.name ? L("🏛️ {{Clan}} enregistré") : L("Enregistré"), 2200);
       if (!st.clan) load();
     } catch (e) {
       if (e.code === 'premium') { closeModal(); return promo(false); }
@@ -369,9 +290,7 @@ window.Clans = (() => {
   let afterPseudo = null;
   function askPseudo(then) {
     afterPseudo = then;
-    modal(`<h3 class="modal-title">Choisis ton pseudo</h3><p class="modal-mini-desc">Il s'affiche dans {{ton:clan}}, dans le chat et dans les classements.</p>
-      <form class="clan-form" id="clan-pseudo-form"><input class="clan-search" id="clan-pseudo" maxlength="16" placeholder="Ton pseudo (3 à 16 caractères)" autocomplete="off" />
-      <p class="gate-err" id="clan-perr" hidden></p><button class="btn btn-primary" type="submit"><span class="btn-label btn-label-center">Valider</span></button></form>`);
+    modal(L("<h3 class=\"modal-title\">Choisis ton pseudo</h3><p class=\"modal-mini-desc\">Il s'affiche dans {{ton:clan}}, dans le chat et dans les classements.</p>\n      <form class=\"clan-form\" id=\"clan-pseudo-form\"><input class=\"clan-search\" id=\"clan-pseudo\" maxlength=\"16\" placeholder=\"Ton pseudo (3 à 16 caractères)\" autocomplete=\"off\" />\n      <p class=\"gate-err\" id=\"clan-perr\" hidden></p><button class=\"btn btn-primary\" type=\"submit\"><span class=\"btn-label btn-label-center\">Valider</span></button></form>"));
   }
 
   /* ---------- actions ---------- */
@@ -379,7 +298,7 @@ window.Clans = (() => {
     const id = el.dataset.id, uid = el.dataset.uid, mid = el.dataset.mid;
     const run = async (fn, okMsg) => { el.disabled = true; try { await fn(); if (okMsg) toast(okMsg, 2200); } catch (e) { if (e.code === 'pseudo') return askPseudo(() => act(a, el)); toast(e.message, 3000); } finally { el.disabled = false; } };
     if (a === 'close') return closeModal();
-    if (a === 'notif') { if (!st) await ensureState(); if (!st) return toast('Connecte-toi pour activer les notifications.', 2600); return setNotif(!(st.notif && st.notif.on), el); }
+    if (a === 'notif') { if (!st) await ensureState(); if (!st) return toast(L("Connecte-toi pour activer les notifications."), 2600); return setNotif(!(st.notif && st.notif.on), el); }
     if (a === 'notif-yes' || a === 'notif-no') { closeModal(); return setNotif(a === 'notif-yes', null); }
     if (a === 'promo') return promo(false);
     if (a === 'promo-plus') return promo(true);
@@ -390,17 +309,17 @@ window.Clans = (() => {
     if (a === 'create') { if (!st.canCreate) return promo(false); if (!st.pseudo) return askPseudo(() => editForm(null)); return editForm(null); }
     if (a === 'edit') return editForm(st.clan);
     if (a === 'nophoto') { pendingPhoto = null; el.remove(); const ph = document.querySelector('#clan-form .clan-ph'); if (ph) ph.outerHTML = photoHTML(null, 'clan-ph big'); return; }
-    if (a === 'join') return run(async () => { const r = await api('POST', 'join', { id }); if (r.joined) { toast('🏛️ Bienvenue dans {{le:clan}} !', 2400); await load(); } else { toast('📨 Demande envoyée à l\'admin', 2400); load(); } });
-    if (a === 'cancel') return run(async () => { await api('POST', 'cancel', { id }); load(); }, 'Demande annulée');
-    if (a === 'leave') return confirmBox('Quitter {{le:clan}} ?', st.clan.adminId === myId() && st.clan.count > 1 ? (st.clan.certified ? 'Tu es l\'admin : le membre le plus ancien prendra ta place (ou nomme toi-même un admin dans « Membres »).' : st.clan.members.some(m => !m.admin && m.premium) ? 'Tu es l\'admin : le membre Premium le plus ancien prendra ta place (ou nomme toi-même un admin dans « Membres »).' : '⚠️ Tu es le seul membre Premium : sans admin Premium, <b>{{le:clan}} sera dissous</b> et tous les membres libérés.') + ' Tu devras attendre 24 h pour rejoindre {{un:clan}} différent{{e:clan}}.' : 'Tu devras attendre 24 h pour rejoindre {{un:clan}} différent{{e:clan}}.' + (st.clan.count <= 1 ? ' Tu es le dernier membre : {{le:clan}} sera dissous.' : ''), 'leave-ok');
-    if (a === 'leave-ok') return run(async () => { await api('POST', 'leave', {}); closeModal(); st = null; load(); }, 'Tu as quitté {{le:clan}}');
+    if (a === 'join') return run(async () => { const r = await api('POST', 'join', { id }); if (r.joined) { toast(L("🏛️ Bienvenue dans {{le:clan}} !"), 2400); await load(); } else { toast(L("📨 Demande envoyée à l'admin"), 2400); load(); } });
+    if (a === 'cancel') return run(async () => { await api('POST', 'cancel', { id }); load(); }, L("Demande annulée"));
+    if (a === 'leave') return confirmBox(L("Quitter {{le:clan}} ?"), st.clan.adminId === myId() && st.clan.count > 1 ? (st.clan.certified ? L("Tu es l'admin : le membre le plus ancien prendra ta place (ou nomme toi-même un admin dans « Membres »).") : st.clan.members.some(m => !m.admin && m.premium) ? L("Tu es l'admin : le membre Premium le plus ancien prendra ta place (ou nomme toi-même un admin dans « Membres »).") : L("⚠️ Tu es le seul membre Premium : sans admin Premium, <b>{{le:clan}} sera dissous</b> et tous les membres libérés.")) + L(" Tu devras attendre 24 h pour rejoindre {{un:clan}} différent{{e:clan}}.") : L("Tu devras attendre 24 h pour rejoindre {{un:clan}} différent{{e:clan}}.") + (st.clan.count <= 1 ? L(" Tu es le dernier membre : {{le:clan}} sera dissous.") : ''), 'leave-ok');
+    if (a === 'leave-ok') return run(async () => { await api('POST', 'leave', {}); closeModal(); st = null; load(); }, L("Tu as quitté {{le:clan}}"));
     if (a === 'accept' || a === 'refuse') return run(async () => { const r = await api('POST', 'request', { uid, accept: a === 'accept' }); st.clan = r.clan; render(); tab = 'requests'; renderTab(); });
-    if (a === 'kick') return confirmBox('Exclure ce membre ?', 'Il quittera {{le:clan}} immédiatement.', 'kick-ok', `data-uid="${uid}"`);
-    if (a === 'kick-ok') return run(async () => { const r = await api('POST', 'kick', { uid }); st.clan = r.clan; closeModal(); tab = 'members'; render(); }, 'Membre exclu');
-    if (a === 'promote') return confirmBox('Nommer admin ?', 'Ce membre deviendra l\'admin {{du:clan}} et tu perdras tes droits d\'admin.', 'promote-ok', `data-uid="${uid}"`);
-    if (a === 'promote-ok') return run(async () => { await api('POST', 'promote', { uid }); closeModal(); tab = 'members'; await load(); }, '👑 Nouvel admin nommé');
-    if (a === 'delmsg') return run(async () => { await api('POST', 'chat/delete', { mid }); chat = chat.filter(m => m.id !== mid); renderChat(false); }, 'Message supprimé');
-    if (a === 'report') return run(async () => { await api('POST', 'report', { mid }); }, '⚑️ Message signalé, merci');
+    if (a === 'kick') return confirmBox(L("Exclure ce membre ?"), L("Il quittera {{le:clan}} immédiatement."), 'kick-ok', `data-uid="${uid}"`);
+    if (a === 'kick-ok') return run(async () => { const r = await api('POST', 'kick', { uid }); st.clan = r.clan; closeModal(); tab = 'members'; render(); }, L("Membre exclu"));
+    if (a === 'promote') return confirmBox('Nommer admin ?', L("Ce membre deviendra l'admin {{du:clan}} et tu perdras tes droits d'admin."), 'promote-ok', `data-uid="${uid}"`);
+    if (a === 'promote-ok') return run(async () => { await api('POST', 'promote', { uid }); closeModal(); tab = 'members'; await load(); }, L("👑 Nouvel admin nommé"));
+    if (a === 'delmsg') return run(async () => { await api('POST', 'chat/delete', { mid }); chat = chat.filter(m => m.id !== mid); renderChat(false); }, L("Message supprimé"));
+    if (a === 'report') return run(async () => { await api('POST', 'report', { mid }); }, L("⚑️ Message signalé, merci"));
   }
 
   document.addEventListener('click', (e) => {
@@ -414,7 +333,7 @@ window.Clans = (() => {
     if (e.target.id === 'clan-pseudo-form') {
       e.preventDefault();
       const err = $('clan-perr'); err.hidden = true;
-      try { await window.Auth.setPseudo($('clan-pseudo').value); st.pseudo = $('clan-pseudo').value.trim(); closeModal(); toast('✅ Pseudo enregistré', 2000); if (afterPseudo) afterPseudo(); }
+      try { await window.Auth.setPseudo($('clan-pseudo').value); st.pseudo = $('clan-pseudo').value.trim(); closeModal(); toast(L("✅ Pseudo enregistré"), 2000); if (afterPseudo) afterPseudo(); }
       catch (x) { err.textContent = x.message; err.hidden = false; }
     }
   });

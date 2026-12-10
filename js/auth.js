@@ -69,7 +69,7 @@ window.Auth = (() => {
       err.data = data;
       throw err;
     }
-    if (data === null) throw new Error(`Réponse vide du serveur (${res.status}).`);
+    if (data === null) throw new Error(L("Réponse vide du serveur ({0}).", [res.status]));
     return data;
   }
 

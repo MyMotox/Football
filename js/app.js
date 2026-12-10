@@ -52,9 +52,9 @@
   // 'manif' n'est PAS dans la rotation : uniquement sur des cases imposées (kind: 'manif').
   const MG = TC.minigames || {};   // textes des mini-jeux (theme/content.js → minigames)
   // Textes de décor / de mémoire des mini-jeux Urne et Œufs (content.minigames.<jeu>.texts).
-  const UT = Object.assign({ banner: 'BUREAU DE VOTE', poster1: 'VOTE<br>EN COURS', poster2: '🆔<br>PIÈCE<br>D\'IDENTITÉ<br>OBLIGATOIRE',
-    memoCaught: 'Urne : pris la main dans le sac', memoOk: 'Urne : {n} {{bulletins}} glissés en douce' }, (MG.urne && MG.urne.texts) || {});
-  const OT = Object.assign({ screen: 'SHOW', screenSub: '{{ELECTION}}', memo: 'Show chahuté : {n} projectiles esquivés sur {total}' }, (MG.oeufs && MG.oeufs.texts) || {});
+  const UT = Object.assign({ banner: L("BUREAU DE VOTE"), poster1: L("VOTE<br>EN COURS"), poster2: L("🆔<br>PIÈCE<br>D'IDENTITÉ<br>OBLIGATOIRE"),
+    memoCaught: L("Urne : pris la main dans le sac"), memoOk: L("Urne : {n} {{bulletins}} glissés en douce") }, (MG.urne && MG.urne.texts) || {});
+  const OT = Object.assign({ screen: 'SHOW', screenSub: '{{ELECTION}}', memo: L("Show chahuté : {n} projectiles esquivés sur {total}") }, (MG.oeufs && MG.oeufs.texts) || {});
   const MINIGAME_EMOJI = {}, MINIGAME_LABEL = {};
   Object.keys(MG).forEach(k => { MINIGAME_EMOJI[k] = MG[k].emoji || '🎲'; MINIGAME_LABEL[k] = MG[k].label || MG[k].title || k; });
   // Case réservée à Premium+ (jaune) : toute case marquée plusOnly dans la frise du thème.
@@ -239,11 +239,11 @@
     const axis = Math.max(-100, Math.min(100, Number(axisStart) || 0));
     const AX = THEME.axis || {};
     const L = String((AX.left && AX.left.label) || 'Gauche').toUpperCase(), R = String((AX.right && AX.right.label) || 'Droite').toUpperCase();
-    const style = axis <= -35 ? L + ' PUR & DUR'
-      : axis <= -10 ? L + ' MODÉRÉ'
-      : axis >= 35 ? R + ' PUR & DUR'
-      : axis >= 10 ? R + ' MODÉRÉ'
-      : 'ENTRE LES DEUX';
+    const style = axis <= -35 ? L("{0} PUR & DUR", [L])
+      : axis <= -10 ? L("{0} MODÉRÉ", [L])
+      : axis >= 35 ? L("{0} PUR & DUR", [R])
+      : axis >= 10 ? L("{0} MODÉRÉ", [R])
+      : L("ENTRE LES DEUX");
 
     return {
       id: 'custom',
@@ -251,11 +251,11 @@
       face: '🙂',
       photo: photo || null,
       style,
-      party: (party && party.trim()) ? party.trim().slice(0, 40) : 'Indépendant',
+      party: (party && party.trim()) ? party.trim().slice(0, 40) : L("Indépendant"),
       gender: gender === 'f' ? 'f' : 'm',   // l'IA accorde au féminin / masculin ; « présidente » sur La Place
       color: getAxisColor(axis),
-      description: '{{Candidat}} créé par le joueur.',
-      aiBrief: '{{Candidat}} créé par le joueur. Ton direct, simple et personnel. Reste cohérent avec sa position de départ sur {{le:axe}}.',
+      description: L("{{Candidat}} créé par le joueur."),
+      aiBrief: L("{{Candidat}} créé par le joueur. Ton direct, simple et personnel. Reste cohérent avec sa position de départ sur {{le:axe}}."),
       stats: {
         charisme: randInt(40, 95),
         intellect: randInt(40, 95),
@@ -331,10 +331,10 @@
     ov.innerHTML = '<div class="force-update-card">'
       + '<button type="button" class="force-update-close" aria-label="Fermer">✕</button>'
       + '<div class="force-update-ico">🚀</div>'
-      + '<h2>Nouvelle version disponible&nbsp;!</h2>'
-      + '<p>Mets à jour <strong>{{marque}}</strong> pour profiter de toutes les nouveautés.</p>'
-      + '<button type="button" class="btn btn-primary force-update-btn">Mettre à jour</button>'
-      + '<small>' + (ios ? 'App Store' : 'Google Play') + ' → « Mettre à jour », puis relance le jeu.</small>'
+      + L("<h2>Nouvelle version disponible&nbsp;!</h2>")
+      + L("<p>Mets à jour <strong>{{marque}}</strong> pour profiter de toutes les nouveautés.</p>")
+      + L("<button type=\"button\" class=\"btn btn-primary force-update-btn\">Mettre à jour</button>")
+      + '<small>' + (ios ? 'App Store' : 'Google Play') + L(" → « Mettre à jour », puis relance le jeu.</small>")
       + '</div>';
     ov.querySelector('.force-update-btn').addEventListener('click', () => {
       // L'app ouvre les liens externes dans le store (comme goToAppOrStore)
@@ -358,25 +358,25 @@
     const tierLbl = { basique: 'Basique', premium: 'Premium', premiumplus: 'Premium+' };
     const t = currentUser && currentUser.tier;
     const body = [
-      'Bonjour,', '', 'J\'ai un problème avec mon achat :', '(explique-nous ce qui se passe : offre non reçue, achat sur un autre compte, bug…)', '', '',
-      '— Infos pour nous aider (ne pas effacer) —',
-      'Compte : ' + ((currentUser && (currentUser.email || currentUser.id)) || 'non connecté'),
+      L("Bonjour,"), '', L("J'ai un problème avec mon achat :"), L("(explique-nous ce qui se passe : offre non reçue, achat sur un autre compte, bug…)"), '', '',
+      L("— Infos pour nous aider (ne pas effacer) —"),
+      L("Compte : ") + ((currentUser && (currentUser.email || currentUser.id)) || L("non connecté")),
       'Plateforme : ' + plat,
-      'Offre actuelle : ' + ((t && tierLbl[t]) || 'aucune'),
-      'Date : ' + new Date().toLocaleString('fr-FR'),
+      L("Offre actuelle : ") + ((t && tierLbl[t]) || 'aucune'),
+      'Date : ' + new Date().toLocaleString(I18N.tag),
     ].join('\n');
-    const url = 'mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent('Problème avec mon achat – ' + (BRAND.name || '')) + '&body=' + encodeURIComponent(body);
+    const url = 'mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent(L("Problème avec mon achat – ") + (BRAND.name || '')) + '&body=' + encodeURIComponent(body);
     try { window.location.href = url; } catch (e) {}
-    toast('📧 Écris-nous à ' + SUPPORT_EMAIL, 4000);
+    toast(L("📧 Écris-nous à {0}", [SUPPORT_EMAIL]), 4000);
   }
   // Achat déjà lié à un autre compte du jeu : on dit lequel et comment s'y reconnecter.
   function openIapOwner(d) {
     const m = $('#modal-iap-owner'); if (!m) return;
     const desc = $('#iap-owner-desc'), how = $('#iap-owner-how');
-    const store = isNativeAndroid() ? 'ton compte Google Play' : 'ton identifiant Apple';
-    const where = d.ownerHint ? '<strong>' + escapeHtml(d.ownerHint) + '</strong>' : (d.ownerVia === 'apple' ? 'un compte connecté avec <strong>Apple</strong>' : d.ownerVia === 'google' ? 'un compte connecté avec <strong>Google</strong>' : 'un autre compte du jeu');
-    if (desc) desc.innerHTML = 'Cette offre a déjà été achetée avec ' + store + ', et elle est rattachée au compte ' + where + '.';
-    if (how) how.textContent = d.ownerHint ? d.ownerHint : d.ownerVia === 'apple' ? 'le bouton « Continuer avec Apple »' : d.ownerVia === 'google' ? 'le bouton « Continuer avec Google »' : 'l\'adresse de ce compte';
+    const store = isNativeAndroid() ? L("ton compte Google Play") : L("ton identifiant Apple");
+    const where = d.ownerHint ? '<strong>' + escapeHtml(d.ownerHint) + '</strong>' : (d.ownerVia === 'apple' ? L("un compte connecté avec <strong>Apple</strong>") : d.ownerVia === 'google' ? L("un compte connecté avec <strong>Google</strong>") : L("un autre compte du jeu"));
+    if (desc) desc.innerHTML = L("Cette offre a déjà été achetée avec {0}, et elle est rattachée au compte {1}.", [store, where]);
+    if (how) how.textContent = d.ownerHint ? d.ownerHint : d.ownerVia === 'apple' ? L("le bouton « Continuer avec Apple »") : d.ownerVia === 'google' ? L("le bouton « Continuer avec Google »") : L("l'adresse de ce compte");
     m.hidden = false;
   }
 
@@ -468,7 +468,7 @@
   /* ---------- « Combien ça coûte ? » : le jeu du jour (page /chiffrage en mode appli, dans une iframe) ---------- */
   const CC_DAY1 = '2026-10-23', CC_PLAYED_KEY = 'GAME_CC_PLAYED';
   function ccToday() {
-    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()); } catch (_) { return new Date().toISOString().slice(0, 10); }
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: I18N.timezone }).format(new Date()); } catch (_) { return new Date().toISOString().slice(0, 10); }
   }
   function ccDayNumber() { return Math.max(1, Math.round((Date.parse(ccToday() + 'T12:00:00Z') - Date.parse(CC_DAY1 + 'T12:00:00Z')) / 86400000) + 1); }
   // Bouton de la page de campagne : numéro du jour + pastille tant qu'on n'a pas joué aujourd'hui
@@ -590,10 +590,10 @@
   function setAuthMode(mode) {
     authMode = mode;
     $$('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === mode));
-    $('#auth-submit-label').textContent = mode === 'signup' ? 'Créer mon compte' : 'Se connecter';
+    $('#auth-submit-label').textContent = mode === 'signup' ? L("Créer mon compte") : L("Se connecter");
     $('#auth-subtitle').textContent = mode === 'signup'
-      ? 'Crée un compte pour sauvegarder {{ton:campagne}}.'
-      : 'Bon retour. Connecte-toi pour reprendre.';
+      ? L("Crée un compte pour sauvegarder {{ton:campagne}}.")
+      : L("Bon retour. Connecte-toi pour reprendre.");
     $('#auth-error').hidden = true;
     $('#auth-password').setAttribute('autocomplete', mode === 'signup' ? 'new-password' : 'current-password');
     const forgot = $('#auth-forgot'); if (forgot) forgot.hidden = mode !== 'login';   // lien « mot de passe oublié » : connexion seulement
@@ -608,8 +608,8 @@
     const err = $('#reset-error');
     const showErr = (m) => { if (err) { err.textContent = m; err.hidden = false; } };
     if (err) err.hidden = true;
-    if (!email || !code) return showErr('Renseigne ton e-mail et le code reçu.');
-    if (pw.length < 6) return showErr('Ton nouveau mot de passe doit faire au moins 6 caractères.');
+    if (!email || !code) return showErr(L("Renseigne ton e-mail et le code reçu."));
+    if (pw.length < 6) return showErr(L("Ton nouveau mot de passe doit faire au moins 6 caractères."));
     const btn = $('#reset-submit'); if (btn) btn.disabled = true;
     try {
       await Auth.resetPassword(email, code, pw);
@@ -618,10 +618,10 @@
       setAuthMode('login');
       $('#auth-email').value = email;
       $('#auth-password').value = pw;
-      toast('🔑 Mot de passe changé ! Connexion…', 2500);
+      toast(L("🔑 Mot de passe changé ! Connexion…"), 2500);
       $('#auth-form').requestSubmit();
     } catch (e) {
-      showErr(e.message || 'Erreur, réessaie.');
+      showErr(e.message || L("Erreur, réessaie."));
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -687,13 +687,13 @@
     if (errorBox) errorBox.hidden = true;
 
     if (!isNativeIos()) {
-      if (errorBox) { errorBox.textContent = 'Disponible uniquement dans l\'app iOS.'; errorBox.hidden = false; }
+      if (errorBox) { errorBox.textContent = L("Disponible uniquement dans l'app iOS."); errorBox.hidden = false; }
       return;
     }
 
     const apple = getApplePlugin();
     if (!apple || typeof apple.authorize !== 'function') {
-      if (errorBox) { errorBox.textContent = 'Apple Sign In indisponible sur cet appareil.'; errorBox.hidden = false; }
+      if (errorBox) { errorBox.textContent = L("Apple Sign In indisponible sur cet appareil."); errorBox.hidden = false; }
       return;
     }
 
@@ -706,7 +706,7 @@
       const email = payload.email || payload.user || null;
       const fullName = [payload.givenName, payload.familyName].filter(Boolean).join(' ');
 
-      if (!identityToken) throw new Error('Jeton Apple manquant.');
+      if (!identityToken) throw new Error(L("Jeton Apple manquant."));
 
       const user = await Auth.appleLogin({ identityToken, authorizationCode, email, fullName });
       trackAuth(user, user && user.justCreated ? 'apple' : null);
@@ -724,9 +724,9 @@
       const code = err?.code ?? err?.errorCode ?? null;
       if (errorBox) {
         if (code === 1000 || String(err?.message || '').includes('1000')) {
-          errorBox.textContent = 'Apple Sign In a échoué dans le simulateur. Vérifie que l’Apple ID est connecté, puis réessaie.';
+          errorBox.textContent = L("Apple Sign In a échoué dans le simulateur. Vérifie que l’Apple ID est connecté, puis réessaie.");
         } else {
-          errorBox.textContent = err.message || 'Connexion Apple échouée.';
+          errorBox.textContent = err.message || L("Connexion Apple échouée.");
         }
         errorBox.hidden = false;
       }
@@ -743,7 +743,7 @@
     if (errorBox) errorBox.hidden = true;
     const social = window.Capacitor?.Plugins?.SocialLogin;
     if (!isNativeAndroid() || !social) {
-      if (errorBox) { errorBox.textContent = 'Connexion Google indisponible : mets l\'app à jour.'; errorBox.hidden = false; }
+      if (errorBox) { errorBox.textContent = L("Connexion Google indisponible : mets l'app à jour."); errorBox.hidden = false; }
       return;
     }
     if (btn) btn.disabled = true;
@@ -751,7 +751,7 @@
       if (!googleReady) {
         googleReady = (async () => {
           const { clientId } = await Auth.googleConfig();
-          if (!clientId) throw new Error('Connexion Google bientôt disponible.');
+          if (!clientId) throw new Error(L("Connexion Google bientôt disponible."));
           await social.initialize({ google: { webClientId: clientId } });
         })();
         googleReady.catch(() => { googleReady = null; });
@@ -761,7 +761,7 @@
       // des scopes exige de modifier MainActivity (sinon erreur « You CANNOT use scopes… »)
       const res = await social.login({ provider: 'google', options: {} });
       const idToken = res?.result?.idToken;
-      if (!idToken) throw new Error('Jeton Google manquant.');
+      if (!idToken) throw new Error(L("Jeton Google manquant."));
       const user = await Auth.googleLogin(idToken);
       trackAuth(user, user && user.justCreated ? 'google' : null);
       currentUser = user;
@@ -779,10 +779,10 @@
       // fenêtre fermée par le joueur : pas de message d'erreur
       if (errorBox && !/cancel|annul/i.test(msg)) {
         errorBox.textContent = /no credentials|aucun compte/i.test(msg)
-          ? 'Aucun compte Google sur ce téléphone : ajoute-en un dans les réglages Android.'
+          ? L("Aucun compte Google sur ce téléphone : ajoute-en un dans les réglages Android.")
           // [16] Account reauth failed : Google refuse l'app (configuration côté Google) ou réseau
-          : /reauth|\[16\]/i.test(msg) ? 'Connexion Google indisponible pour le moment. Réessaie plus tard, ou connecte-toi avec ton e-mail.'
-          : (msg || 'Connexion Google échouée.');
+          : /reauth|\[16\]/i.test(msg) ? L("Connexion Google indisponible pour le moment. Réessaie plus tard, ou connecte-toi avec ton e-mail.")
+          : (msg || L("Connexion Google échouée."));
         errorBox.hidden = false;
       }
     } finally {
@@ -883,7 +883,7 @@
       // non connecté : CTA « Choisir un candidat » → écran d'auth (onglet Connexion)
       contBtn.hidden  = true;
       newBtn.hidden   = false;
-      if (newLabel) newLabel.textContent = 'Choisir {{un:candidat}}';
+      if (newLabel) newLabel.textContent = L("Choisir {{un:candidat}}");
       startMenuCarousel();
     } else if (GameState.hasSave()) {
       // connecté + partie en cours
@@ -899,7 +899,7 @@
       // connecté mais aucune save
       contBtn.hidden = true;
       newBtn.hidden  = false;
-      if (newLabel) newLabel.textContent = 'Commencer {{mon:campagne}}';
+      if (newLabel) newLabel.textContent = L("Commencer {{mon:campagne}}");
       startMenuCarousel();
     }
   }
@@ -916,7 +916,7 @@
   // « saut » après le fetch serveur). Rafraîchi en arrière-plan.
   const CANDPOP_KEY = 'GAME_CANDPOP_V2';
   // Ordre de popularité du JOUR (calculé une fois par jour côté serveur, gardé ici jusqu'à minuit).
-  const parisToday = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()); } catch (_) { return new Date().toISOString().slice(0, 10); } };
+  const parisToday = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: I18N.timezone }).format(new Date()); } catch (_) { return new Date().toISOString().slice(0, 10); } };
   let candPopDate = null;
   function loadCandPopCache() {
     try {
@@ -988,8 +988,8 @@
     const customCard = document.createElement('div');
     customCard.className = 'candidate-card custom-candidate-card';
     customCard.dataset.idx = 0;
-    const customTitle = customCandidate?.name || 'Créer {{mon:candidat}}';
-    const customDesc = customCandidate ? 'Modifier photo et orientation' : 'Personnaliser photo et orientation';
+    const customTitle = customCandidate?.name || L("Créer {{mon:candidat}}");
+    const customDesc = customCandidate ? L("Modifier photo et orientation") : L("Personnaliser photo et orientation");
     const customPreview = customCandidate?.photo
       ? `<img src="${escapeHtml(customCandidate.photo)}" alt="" />`
       : `<img src="theme/assets/portraits/profile.png" alt="" />`;
@@ -1011,7 +1011,7 @@
       const avatarInner = hasPhoto ? avatarMarkup(c) : c.face;
       const cls = hasPhoto ? 'card-avatar has-candidate-img' : 'card-avatar';
       const cardBadge = c.exclusive ? '<span class="card-premium-badge">👑 PREMIUM+</span>'
-                      : (c.isNew ? '<span class="card-new-badge">✨ NOUVEAU</span>' : '');
+                      : (c.isNew ? L("<span class=\"card-new-badge\">✨ NOUVEAU</span>") : '');
       card.innerHTML = `
         ${cardBadge}
         <div class="card-head">
@@ -1076,7 +1076,7 @@
     const item = candidateItems[idx];
     const isCustom = !!(item && item.__custom);
     if (isCustom) {
-      $('#confirm-name').textContent = customCandidate?.name || '{{mon:candidat}}';
+      $('#confirm-name').textContent = customCandidate?.name || L("{{mon:candidat}}");
     } else {
       $('#confirm-name').textContent = item?.name || candidates[0]?.name || '…';
     }
@@ -1109,15 +1109,15 @@
 
     if (nameInput) nameInput.value = src?.name || '';
     const partyInput = $('#custom-candidate-party');
-    if (partyInput) partyInput.value = (src?.party && src.party !== 'Indépendant' && src.party !== 'Independant') ? src.party : '';
+    if (partyInput) partyInput.value = (src?.party && src.party !== 'Indépendant' && src.party !== 'Independant' && src.party !== L("Indépendant")) ? src.party : '';
     if (axisInput) axisInput.value = initialAxis;
     setCustomGender(src?.gender || null);   // à choisir (un ancien candidat sans genre devra le préciser)
     renderCustomCandidatePreview(customCandidatePhoto, initialAxis);
 
     const titleEl = $('#custom-candidate-title');
-    if (titleEl) titleEl.textContent = customEditMode ? 'Modifier {{mon:candidat}}' : 'Créer {{mon:candidat}}';
+    if (titleEl) titleEl.textContent = customEditMode ? L("Modifier {{mon:candidat}}") : L("Créer {{mon:candidat}}");
     const saveLbl = document.querySelector('#custom-candidate-save .btn-label');
-    if (saveLbl) saveLbl.textContent = customEditMode ? 'Enregistrer les modifs' : 'Enregistrer';
+    if (saveLbl) saveLbl.textContent = customEditMode ? L("Enregistrer les modifs") : L("Enregistrer");
 
     $('#modal-custom-candidate').hidden = false;
   }
@@ -1177,8 +1177,8 @@
     const axis = Number($('#custom-candidate-axis')?.value || 0);
     const err = $('#custom-candidate-err'), btn = $('#custom-candidate-save');
     if (err) err.hidden = true;
-    if (!name) return toast('Donne un nom a {{ton:candidat}}.');
-    if (!customGender) return toast('{{Ton:candidat}} est un homme ou une femme ?');
+    if (!name) return toast(L("Donne un nom a {{ton:candidat}}."));
+    if (!customGender) return toast(L("{{Ton:candidat}} est un homme ou une femme ?"));
     // Nom et parti modérés par le serveur (affichés dans les classements publics).
     // Refus = on reste sur le formulaire ; panne réseau / serveur = on laisse passer.
     if (btn) btn.disabled = true;
@@ -1200,7 +1200,7 @@
       // Édition : on garde la progression (popularité, scénarios, jours).
       GameState.updateCandidate(customCandidate);
       customEditMode = false;
-      toast('Profil mis à jour ✅');
+      toast(L("Profil mis à jour ✅"));
       showScreen('timeline');
     } else {
       // Création : nouvelle campagne → on demande le FORMAT (éclair / complète).
@@ -1555,7 +1555,7 @@
       if (isCurrent) {
         const cue = document.createElement('div');
         cue.className = 'tl-current-cue';
-        cue.innerHTML = '<span>À JOUER</span><i></i>';
+        cue.innerHTML = L("<span>À JOUER</span><i></i>");
         wrap.appendChild(cue);
       }
 
@@ -1683,8 +1683,8 @@
     wrap.firstChild.style.transform = `translate3d(0, ${y}px, 0)`;
   }
   function onNodeClick(idx, status) {
-    if (status === 'completed') return toast('Scénario déjà joué, pas de rejouer.');
-    if (status === 'future')    return toast('Pas encore. Avance dans {{le:campagne}}.');
+    if (status === 'completed') return toast(L("Scénario déjà joué, pas de rejouer."));
+    if (status === 'future')    return toast(L("Pas encore. Avance dans {{le:campagne}}."));
     if (status === 'premium')   return openDebateLock(idx);
     if (status === 'premiumplus') return openDebateLock(idx);
     openBriefing(idx);
@@ -1700,21 +1700,21 @@
     const textEl  = $('#debate-lock-text');
     const plus = needsPlus(node);
     const emo = document.querySelector('#modal-debate-lock .debate-lock-emoji'); if (emo) emo.textContent = plus ? '⭐' : '⚔️';
-    const cta = document.querySelector('#modal-debate-lock .debate-lock-cta .btn-label'); if (cta) cta.textContent = plus ? '⭐ Passer Premium+' : '✨ Passer Premium';
+    const cta = document.querySelector('#modal-debate-lock .debate-lock-cta .btn-label'); if (cta) cta.textContent = plus ? L("⭐ Passer Premium+") : L("✨ Passer Premium");
     const card = document.querySelector('#modal-debate-lock .debate-lock-card'); if (card) card.classList.toggle('plus', plus);
     if (plus) {
-      if (titleEl) titleEl.textContent = 'Case exclusive Premium+';
-      if (textEl) textEl.innerHTML = `Cette case est réservée à <strong>Premium+</strong> : un moment fort de plus, avec tous les autres avantages Premium+.`;
+      if (titleEl) titleEl.textContent = L("Case exclusive Premium+");
+      if (textEl) textEl.innerHTML = L("Cette case est réservée à <strong>Premium+</strong> : un moment fort de plus, avec tous les autres avantages Premium+.");
       $('#modal-debate-lock').hidden = false;
       return;
     }
-    if (titleEl) titleEl.textContent = isDebate ? '{{Debat}} exclusif Premium' : 'Scénario exclusif Premium';
+    if (titleEl) titleEl.textContent = isDebate ? L("{{Debat}} exclusif Premium") : L("Scénario exclusif Premium");
     if (textEl) {
       const opp = node && node.opponent && opponents[nodeOpponent(node)];
-      const who = opp ? opp.name : 'un rival à ta hauteur';
+      const who = opp ? opp.name : L("un rival à ta hauteur");
       textEl.innerHTML = isDebate
-        ? `Les <strong>{{debats}} face {{au:candidats}}</strong> sont réservés au <strong>Premium</strong>, un affrontement unique face à <strong>${escapeHtml(who)}</strong>, écrit en direct par l'IA. Les meilleurs moments {{du:campagne}}&nbsp;!`
-        : `Ce <strong>scénario spécial</strong> est réservé au <strong>Premium</strong>, les séquences les plus intenses {{du:campagne}} (crises, sommets, scandales, shows géants).`;
+        ? L("Les <strong>{{debats}} face {{au:candidats}}</strong> sont réservés au <strong>Premium</strong>, un affrontement unique face à <strong>{0}</strong>, écrit en direct par l'IA. Les meilleurs moments {{du:campagne}}&nbsp;!", [escapeHtml(who)])
+        : L("Ce <strong>scénario spécial</strong> est réservé au <strong>Premium</strong>, les séquences les plus intenses {{du:campagne}} (crises, sommets, scandales, shows géants).");
     }
     $('#modal-debate-lock').hidden = false;
   }
@@ -1743,7 +1743,7 @@
     if (idx === currentFrontierIndex()) {
       skipPremiumRun();
       renderTimeline();   // ensureCurrentDayPlayable() cale sur le prochain scénario jouable
-      toast('Scénario suivant débloqué 👇', 1400);
+      toast(L("Scénario suivant débloqué 👇"), 1400);
     }
   }
   function debateLockToPaywall() {
@@ -1766,7 +1766,7 @@
       txt.classList.add('energy-infinite');
       txt.classList.remove('energy-low');
       if (bar) bar.style.width = '100%';
-      if (hint) hint.textContent = 'Premium · énergie illimitée';
+      if (hint) hint.textContent = L("Premium · énergie illimitée");
       setEnergyModalChip('∞', false);
       const tb = $('#energy-timer-block');
       if (tb) tb.hidden = true;
@@ -1785,14 +1785,14 @@
     const timerBlock = $('#energy-timer-block');
     const timer      = $('#energy-timer');
     if (ms <= 0 || e >= max) {
-      if (hint) hint.textContent = `Plein · ${GameState.getEnergyCost()} par scénario`;
+      if (hint) hint.textContent = L("Plein · {0} par scénario", [GameState.getEnergyCost()]);
       if (timerBlock) timerBlock.hidden = true;
     } else {
       const totalSec = Math.ceil(ms / 1000);
       const m = Math.floor(totalSec / 60);
       const s = totalSec % 60;
       const timeStr = m > 0 ? `${m} min ${String(s).padStart(2, '0')} s` : `${s} s`;
-      if (hint) hint.textContent = `+1 dans ${Math.ceil(ms / 60000)} min · ${GameState.getEnergyCost()} par scénario`;
+      if (hint) hint.textContent = L("+1 dans {0} min · {1} par scénario", [Math.ceil(ms / 60000), GameState.getEnergyCost()]);
       if (timerBlock) timerBlock.hidden = false;
       if (timer) timer.textContent = timeStr;
     }
@@ -1835,9 +1835,9 @@
       flag.classList.remove('flag-basique', 'flag-premiumplus', 'flag-upgrade');
       if (lvl >= 3)           { flag.hidden = false; flag.textContent = '★ PREMIUM+'; flag.classList.add('flag-premiumplus'); }
       else if (lvl === 2){ flag.hidden = false; flag.textContent = '★ PREMIUM'; }
-      else if (lvl === 1){ flag.hidden = false; flag.textContent = '★ BASIQUE'; flag.classList.add('flag-basique'); }
+      else if (lvl === 1){ flag.hidden = false; flag.textContent = L("★ BASIQUE"); flag.classList.add('flag-basique'); }
       // aucune offre : badge « Passer Premium » (le clic ouvre la pop-up joueur, comme l'avatar)
-      else               { flag.hidden = false; flag.innerHTML = '⭐ PASSER<br>PREMIUM'; flag.classList.add('flag-upgrade'); }
+      else               { flag.hidden = false; flag.innerHTML = L("⭐ PASSER<br>PREMIUM"); flag.classList.add('flag-upgrade'); }
     }
   }
 
@@ -1869,7 +1869,7 @@
       if (btn) {
         btn.hidden = !ok;
         btn.disabled = false;
-        const lbl = btn.querySelector('.btn-label'); if (lbl) lbl.innerHTML = '🎬 Regarder une pub&nbsp;: +' + adGain + '&nbsp;🗳️';
+        const lbl = btn.querySelector('.btn-label'); if (lbl) lbl.innerHTML = L("🎬 Regarder une pub&nbsp;: +{0}&nbsp;🗳️", [adGain]);
       }
       if (ok) window.GameAds.preloadRewarded?.().catch(() => {});
     }
@@ -1888,15 +1888,15 @@
       if (res && res.granted) {
         currentUser.igRewarded = true;
         if (btn) btn.hidden = true;
-        toast('🗳️ +10 {{bulletins}}, merci de nous suivre !', 2800);
+        toast(L("🗳️ +10 {{bulletins}}, merci de nous suivre !"), 2800);
       } else {
         currentUser.igRewarded = true;
         if (btn) btn.hidden = true;
-        toast('Bonus déjà récupéré 😉', 2500);
+        toast(L("Bonus déjà récupéré 😉"), 2500);
       }
     } catch (e) {
       if (btn) btn.disabled = false;
-      toast(e.message || 'Erreur, réessaie.', 3000);
+      toast(e.message || L("Erreur, réessaie."), 3000);
     }
   }
 
@@ -1914,16 +1914,16 @@
     btn.dataset.state = st;
     btn.disabled = false;
     if (lbl) {
-      if (st === 'granted')      lbl.textContent = '🎁 Récupérer mes 30 énergies';
-      else if (st === 'denied')  lbl.textContent = '⚙️ Activer dans les Réglages';
-      else if (st === 'unsupported') lbl.textContent = '🔔 Activer les notifications';
-      else                       lbl.textContent = '🔔 Activer les notifications';
+      if (st === 'granted')      lbl.textContent = L("🎁 Récupérer mes 30 énergies");
+      else if (st === 'denied')  lbl.textContent = L("⚙️ Activer dans les Réglages");
+      else if (st === 'unsupported') lbl.textContent = L("🔔 Activer les notifications");
+      else                       lbl.textContent = L("🔔 Activer les notifications");
     }
     return st;
   }
   async function openNotifGift() {
     if (!currentUser) { setAuthMode('login'); showScreen('auth'); return; }
-    if (currentUser.notifRewarded) { toast('Cadeau déjà récupéré 😉', 2200); updateNotifGiftVisibility(); return; }
+    if (currentUser.notifRewarded) { toast(L("Cadeau déjà récupéré 😉"), 2200); updateNotifGiftVisibility(); return; }
     const m = $('#modal-notif-gift'); if (!m) return;
     const err = $('#notif-gift-error'); if (err) err.hidden = true;
     m.hidden = false;
@@ -1937,7 +1937,7 @@
     if (st === 'granted') return claimNotifBonus();
     if (st === 'denied') {
       // Même méthode que la pop-up d'activation : ouvre les Réglages de l'app (iOS).
-      if (err) { err.textContent = 'Autorise les notifications dans les Réglages, puis reviens ici pour récupérer le cadeau.'; err.hidden = false; }
+      if (err) { err.textContent = L("Autorise les notifications dans les Réglages, puis reviens ici pour récupérer le cadeau."); err.hidden = false; }
       openAppSettings();
       setTimeout(refreshNotifGiftBtn, 1000);   // re-check quand le joueur revient
       return;
@@ -1949,8 +1949,8 @@
     const nowSt = await refreshNotifGiftBtn();
     if (granted) return claimNotifBonus();
     if (err) {
-      if (nowSt === 'denied') { err.textContent = 'Notifications refusées. Tu peux les activer dans les Réglages pour recevoir le cadeau.'; err.hidden = false; }
-      else if (nowSt === 'unsupported') { err.textContent = 'Ouvre le jeu depuis l\'application pour activer les notifications.'; err.hidden = false; }
+      if (nowSt === 'denied') { err.textContent = L("Notifications refusées. Tu peux les activer dans les Réglages pour recevoir le cadeau."); err.hidden = false; }
+      else if (nowSt === 'unsupported') { err.textContent = L("Ouvre le jeu depuis l'application pour activer les notifications."); err.hidden = false; }
     }
   }
   async function claimNotifBonus() {
@@ -1963,12 +1963,12 @@
       if (currentUser) currentUser.notifRewarded = true;
       closeNotifGift();
       updateNotifGiftVisibility();
-      toast(r && r.already ? 'Cadeau déjà récupéré 😉' : '🎁 +' + gift + ' ⚡ énergie ! Merci 🔔', 3000);
+      toast(r && r.already ? L("Cadeau déjà récupéré 😉") : L("🎁 +{0} ⚡ énergie ! Merci 🔔", [gift]), 3000);
       // Les notifs sont actives → on (re)programme les rappels d'énergie.
       try { window.GameNotifications?.scheduleEnergyAlerts?.(GameState.get(), GameState.hasBasique()); } catch (_) {}
     } catch (e) {
       if (btn) btn.disabled = false;
-      if (err) { err.textContent = e.message || 'Réessaie dans un instant.'; err.hidden = false; }
+      if (err) { err.textContent = e.message || L("Réessaie dans un instant."); err.hidden = false; }
     }
   }
 
@@ -1983,10 +1983,10 @@
       if (res && typeof res.ballots === 'number') celebrateBallots(res.ballots);
       currentUser.ttRewarded = true;
       if (btn) btn.hidden = true;
-      toast(res && res.granted ? '🗳️ +10 {{bulletins}}, merci de nous suivre !' : 'Bonus déjà récupéré 😉', 2800);
+      toast(res && res.granted ? L("🗳️ +10 {{bulletins}}, merci de nous suivre !") : L("Bonus déjà récupéré 😉"), 2800);
     } catch (e) {
       if (btn) btn.disabled = false;
-      toast(e.message || 'Erreur, réessaie.', 3000);
+      toast(e.message || L("Erreur, réessaie."), 3000);
     }
   }
 
@@ -1995,17 +1995,17 @@
     const left = $('#suggest-left'), send = $('#suggest-send'), input = $('#suggest-input');
     const full = n <= 0;
     if (left) left.textContent = full
-      ? 'Limite atteinte (5 max)'
+      ? L("Limite atteinte (5 max)")
       : n + ' proposition' + (n > 1 ? 's' : '') + ' restante' + (n > 1 ? 's' : '');
     if (send) send.disabled = full;
-    if (input) { input.disabled = full; input.placeholder = full ? 'Merci pour tes idées !' : 'Ton idée, ta suggestion ou le bug rencontré (500 caractères max)…'; }
+    if (input) { input.disabled = full; input.placeholder = full ? L("Merci pour tes idées !") : L("Ton idée, ta suggestion ou le bug rencontré (500 caractères max)…"); }
   }
   /* ---------- PARRAINAGE (lien d'invitation → bulletins) ---------- */
   let referralLink = null;
   function openReferral() {
     if (!currentUser) { setAuthMode('login'); showScreen('auth'); return; }
     const err = $('#ref-error'); if (err) err.hidden = true;
-    const linkEl = $('#ref-link'); if (linkEl) linkEl.value = 'Chargement…';
+    const linkEl = $('#ref-link'); if (linkEl) linkEl.value = L("Chargement…");
     $('#modal-referral').hidden = false;
     Auth.referral().then(r => {
       if (!r) return;
@@ -2016,28 +2016,28 @@
       set('#ref-earned',  r.earned || 0);
       set('#ref-bonus',   r.bonus  || 100);
       set('#ref-welcome', r.welcome || 50);
-    }).catch(e => { if (err) { err.textContent = e.message || 'Erreur de chargement.'; err.hidden = false; } if (linkEl) linkEl.value = ''; });
+    }).catch(e => { if (err) { err.textContent = e.message || L("Erreur de chargement."); err.hidden = false; } if (linkEl) linkEl.value = ''; });
   }
   function closeReferral() { const m = $('#modal-referral'); if (m) m.hidden = true; }
   async function shareReferral() {
     if (!referralLink) return;
     // Le lien est INCLUS dans le texte : certains partages « Copier » ne gardent
     // que le texte (pas le champ url) → le lien serait perdu sans ça.
-    const text = 'Rejoins-moi sur {{marque}} 🎉 On lance nos {{campagnes}} — inscris-toi avec mon lien et on gagne {{des:bulletins}} tous les deux 🗳️\n' + referralLink;
+    const text = L("Rejoins-moi sur {{marque}} 🎉 On lance nos {{campagnes}} — inscris-toi avec mon lien et on gagne {{des:bulletins}} tous les deux 🗳️\n{0}", [referralLink]);
     if (navigator.share) {
       try { await navigator.share({ title: '{{marque}}', text, url: referralLink }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
     const ok = await copyToClipboard(referralLink);
-    toast(ok ? '📋 Lien copié, partage-le à tes amis !' : referralLink, 3000);
+    toast(ok ? L("📋 Lien copié, partage-le à tes amis !") : referralLink, 3000);
   }
   // Copie DIRECTE du lien (bouton dédié) — fiable, pas de feuille de partage.
   async function copyReferral() {
-    if (!referralLink) { toast('Lien en cours de chargement…', 2000); return; }
+    if (!referralLink) { toast(L("Lien en cours de chargement…"), 2000); return; }
     const input = $('#ref-link');
     try { if (input) { input.focus(); input.select(); input.setSelectionRange(0, 99999); } } catch (_) {}
     const ok = await copyToClipboard(referralLink);
-    toast(ok ? '📋 Lien copié !' : referralLink, 3000);
+    toast(ok ? L("📋 Lien copié !") : referralLink, 3000);
   }
 
   /* Compteur « idées de joueurs implémentées » : dernière valeur gardée sur l'appareil (affichage
@@ -2058,8 +2058,8 @@
   function renderIdeasCount(n) {
     const impl = $('#suggest-implemented'); if (!impl) return;
     impl.innerHTML = n > 0
-      ? `💡 Depuis le début, <strong>${fmtNum(n)} idée${n > 1 ? 's' : ''}</strong> de joueurs ${n > 1 ? 'ont' : 'a'} été implémentée${n > 1 ? 's' : ''} sur le jeu, grâce à vous&nbsp;!`
-      : `💡 Depuis le début, des <strong>idées de joueurs</strong> sont implémentées sur le jeu, grâce à vous&nbsp;!`;
+      ? L("💡 Depuis le début, <strong>{0} idée{1}</strong> de joueurs {2} été implémentée{3} sur le jeu, grâce à vous&nbsp;!", [fmtNum(n), n > 1 ? 's' : '', n > 1 ? 'ont' : 'a', n > 1 ? 's' : ''])
+      : L("💡 Depuis le début, des <strong>idées de joueurs</strong> sont implémentées sur le jeu, grâce à vous&nbsp;!");
     impl.hidden = false;
   }
   function openSuggest() {
@@ -2083,7 +2083,7 @@
     if (!currentUser) return;
     const input = $('#suggest-input'), send = $('#suggest-send'), count = $('#suggest-count');
     const text = (input && input.value || '').trim();
-    if (!text) { toast('Écris ta proposition d\'abord.', 2500); return; }
+    if (!text) { toast(L("Écris ta proposition d'abord."), 2500); return; }
     if (send) send.disabled = true;
     try {
       const res = await Auth.sendSuggestion(text);
@@ -2091,16 +2091,16 @@
         currentUser.suggestionsLeft = res.remaining;
         if (input) input.value = '';
         if (count) count.textContent = '0/500';
-        toast('📮 Merci ! Ton idée est bien envoyée.', 2800);
+        toast(L("📮 Merci ! Ton idée est bien envoyée."), 2800);
         updateSuggestRemaining(res.remaining);
       } else if (res && res.full) {
         currentUser.suggestionsLeft = 0;
         updateSuggestRemaining(0);
-        toast('Tu as atteint la limite de 5 propositions.', 3000);
+        toast(L("Tu as atteint la limite de 5 propositions."), 3000);
       } else if (send) { send.disabled = false; }
     } catch (e) {
       if (send) send.disabled = false;
-      toast(e.message || 'Erreur, réessaie.', 3000);
+      toast(e.message || L("Erreur, réessaie."), 3000);
     }
   }
 
@@ -2109,7 +2109,7 @@
   async function watchAdForBallots() {
     if (!window.GameAds?.showRewarded || !adRewardOn('ballots')) return;
     const btn = $('#info-ballots-reward');
-    if (btn) { btn.disabled = true; const l = btn.querySelector('.btn-label'); if (l) l.textContent = 'Chargement de la pub…'; }
+    if (btn) { btn.disabled = true; const l = btn.querySelector('.btn-label'); if (l) l.textContent = L("Chargement de la pub…"); }
     let earned = false;
     try { earned = await window.GameAds.showRewarded(); } catch (e) { earned = false; }
     if (earned) {
@@ -2119,11 +2119,11 @@
         const gain = (res && typeof res.gain === 'number') ? res.gain : (10 * ballotMult());
         toast('🗳️ +' + gain + ' {{bulletins}} !', 2500);
         window.GameAds.preloadRewarded?.().catch(() => {});   // précharge la suivante
-      } catch (e) { toast(e.message || 'Erreur, réessaie.', 3000); }
+      } catch (e) { toast(e.message || L("Erreur, réessaie."), 3000); }
     } else {
-      window.GameHaptics?.error(); toast('Pub indisponible pour le moment. Réessaie.', 3000);
+      window.GameHaptics?.error(); toast(L("Pub indisponible pour le moment. Réessaie."), 3000);
     }
-    if (btn) { btn.disabled = false; const l = btn.querySelector('.btn-label'); if (l) l.innerHTML = '🎬 Regarder une pub&nbsp;: +' + (10 * ballotMult()) + '&nbsp;🗳️'; }
+    if (btn) { btn.disabled = false; const l = btn.querySelector('.btn-label'); if (l) l.innerHTML = L("🎬 Regarder une pub&nbsp;: +") + (10 * ballotMult()) + '&nbsp;🗳️'; }
   }
   function closeInfo() {
     ['pop', 'energy', 'axis', 'points', 'ballots', 'map', 'weekly-reward'].forEach(n => {
@@ -2157,7 +2157,7 @@
       try { ok = await GameNotifications.requestPermission(); } catch (_) {}
       if (ok) {
         GameNotifications.scheduleEnergyAlerts?.(GameState.get(), GameState.hasBasique())?.catch?.(() => {});
-        toast('🔔 On te prévient dès que ton énergie est pleine !', 2800);
+        toast(L("🔔 On te prévient dès que ton énergie est pleine !"), 2800);
         updateEnergyNotifBtn();
         return;
       }
@@ -2165,7 +2165,7 @@
       if (st !== 'denied') return;   // simple refus sans blocage : on n'insiste pas
     }
     // Bloquées → Réglages de l'app pour les réactiver.
-    toast('Active les notifications dans les Réglages, puis reviens 😉', 3200);
+    toast(L("Active les notifications dans les Réglages, puis reviens 😉"), 3200);
     let opened = false;
     try { opened = await GameNotifications.openSettings?.(); } catch (_) {}
     if (!opened) openAppSettings();
@@ -2182,7 +2182,7 @@
   });
 
   function rewardEnergyLabel() {
-    return '🎬 Regarder une pub&nbsp;: +' + REWARD_ENERGY + '&nbsp;⚡';
+    return L("🎬 Regarder une pub&nbsp;: +{0}&nbsp;⚡", [REWARD_ENERGY]);
   }
   function updateRewardEnergyBtn() {
     const btn = $('#info-energy-reward');
@@ -2202,17 +2202,17 @@
     if (!window.GameAds?.showRewarded || !adRewardOn('energy')) return;
     const lbl = btn && btn.querySelector('.btn-label');
     if (btn) btn.disabled = true;
-    if (lbl) lbl.textContent = 'Chargement de la pub…';
+    if (lbl) lbl.textContent = L("Chargement de la pub…");
     let earned = false;
     try { earned = await window.GameAds.showRewarded(); } catch (e) { earned = false; }
     if (earned) {
       GameState.addEnergy(REWARD_ENERGY);
       refreshEnergyHUD();
       window.GameNotifications?.scheduleEnergyAlerts?.(GameState.get(), GameState.hasBasique());
-      toast('⚡ +' + REWARD_ENERGY + ' énergie !', 2500);
+      toast(L("⚡ +{0} énergie !", [REWARD_ENERGY]), 2500);
       window.GameAds.preloadRewarded?.().catch(() => {});   // précharge la suivante
     } else {
-      window.GameHaptics?.error(); toast('Pub indisponible pour le moment. Réessaie plus tard.', 3000);
+      window.GameHaptics?.error(); toast(L("Pub indisponible pour le moment. Réessaie plus tard."), 3000);
     }
     updateRewardEnergyBtn();   // restaure le libellé, ou masque si énergie pleine
   }
@@ -2225,11 +2225,11 @@
   }
   function closeNotifOptin() { const m = $('#modal-notif-optin'); if (m) m.hidden = true; }
   async function enableNotifsFromOptin() {
-    if (!window.GameNotifications) { toast('Notifications indisponibles sur cet appareil.', 3000); return; }
+    if (!window.GameNotifications) { toast(L("Notifications indisponibles sur cet appareil."), 3000); return; }
     // Action explicite du joueur → on demande toujours (sauf refus OS définitif).
     const granted = await GameNotifications.requestPermission();
     if (granted) {
-      toast('🔔 Notifications activées !', 2500);
+      toast(L("🔔 Notifications activées !"), 2500);
       // (re)programme les rappels d'énergie + le rappel de débat si un RDV est prévu.
       GameNotifications.scheduleEnergyAlerts?.(GameState.get(), GameState.hasBasique()).catch?.(() => {});
       closeNotifOptin();
@@ -2275,7 +2275,7 @@
     if (premBtn) {
       premBtn.hidden = GameState.hasPremiumPlus();   // masqué seulement au max (Premium+)
       const lbl = premBtn.querySelector('.btn-label');
-      if (lbl) lbl.textContent = GameState.getTierLevel() >= 2 ? '✨ Passer Premium+' : '✨ Passer Premium';
+      if (lbl) lbl.textContent = GameState.getTierLevel() >= 2 ? L("✨ Passer Premium+") : L("✨ Passer Premium");
     }
 
     // Points + classement pour TOUS les candidats (masqué le temps du fetch).
@@ -2322,7 +2322,7 @@
     $('#candidate-rank-points').textContent = fmtNum(r.points * ELECTOR_SCALE);
     $('#candidate-rank-pos').textContent = '#' + r.rank + (r.total ? ' / ' + r.total : '');
     const lbl = $('#candidate-rank-lbl');
-    if (lbl) lbl.textContent = (r.pool === 'all') ? 'parmi tous les joueurs' : 'au classement';
+    if (lbl) lbl.textContent = (r.pool === 'all') ? L("parmi tous les joueurs") : L("au classement");
     rankEl.hidden = false;
   }
 
@@ -2338,7 +2338,7 @@
     const nm = document.createElement('div'); nm.className = 'slot-name'; nm.textContent = cand ? (cand.name || '{{Candidat}}') : 'Vide';
     b.appendChild(nm);
     const tag = document.createElement('div'); tag.className = 'slot-tag';
-    tag.textContent = opts.active ? '● Actif' : (opts.label || '');
+    tag.textContent = opts.active ? L("● Actif") : (opts.label || '');
     b.appendChild(tag);
     return b;
   }
@@ -2348,8 +2348,8 @@
     b.dataset.action = opts.action;
     b.innerHTML = (opts.locked ? '<span class="slot-badge">★ PREMIUM+</span>' : '')
       + `<div class="slot-ava slot-ava-plus">${opts.locked ? '🔒' : '＋'}</div>`
-      + `<div class="slot-name">${opts.locked ? '2ᵉ {{candidat}}' : 'Nouveau {{candidat}}'}</div>`
-      + `<div class="slot-tag">${opts.locked ? 'Débloquer' : '2ᵉ {{candidat}}'}</div>`;
+      + `<div class="slot-name">${opts.locked ? '2ᵉ {{candidat}}' : L("Nouveau {{candidat}}")}</div>`
+      + `<div class="slot-tag">${opts.locked ? L("Débloquer") : '2ᵉ {{candidat}}'}</div>`;
     return b;
   }
   function renderSlots(info) {
@@ -2359,7 +2359,7 @@
     const other = (info.others && info.others[0]) || null;
     grid.innerHTML = '';
     grid.appendChild(slotSquare(active, { active: true, action: 'slot-info' }));
-    if (other) grid.appendChild(slotSquare(other, { action: 'slot-switch', index: 0, label: '↔ Jouer' }));
+    if (other) grid.appendChild(slotSquare(other, { action: 'slot-switch', index: 0, label: L("↔ Jouer") }));
     else if (info.canCreate) grid.appendChild(slotPlus({ action: 'slot-create' }));
     else grid.appendChild(slotPlus({ action: 'slot-locked', locked: true }));
   }
@@ -2373,7 +2373,7 @@
       sp.hidden = GameState.hasPremiumPlus();   // déjà au max → pas d'upsell
       const l = sp.querySelector('.btn-label');
       // Déjà Premium → propose Premium+ ; rien → propose Premium.
-      if (l) l.textContent = GameState.isPremium() ? '✨ Passer Premium+' : '✨ Passer Premium';
+      if (l) l.textContent = GameState.isPremium() ? L("✨ Passer Premium+") : L("✨ Passer Premium");
     }
     $('#modal-slots').hidden = false;
     // Rafraîchit depuis le serveur (état des 2 slots).
@@ -2381,26 +2381,26 @@
   }
   function closeSlots() { $('#modal-slots').hidden = true; }
   async function switchSlot(index) {
-    toast('Changement {{de:candidat}}…', 1500);
+    toast(L("Changement {{de:candidat}}…"), 1500);
     try { await Auth.slotSwitch(index); location.reload(); }
-    catch (e) { toast(e.message || 'Impossible de changer.', 3000); }
+    catch (e) { toast(e.message || L("Impossible de changer."), 3000); }
   }
   async function createSlot() {
-    toast('Création du 2ᵉ {{candidat}}…', 1500);
+    toast(L("Création du 2ᵉ {{candidat}}…"), 1500);
     try { await Auth.slotCreate(); location.reload(); }
-    catch (e) { toast(e.message || 'Création impossible.', 3000); }
+    catch (e) { toast(e.message || L("Création impossible."), 3000); }
   }
 
   function pollNarrative(pop) {
-    if (pop < 12) return 'Vous êtes hors radar. Personne ne vous cite.';
-    if (pop < 24) return 'Vous restez un outsider discret.';
-    if (pop < 36) return 'Vous commencez à percer, sans convaincre.';
-    if (pop < 48) return 'Vous installez une présence crédible.';
-    if (pop < 60) return 'Vous talonnez les favoris, la presse vous suit.';
-    if (pop < 72) return 'Vous passez devant dans plusieurs baromètres.';
-    if (pop < 84) return 'Vous menez {{les:sondages}}... la dynamique est nette.';
-    if (pop < 96) return 'Vous écrasez {{les:sondages}}, vos rivaux décrochent.';
-    return 'Vous survolez la course, la victoire paraît inévitable.';
+    if (pop < 12) return L("Vous êtes hors radar. Personne ne vous cite.");
+    if (pop < 24) return L("Vous restez un outsider discret.");
+    if (pop < 36) return L("Vous commencez à percer, sans convaincre.");
+    if (pop < 48) return L("Vous installez une présence crédible.");
+    if (pop < 60) return L("Vous talonnez les favoris, la presse vous suit.");
+    if (pop < 72) return L("Vous passez devant dans plusieurs baromètres.");
+    if (pop < 84) return L("Vous menez {{les:sondages}}... la dynamique est nette.");
+    if (pop < 96) return L("Vous écrasez {{les:sondages}}, vos rivaux décrochent.");
+    return L("Vous survolez la course, la victoire paraît inévitable.");
   }
 
   /* ---------- BRIEFING ---------- */
@@ -2423,13 +2423,13 @@
     if (isSecondTour) {
       opponentId = finaleOpponentId();
       sc.title = (TC.finale && TC.finale.title) || node.label || sc.title;
-      sc.setting = ((TC.finale && TC.finale.setting) || sc.setting) + ` · face à ${opponents[opponentId]?.name || W('{{le:rival}}')}`;
+      sc.setting = ((TC.finale && TC.finale.setting) || sc.setting) + L(" · face à {0}", [opponents[opponentId]?.name || W('{{le:rival}}')]);
     }
     if (opponentId && opponents[opponentId]) {
       sc.npc = { ...opponents[opponentId] };
       if (!isSecondTour) {
-        sc.title = W('{{Debat}} avec ') + sc.npc.name;
-        sc.setting = `${base.setting || ''} · face à ${sc.npc.name}`;
+        sc.title = W(L("{{Debat}} avec ")) + sc.npc.name;
+        sc.setting = L("{0} · face à {1}", [base.setting || '', sc.npc.name]);
       }
     }
     if (opponentId) {
@@ -2446,8 +2446,8 @@
           fixette: oppCandidate.fixette,   // son idée fixe, ramenée dans tout le débat (parodie)
         };
         if (!isSecondTour) {
-          sc.title = W('{{Debat}} avec ') + sc.npc.name;
-          sc.setting = `${base.setting || ''} · face à ${sc.npc.name}`;
+          sc.title = W(L("{{Debat}} avec ")) + sc.npc.name;
+          sc.setting = L("{0} · face à {1}", [base.setting || '', sc.npc.name]);
         }
       }
     }
@@ -2509,14 +2509,7 @@
     if (!mb.tuto || !mb.tuto.length) { t.hidden = true; t.innerHTML = ''; return; }
     if (mb.tutoKind === 'oeufs') {   // L'esquive : projectile qui arrive, geste, le candidat s'écarte
       t.innerHTML = mb.tuto.map(step =>
-        '<div class="mg-tuto-item">' +
-          '<div class="mgo-tuto ' + step.from + '">' +
-            '<div class="mgo-tuto-cand"><i class="h"></i><i class="b"></i></div>' +
-            '<div class="mgo-tuto-proj">' + step.proj + '</div>' +
-            '<div class="mgo-tuto-hand ' + step.dir + '">👆</div>' +
-          '</div>' +
-          '<div class="mg-tuto-label">' + step.label + '</div>' +
-        '</div>').join('');
+        L("<div class=\"mg-tuto-item\"><div class=\"mgo-tuto {0}\"><div class=\"mgo-tuto-cand\"><i class=\"h\"></i><i class=\"b\"></i></div><div class=\"mgo-tuto-proj\">{1}</div><div class=\"mgo-tuto-hand {2}\">👆</div></div><div class=\"mg-tuto-label\">{3}</div></div>", [step.from, step.proj, step.dir, step.label])).join('');
       t.hidden = false;
       return;
     }
@@ -2525,12 +2518,7 @@
         ? '<div class="mg-tuto-half l"></div><div class="mg-tuto-half r"></div>'   // se déchire en 2
         : '<div class="mg-tuto-whole"></div>';                                     // reste ENTIER, glisse
       return (
-        '<div class="mg-tuto-item">' +
-          '<div class="mg-tuto-card ' + step.cls + ' ' + step.gesture + '">' +
-            inner + '<div class="mg-tuto-hand">👆</div>' +
-          '</div>' +
-          '<div class="mg-tuto-label">' + step.label + '</div>' +
-        '</div>'
+        L("<div class=\"mg-tuto-item\"><div class=\"mg-tuto-card {0} {1}\">{2}<div class=\"mg-tuto-hand\">👆</div></div><div class=\"mg-tuto-label\">{3}</div></div>", [step.cls, step.gesture, inner, step.label])
       );
     }).join('');
     t.hidden = false;
@@ -2569,7 +2557,7 @@
     $('#brief-desc').textContent = sc.description;
     if (sc.forcedTopic) {   // sommet : le sujet (drôle) est imposé par le chef d'État
       const tp = document.createElement('span'); tp.className = 'brief-topic';
-      tp.textContent = '🎯 Au menu du sommet : « ' + sc.forcedTopic + ' »';
+      tp.textContent = L("🎯 Au menu du sommet : « {0} »", [sc.forcedTopic]);
       $('#brief-desc').appendChild(tp);
     }
     $('#brief-role').textContent = sc.playerRole || '…';
@@ -2651,10 +2639,10 @@
   }
 
   function runAgreementDebate(playerCandidate, npcCandidate) {
-    const playerName = playerCandidate?.name?.split(' ')[0] || 'Vous';
-    const npcName = npcCandidate?.name?.split(' ')[0] || 'Vous';
-    const npcLine = `Soyons honnêtes, ${playerName} : on dit la même chose. À quoi sert {{ce:debat}} ?`;
-    const playerLine = `On est d'accord, ${npcName}. C'est {{un:debat}} pour la forme.`;
+    const playerName = playerCandidate?.name?.split(' ')[0] || L("Vous");
+    const npcName = npcCandidate?.name?.split(' ')[0] || L("Vous");
+    const npcLine = L("Soyons honnêtes, {0} : on dit la même chose. À quoi sert {{ce:debat}} ?", [playerName]);
+    const playerLine = L("On est d'accord, {0}. C'est {{un:debat}} pour la forme.", [npcName]);
     const box = $('#choices');
     if (box) box.innerHTML = '';
     $('#dlg-turn').textContent = '1';
@@ -2673,15 +2661,15 @@
       energyCost = GameState.get().completed.length < FREE_ENERGY_SCENARIOS ? 0 : GameState.getEnergyCost();
     }
     if (activeNodeIndex < 0 || !timeline[activeNodeIndex]) {
-      return toast('Sélectionnez d\'abord un jour.');
+      return toast(L("Sélectionnez d'abord un jour."));
     }
     // Case de l'Élysée : scénario « Président » préparé au briefing.
     const sc = scenarioForNode(timeline[activeNodeIndex]);
-    if (!sc) return toast('Scénario introuvable.');
+    if (!sc) return toast(L("Scénario introuvable."));
 
     const candidate = GameState.get().candidate;
     if (!candidate) {
-      toast('Choisissez d\'abord {{un:candidat}}.');
+      toast(L("Choisissez d'abord {{un:candidat}}."));
       return showScreen('candidate');
     }
     if (!GameState.hasEnoughEnergy(energyCost)) {
@@ -2808,8 +2796,8 @@
     const isDisc = dlg && dlg.kind === 'discours';
     const descEl = m.querySelector('.modal-mini-desc');
     if (descEl) descEl.textContent = isDisc
-      ? 'Choisis le thème de ton discours : l\'IA construira tes phrases autour. Laisse vide pour un sujet d\'actualité.'
-      : 'Choisis un sujet : l\'IA orientera ses questions dessus pendant tout le scénario. Laisse vide pour un sujet d\'actualité.';
+      ? L("Choisis le thème de ton discours : l'IA construira tes phrases autour. Laisse vide pour un sujet d'actualité.")
+      : L("Choisis un sujet : l'IA orientera ses questions dessus pendant tout le scénario. Laisse vide pour un sujet d'actualité.");
     const input = $('#topic-input');
     if (input) { input.disabled = false; }
     topicSuggest();                                 // pré-rempli avec un sujet d'actualité au hasard
@@ -2823,7 +2811,7 @@
     if (input && !window.GameCoach?.isActive()) setTimeout(() => { try { input.focus(); } catch (e) {} }, 60);
   }
   // Réservoir de sujets suggérés (viraux, drôles, d'actualité, clivants), max 50 car.
-  const SUGGESTED_TOPICS = (TC.suggestedTopics && TC.suggestedTopics.length) ? TC.suggestedTopics : ['La vie quotidienne'];
+  const SUGGESTED_TOPICS = (TC.suggestedTopics && TC.suggestedTopics.length) ? TC.suggestedTopics : [L("La vie quotidienne")];
   let lastSuggestedTopic = '';
   function topicSuggest() {
     const input = $('#topic-input');
@@ -2864,7 +2852,7 @@
     // "thinking" goes in the dialogue area; the choices area stays empty
     const line = $('#dialogue-line');
     line.classList.add('thinking');
-    line.textContent = "L'IA réfléchit";
+    line.textContent = L("L'IA réfléchit");
     $('#choices').innerHTML = '';
 
     try {
@@ -2890,7 +2878,7 @@
         openPaywall(-1, e.code === 'premium_candidate' ? 'candidate' : 'debate');
         return;
       }
-      showAIError(e.message || 'erreur inconnue');
+      showAIError(e.message || L("erreur inconnue"));
     }
   }
 
@@ -2904,7 +2892,7 @@
     setSpeaker('npc');
     const line = $('#dialogue-line');
     line.classList.add('thinking');
-    line.textContent = 'Le mot de la fin';
+    line.textContent = L("Le mot de la fin");
     $('#choices').innerHTML = '';
     let text = '';
     try {
@@ -2925,21 +2913,21 @@
     if (dlg) dlg.awaitingAI = false;   // débloque : les boutons retry/quit reprennent la main
     const line = $('#dialogue-line');
     line.classList.remove('thinking', 'cursor');
-    line.textContent = `⚠️ L'IA n'a pas répondu (${msg}). Réessaye, ou quitte la séquence.`;
+    line.textContent = L("⚠️ L'IA n'a pas répondu ({0}). Réessaye, ou quitte la séquence.", [msg]);
     const box = $('#choices');
     box.innerHTML = '';
     const retry = document.createElement('button');
     retry.className = 'choice-btn';
     retry.dataset.tone = 'left';
     retry.dataset.err = '1';   // (le tuto ne met pas de bulle sur Réessayer / Quitter)
-    retry.innerHTML = `<span class="choice-num">↻</span><span>Réessayer</span>`;
+    retry.innerHTML = L("<span class=\"choice-num\">↻</span><span>Réessayer</span>");
     retry.addEventListener('click', () => nextNpcTurn());
     box.appendChild(retry);
     const quit = document.createElement('button');
     quit.className = 'choice-btn';
     quit.dataset.tone = 'absurd';
     quit.dataset.err = '1';
-    quit.innerHTML = `<span class="choice-num">✕</span><span>Quitter le scénario</span>`;
+    quit.innerHTML = L("<span class=\"choice-num\">✕</span><span>Quitter le scénario</span>");
     quit.addEventListener('click', () => showScreen('timeline'));
     box.appendChild(quit);
   }
@@ -2955,28 +2943,26 @@
   const dctRaw = (set, key, fb) => String(((DCT[set] || {})[key]) ?? fb);   // texte avec <br> autorisé (contenu du thème)
   const DLG_SETS = {
     debate:
-      '<i class="ds-led"><b>' + dct('debate', 'led', 'DUEL') + '</b><span>' + dct('debate', 'sub', 'EN DIRECT') + '</span></i>' +
-      '<i class="ds-beam l"></i><i class="ds-beam r"></i><i class="ds-arc"></i>' +
-      '<i class="ds-pod l"></i><i class="ds-pod r"></i><i class="ds-live">● EN DIRECT</i><i class="ds-crowd"></i>',
+      L("<i class=\"ds-led\"><b>{0}</b><span>{1}</span></i><i class=\"ds-beam l\"></i><i class=\"ds-beam r\"></i><i class=\"ds-arc\"></i><i class=\"ds-pod l\"></i><i class=\"ds-pod r\"></i><i class=\"ds-live\">● EN DIRECT</i><i class=\"ds-crowd\"></i>", [dct('debate', 'led', 'DUEL'), dct('debate', 'sub', L("EN DIRECT"))]),
     matinale:
       '<i class="ds-window"><b class="ds-sun"></b><b class="ds-eiffel"></b><b class="ds-roofs"></b><b class="ds-cloud c1"></b><b class="ds-cloud c2"></b></i>' +
-      '<i class="ds-logo">' + dct('matinale', 'logo', 'LA MATINALE') + '</i><i class="ds-desk"></i><i class="ds-mug"><b></b></i><i class="ds-ticker"><span>' + dct('matinale', 'ticker', 'LA MATINALE · LE GRAND ENTRETIEN · ') + '</span></i>',
+      '<i class="ds-logo">' + dct('matinale', 'logo', L("LA MATINALE")) + '</i><i class="ds-desk"></i><i class="ds-mug"><b></b></i><i class="ds-ticker"><span>' + dct('matinale', 'ticker', L("LA MATINALE · LE GRAND ENTRETIEN · ")) + '</span></i>',
     tvnews:
       '<i class="ds-wall">' + '<b></b>'.repeat(12) + '</i><i class="ds-breaking">' + dct('tvnews', 'breaking', 'ALERTE INFO') + '</i><i class="ds-bfn">' + dct('tvnews', 'channel', 'TV') + '</i>' +
-      '<i class="ds-ticker red"><span>' + dct('tvnews', 'ticker', 'BREAKING · EXCLUSIF · ') + '</span></i>',
+      '<i class="ds-ticker red"><span>' + dct('tvnews', 'ticker', L("BREAKING · EXCLUSIF · ")) + '</span></i>',
     radio:
       '<i class="ds-foam"></i><i class="ds-onair">ON AIR</i><i class="ds-mic"><b></b></i><i class="ds-vinyl"></i>' +
       '<i class="ds-vu l">' + '<b></b>'.repeat(7) + '</i><i class="ds-vu r">' + '<b></b>'.repeat(7) + '</i><i class="ds-freq">' + dct('radio', 'freq', 'RADIO 107.7') + '</i>',
     crisis:
-      '<i class="ds-office"></i><i class="ds-board"><b>' + dct('crisis', 'board', 'TABLEAU DES CATASTROPHES') + '</b><s></s><s></s><s></s><u></u></i>' +
+      '<i class="ds-office"></i><i class="ds-board"><b>' + dct('crisis', 'board', L("TABLEAU DES CATASTROPHES")) + '</b><s></s><s></s><s></s><u></u></i>' +
       '<i class="ds-postit p1"></i><i class="ds-postit p2"></i><i class="ds-postit p3"></i>' +
       '<i class="ds-gyro"><b></b></i><i class="ds-phone">📞</i><i class="ds-clock"><b class="h"></b><b class="m"></b></i>',
     meeting:
-      '<i class="ds-stage-lights"><b></b><b></b><b></b><b></b></i><i class="ds-banner">' + dct('meeting', 'banner', 'TOUS ENSEMBLE !') + '</i>' +
+      '<i class="ds-stage-lights"><b></b><b></b><b></b><b></b></i><i class="ds-banner">' + dct('meeting', 'banner', L("TOUS ENSEMBLE !")) + '</i>' +
       '<i class="ds-flag f1"></i><i class="ds-flag f2"></i><i class="ds-hall-crowd"></i>',
     market:
       '<i class="ds-sky"><b class="ds-cloud c1"></b><b class="ds-cloud c2"></b></i><i class="ds-stall s1"><b></b></i><i class="ds-stall s2"><b></b></i><i class="ds-stall s3"><b></b></i>' +
-      '<i class="ds-crates"><span>' + dct('market', 'crates', '🥕🥬🍅🧅🥔🍎') + '</span></i><i class="ds-price">' + dctRaw('market', 'price', 'POIREAUX<br>2,40 €') + '</i><i class="ds-pigeon">🐦</i>',
+      '<i class="ds-crates"><span>' + dct('market', 'crates', '🥕🥬🍅🧅🥔🍎') + '</span></i><i class="ds-price">' + dctRaw('market', 'price', L("POIREAUX<br>2,40 €")) + '</i><i class="ds-pigeon">🐦</i>',
     office:
       '<i class="ds-panel"></i><i class="ds-flagpole"><b></b></i><i class="ds-frame"><b>' + dct('office', 'frame', '🏛️') + '</b><span>' + dct('office', 'label', 'BUREAU') + '</span></i>' +
       '<i class="ds-books"></i><i class="ds-clock wood"><b class="h"></b><b class="m"></b></i><i class="ds-sash"></i>',
@@ -3228,11 +3214,7 @@
     const customBtn = document.createElement('button');
     customBtn.className = 'choice-custom';
     const pill = customAnswerAllowed() ? '' : '<span class="premium-pill">PREMIUM</span>';
-    customBtn.innerHTML = `
-      <span class="choice-num">✎</span>
-      <span>Écrire ta propre réponse</span>
-      ${pill}
-    `;
+    customBtn.innerHTML = L("\n      <span class=\"choice-num\">✎</span>\n      <span>Écrire ta propre réponse</span>\n      {0}\n    ", [pill]);
     customBtn.addEventListener('click', onCustomAnswerClick);
     box.appendChild(customBtn);
   }
@@ -3324,7 +3306,7 @@
       '<span class="cc-count"><span id="cc-count">0</span>/500</span>';
     const actions = document.createElement('div');
     actions.className = 'cc-actions';
-    actions.innerHTML = '<button type="button" class="cc-back">Retour</button><button type="button" class="cc-send" id="cc-send" disabled>Envoyer</button>';
+    actions.innerHTML = L("<button type=\"button\" class=\"cc-back\">Retour</button><button type=\"button\" class=\"cc-send\" id=\"cc-send\" disabled>Envoyer</button>");
     box.classList.add('composing');
     box.insertBefore(wrap, btns[0] || custom || null);
     if (custom) custom.after(actions); else box.appendChild(actions);
@@ -3389,7 +3371,7 @@
       setSpeaker('npc');
       const line = $('#dialogue-line');
       line.classList.add('thinking');
-      line.textContent = "L'IA évalue ta réponse";
+      line.textContent = L("L'IA évalue ta réponse");
       $('#choices').innerHTML = '';
 
       try {
@@ -3421,7 +3403,7 @@
       } catch (e) {
         console.error('AI custom error', e);
         if (e && e.code === 'premium_custom') { dlg.awaitingAI = false; openPaywall(-1, 'custom'); return; }
-        showAIError(e.message || 'erreur inconnue');
+        showAIError(e.message || L("erreur inconnue"));
       }
     });
   }
@@ -3437,7 +3419,7 @@
      ===================================================================== */
   const POSTER_DURATION_MS = 30000;
   const POSTER_OWN_RATIO   = 0.35;    // ~35 % d'affiches "à toi"
-  const POSTER_SLOGANS = ((MG.poster || {}).slogans || []).length ? MG.poster.slogans : ['Votez pour moi'];
+  const POSTER_SLOGANS = ((MG.poster || {}).slogans || []).length ? MG.poster.slogans : [L("Votez pour moi")];
   const POSTER_BG = ['#c0392b', '#2471a3', '#1e8449', '#8e44ad', '#d68910', '#16a085', '#a93226', '#2c3e50'];
   let poster = null;   // état de la manche en cours
   // Décor : mur de briques de nuit, réverbère, trottoir, et le panneau électoral municipal
@@ -3462,7 +3444,7 @@
       '<div class="mgp-paper">' +
         '<i class="mgp-staple tl"></i><i class="mgp-staple tr"></i>' +
         '<i class="mgp-staple bl"></i><i class="mgp-staple br"></i>' +
-        (isOwn ? '<div class="mgp-tag mgp-tag-own">TON AFFICHE</div>' : '') +
+        (isOwn ? L("<div class=\"mgp-tag mgp-tag-own\">TON AFFICHE</div>") : '') +
         '<div class="mgp-face">' + posterFace(cand) + '</div>' +
         '<div class="mgp-band"><div class="mgp-name">' + (cand && cand.name ? escapeHtml(String(cand.name).toUpperCase()) : '') + '</div>' +
         (cand && cand.party ? '<div class="mgp-party">' + escapeHtml(cand.party) + '</div>' : '') + '</div>' +
@@ -3481,15 +3463,7 @@
     el.className = 'mg-poster';
     el.hidden = true;
     el.innerHTML =
-      '<div class="mgp-top">' +
-        '<button class="mg-quit" type="button" aria-label="Quitter">‹</button>' +
-        '<div class="mgp-time">⏱️ <span class="mgp-time-num">30</span>s</div>' +
-        '<div class="mgp-timer"><i class="mgp-timer-fill"></i></div>' +
-        '<div class="mgp-score">👤 <span class="mgp-score-num">0</span></div>' +
-      '</div>' +
-      '<div class="mgp-stage">' + POSTER_SCENE_HTML + '</div>' +
-      '<div class="mgp-hint"><span>↖️↗️ Arrache les adversaires</span><span>➡️ Garde les tiens</span></div>' +
-      '<div class="mgp-countdown" hidden><span class="mgp-cd-num"></span><span class="mgp-cd-sub">Prêt…</span></div>';
+      L("<div class=\"mgp-top\"><button class=\"mg-quit\" type=\"button\" aria-label=\"Quitter\">‹</button><div class=\"mgp-time\">⏱️ <span class=\"mgp-time-num\">30</span>s</div><div class=\"mgp-timer\"><i class=\"mgp-timer-fill\"></i></div><div class=\"mgp-score\">👤 <span class=\"mgp-score-num\">0</span></div></div><div class=\"mgp-stage\">{0}</div><div class=\"mgp-hint\"><span>↖️↗️ Arrache les adversaires</span><span>➡️ Garde les tiens</span></div><div class=\"mgp-countdown\" hidden><span class=\"mgp-cd-num\"></span><span class=\"mgp-cd-sub\">Prêt…</span></div>", [POSTER_SCENE_HTML]);
     // Dans le cadre "téléphone" (#app.phone-frame) → format mobile même sur le web,
     // avec le fond des autres pages autour.
     (document.getElementById('app') || document.body).appendChild(el);
@@ -3643,14 +3617,14 @@
     const sub = cd && cd.querySelector('.mgp-cd-sub');
     if (!cd) return done && done();
     cd.hidden = false;
-    const seq = ['3', '2', '1', 'PARTEZ !'];
+    const seq = ['3', '2', '1', L("PARTEZ !")];
     let i = 0;
     const step = () => {
       if (!poster || poster.over) { cd.hidden = true; return; }
       const val = seq[i];
       const go = (i === seq.length - 1);
       if (num) { num.textContent = val; num.classList.remove('cd-anim'); void num.offsetWidth; num.classList.add('cd-anim'); }
-      if (sub) sub.textContent = go ? '' : 'Prêt…';
+      if (sub) sub.textContent = go ? '' : L("Prêt…");
       if (go && cd) cd.classList.add('go');
       posterSound(go ? 'go' : 'tick');
       i++;
@@ -3687,8 +3661,7 @@
     card.style.setProperty('--pbg', bg);
     // léger désaxage aléatoire → papier collé "à la main"
     card.style.setProperty('--ptilt', (Math.random() * 4 - 2).toFixed(2) + 'deg');
-    card.innerHTML = posterPaperHTML(cand, slogan, isOwn) +
-      '<span class="mgp-intent keep">✓ GARDER</span><span class="mgp-intent rip">✂️ ARRACHER</span>';
+    card.innerHTML = L("{0}<span class=\"mgp-intent keep\">✓ GARDER</span><span class=\"mgp-intent rip\">✂️ ARRACHER</span>", [posterPaperHTML(cand, slogan, isOwn)]);
     card.dataset.own = isOwn ? '1' : '0';
     poster.stage.appendChild(card);
     // retire la classe "pop" (ondulation papier) une fois l'anim terminée
@@ -3773,7 +3746,7 @@
       card.classList.remove('intent-keep', 'intent-rip');
       const st = document.createElement('span');
       st.className = 'mgp-stamp ' + (correct ? 'ok' : 'ko');
-      st.textContent = correct ? '✓ COLLÉE' : '✗ ADVERSE';
+      st.textContent = correct ? L("✓ COLLÉE") : L("✗ ADVERSE");
       card.appendChild(st);
       card.animate(
         [{ transform: card.style.transform || 'translate(0,0)' }, { transform: card.style.transform || 'translate(0,0)', offset: .35 },
@@ -3906,19 +3879,19 @@
   function fallbackDiscoursOptions(turn) {
     const p = discoursPhase(turn);
     if (p === 'intro') return shuffle3([
-      { text: 'Chers amis, ce soir nous écrivons une nouvelle page de notre histoire.', quality: 'strong' },
-      { text: 'Bonsoir à toutes et à tous, merci d\'être venus si nombreux ce soir.', quality: 'weak' },
-      { text: 'On m\'a dit qu\'il y aurait un buffet, alors faisons vite !', quality: 'blunder' },
+      { text: L("Chers amis, ce soir nous écrivons une nouvelle page de notre histoire."), quality: 'strong' },
+      { text: L("Bonsoir à toutes et à tous, merci d'être venus si nombreux ce soir."), quality: 'weak' },
+      { text: L("On m'a dit qu'il y aurait un buffet, alors faisons vite !"), quality: 'blunder' },
     ]);
     if (p === 'conclusion') return shuffle3([
-      { text: 'Alors le jour J, levez-vous, venez nombreux, et rendons à cette ville sa fierté !', quality: 'strong' },
-      { text: 'Voilà, en gros, c\'est à peu près tout ce que je voulais dire.', quality: 'weak' },
-      { text: 'Et si je perds, promis, je pars vivre à l\'étranger !', quality: 'blunder' },
+      { text: L("Alors le jour J, levez-vous, venez nombreux, et rendons à cette ville sa fierté !"), quality: 'strong' },
+      { text: L("Voilà, en gros, c'est à peu près tout ce que je voulais dire."), quality: 'weak' },
+      { text: L("Et si je perds, promis, je pars vivre à l'étranger !"), quality: 'blunder' },
     ]);
     return shuffle3([
-      { text: 'Car notre projet, c\'est le talent récompensé et un public qui vibre à chaque instant.', quality: 'strong' },
-      { text: 'Il faut, comment dire, faire des choses, plein de choses, vous voyez l\'idée.', quality: 'weak' },
-      { text: 'Je propose des billets gratuits ET des cachets doublés, c\'est mathématique !', quality: 'blunder' },
+      { text: L("Car notre projet, c'est le talent récompensé et un public qui vibre à chaque instant."), quality: 'strong' },
+      { text: L("Il faut, comment dire, faire des choses, plein de choses, vous voyez l'idée."), quality: 'weak' },
+      { text: L("Je propose des billets gratuits ET des cachets doublés, c'est mathématique !"), quality: 'blunder' },
     ]);
   }
 
@@ -3930,17 +3903,7 @@
     el.className = 'mg-discours';
     el.hidden = true;
     el.innerHTML =
-      '<div class="mgd-top">' +
-        '<button class="mg-quit" type="button" aria-label="Quitter">‹</button>' +
-        '<div class="mgd-turn">Ligne <span class="mgd-turn-num">1</span>/10</div>' +
-        '<div class="mgd-amb" title="Ambiance de la salle"><i class="mgd-amb-fill"></i></div>' +
-        '<div class="mgd-score">👤 <span class="mgd-score-num">0</span></div>' +
-      '</div>' +
-      '<div class="mgd-stage">' +
-        '<div class="mgd-podium"><div class="mgd-avatar" id="mgd-avatar"></div><div class="mgd-desk"></div></div>' +
-        '<div class="mgd-speech" id="mgd-speech"></div>' +
-      '</div>' +
-      '<div class="mgd-choices" id="mgd-choices"></div>';
+      L("<div class=\"mgd-top\"><button class=\"mg-quit\" type=\"button\" aria-label=\"Quitter\">‹</button><div class=\"mgd-turn\">Ligne <span class=\"mgd-turn-num\">1</span>/10</div><div class=\"mgd-amb\" title=\"Ambiance de la salle\"><i class=\"mgd-amb-fill\"></i></div><div class=\"mgd-score\">👤 <span class=\"mgd-score-num\">0</span></div></div><div class=\"mgd-stage\"><div class=\"mgd-podium\"><div class=\"mgd-avatar\" id=\"mgd-avatar\"></div><div class=\"mgd-desk\"></div></div><div class=\"mgd-speech\" id=\"mgd-speech\"></div></div><div class=\"mgd-choices\" id=\"mgd-choices\"></div>");
     (document.getElementById('app') || document.body).appendChild(el);
     const quit = el.querySelector('.mg-quit'); if (quit) quit.addEventListener('click', openAbort);
     return el;
@@ -3990,7 +3953,7 @@
     if (!discours || discours.busy) return;
     discours.busy = true;
     const box = discours.el.querySelector('#mgd-choices');
-    box.innerHTML = '<div class="mgd-loading">✍️ {{Le:candidat}} cherche ses mots…</div>';
+    box.innerHTML = L("<div class=\"mgd-loading\">✍️ {{Le:candidat}} cherche ses mots…</div>");
     let opts;
     try {
       // Garde-fou : si l'IA traîne ou ne répond pas (réseau/serveur), on ne reste
@@ -4047,7 +4010,7 @@
   function reciteDiscours() {
     if (!discours) return;
     const box = discours.el.querySelector('#mgd-choices');
-    box.innerHTML = '<div class="mgd-loading">🎤 Le grand final…</div>';
+    box.innerHTML = L("<div class=\"mgd-loading\">🎤 Le grand final…</div>");
     const sp = discours.el.querySelector('#mgd-speech');
     const av = discours.el.querySelector('#mgd-avatar');
     const lineEls = Array.from(discours.el.querySelectorAll('.mgd-line'));
@@ -4170,7 +4133,7 @@
   const CLASH_ROUNDS = 5;
   const CLASH_BIRD = '<svg viewBox="0 0 24 24" class="mgc-bird" aria-hidden="true"><path fill="currentColor" d="M4 12a8 8 0 0 1 16 0c0 1.7-.5 3.2-1.5 4.4L20 19.5l-3.3-1.1c-1.4.7-3 1.1-4.7 1.1A8 8 0 0 1 4 12z"/><circle cx="13.6" cy="10.4" r="1.25" fill="#fff"/><path fill="#ffb02e" d="M17.6 11.4l3.4-.9-2.8 2.4z"/></svg>';
   // Attaques de secours (visent notre candidat) — {name} remplacé au rendu.
-  const CLASH_FALLBACK_POSTS = ((MG.twitter || {}).fallbackPosts || []).length ? MG.twitter.fallbackPosts : ['{name} ? Pas convaincu. #Bof'];
+  const CLASH_FALLBACK_POSTS = ((MG.twitter || {}).fallbackPosts || []).length ? MG.twitter.fallbackPosts : [L("{name} ? Pas convaincu. #Bof")];
   function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   // Choisit le texte du post en évitant tout doublon dans la partie (IA prioritaire,
   // sinon file de secours mélangée, avec le nom du candidat injecté).
@@ -4178,7 +4141,7 @@
     const norm = s => String(s || '').trim().toLowerCase();
     const used = (clash && clash.usedPosts) || [];
     if (aiText && !used.some(u => norm(u) === norm(aiText))) return aiText;
-    const meName = (clash && clash.player && clash.player.name) || 'l\'adversaire';
+    const meName = (clash && clash.player && clash.player.name) || L("l'adversaire");
     for (let tries = 0; tries < CLASH_FALLBACK_POSTS.length + 1; tries++) {
       if (!clash.fbQueue || !clash.fbQueue.length) clash.fbQueue = shuffleArr(CLASH_FALLBACK_POSTS.slice());
       const cand = clash.fbQueue.shift().replace(/\{name\}/g, meName);
@@ -4220,17 +4183,7 @@
     el.className = 'mg-clash';
     el.hidden = true;
     el.innerHTML =
-      '<div class="mgc-top">' +
-        '<button class="mg-quit" type="button" aria-label="Quitter">‹</button>' +
-        '<div class="mgc-brand">' + CLASH_BIRD + '<span>Piaf</span></div>' +
-        '<div class="mgc-round">Post <span class="mgc-round-num">1</span>/' + CLASH_ROUNDS + '</div>' +
-        '<div class="mgc-score">👤 <span class="mgc-score-num">0</span></div>' +
-      '</div>' +
-      '<div class="mgc-feed" id="mgc-feed"></div>' +
-      '<div class="mgc-composer">' +
-        '<textarea id="mgc-input" class="mgc-input" maxlength="140" placeholder="Réponds du tac au tac…" rows="2"></textarea>' +
-        '<div class="mgc-composer-bar"><span class="mgc-count">0/140</span><button class="mgc-send" id="mgc-send" type="button">Répondre</button></div>' +
-      '</div>';
+      L("<div class=\"mgc-top\"><button class=\"mg-quit\" type=\"button\" aria-label=\"Quitter\">‹</button><div class=\"mgc-brand\">{0}<span>Piaf</span></div><div class=\"mgc-round\">Post <span class=\"mgc-round-num\">1</span>/{1}</div><div class=\"mgc-score\">👤 <span class=\"mgc-score-num\">0</span></div></div><div class=\"mgc-feed\" id=\"mgc-feed\"></div><div class=\"mgc-composer\"><textarea id=\"mgc-input\" class=\"mgc-input\" maxlength=\"140\" placeholder=\"Réponds du tac au tac…\" rows=\"2\"></textarea><div class=\"mgc-composer-bar\"><span class=\"mgc-count\">0/140</span><button class=\"mgc-send\" id=\"mgc-send\" type=\"button\">Répondre</button></div></div>", [CLASH_BIRD, CLASH_ROUNDS]);
     (document.getElementById('app') || document.body).appendChild(el);
     const input = el.querySelector('#mgc-input');
     const count = el.querySelector('.mgc-count');
@@ -4321,11 +4274,11 @@
     clash.busy = true;
     const feed = clash.el.querySelector('#mgc-feed');
     const author = clash.enemies.length ? clash.enemies[Math.floor(Math.random() * clash.enemies.length)]
-                                        : { name: 'Un rival', face: '🧑' };
+                                        : { name: L("Un rival"), face: '🧑' };
     clash.author = author;
     // Un thème DIFFÉRENT à chaque tour (pas deux fois le même sur les 5 posts).
     const topic = (clash.topics && clash.topics[clash.round]) || randomGameTopic() || '';
-    feed.innerHTML = '<div class="mgc-loading">🐦 Nouveau post…</div>';
+    feed.innerHTML = L("<div class=\"mgc-loading\">🐦 Nouveau post…</div>");
     setClashComposerEnabled(false);
     let aiText = null;
     try {
@@ -4380,7 +4333,7 @@
     const input = clash.el.querySelector('#mgc-input');
     const btn = clash.el.querySelector('#mgc-send');
     if (input) input.disabled = !on;
-    if (btn) { btn.disabled = !on; btn.textContent = on ? 'Répondre' : '…'; }
+    if (btn) { btn.disabled = !on; btn.textContent = on ? L("Répondre") : '…'; }
   }
 
   async function sendClashReply() {
@@ -4397,7 +4350,7 @@
       console.warn('[ClashApp] jugement IA indisponible → secours :', e && e.message);
       // Secours (IA indisponible) : on récompense toujours une vraie répartie.
       const fbPop = Math.min(5, 1 + Math.floor(reply.length / 22));   // +1 à +5
-      res = { pop: fbPop, likes: 60 + reply.length * (8 + Math.floor(Math.random() * 20)), verdict: 'Répartie envoyée !' };
+      res = { pop: fbPop, likes: 60 + reply.length * (8 + Math.floor(Math.random() * 20)), verdict: L("Répartie envoyée !") };
     }
     if (!clash) return;
     const delta = Math.max(-2, Math.min(7, Math.round(Number(res.pop) || 0)));   // pertes plafonnées à -2
@@ -4422,11 +4375,11 @@
     const art = document.createElement('article');
     art.className = 'mgc-post mgc-reply-post ' + (delta > 0 ? 'good' : (delta < 0 ? 'bad' : 'neutral'));
     art.innerHTML =
-      '<div class="mgc-thread">↳ Ta réponse</div>' +
+      L("<div class=\"mgc-thread\">↳ Ta réponse</div>") +
       '<div class="mgc-post-head">' +
         '<div class="mgc-ava' + (p && (p.img || p.photo || p.id === 'custom') ? ' has-img' : '') + '">' + clashAvatarHTML(p) + '</div>' +
-        '<div class="mgc-id"><span class="mgc-name">' + escapeHtml((p && p.name) || 'Toi') + '</span>' +
-          '<span class="mgc-handle">' + clashHandle(p && p.name) + ' · à l\'instant</span></div>' +
+        '<div class="mgc-id"><span class="mgc-name">' + escapeHtml((p && p.name) || L("Toi")) + '</span>' +
+          '<span class="mgc-handle">' + clashHandle(p && p.name) + L(" · à l'instant</span></div>") +
       '</div>' +
       '<div class="mgc-text">' + escapeHtml(reply) + '</div>' +
       '<div class="mgc-metrics"><span class="mgc-likes-live">❤️ ' + clashNum(likes) + '</span></div>' +
@@ -4473,7 +4426,7 @@
   const MANIF_STICKERS = ((MG.manif || {}).stickers || []).length ? MG.manif.stickers : ['✊', '📢', '🔥', '❤️'];
   const MANIF_BOARD_COLORS = ['#c9a36b', '#f3efe6', '#f7d154', '#f49ac1', '#9be29b', '#8ecae6', '#f6a15b', '#d9c2f0'];
   const MANIF_INKS = ['#1b1b1f', '#1b1b1f', '#1b1b1f', '#b3261e', '#1e4fa3'];
-  const MANIF_FALLBACK_CAUSES = ((MG.manif || {}).fallbackCauses || []).length ? MG.manif.fallbackCauses : ['le prix du pain'];
+  const MANIF_FALLBACK_CAUSES = ((MG.manif || {}).fallbackCauses || []).length ? MG.manif.fallbackCauses : [L("le prix du pain")];
   // Taille du texte selon sa longueur (carton de 280 × 180).
   function manifFontSize(len) {
     if (len <= 12) return 34;
@@ -4499,13 +4452,7 @@
     el.className = 'mg-manif';
     el.hidden = true;
     el.innerHTML =
-      '<div class="mgm-top">' +
-        '<button class="mg-quit" type="button" aria-label="Quitter">‹</button>' +
-        '<div class="mgm-brand">✊ La manif</div>' +
-        '<div class="mgm-round">Tour <span class="mgm-round-num">1</span>/' + MANIF_ROUNDS + '</div>' +
-        '<div class="mgm-score">👤 <span class="mgm-score-num">0</span></div>' +
-      '</div>' +
-      '<div class="mgm-stage" id="mgm-stage"></div>';
+      L("<div class=\"mgm-top\"><button class=\"mg-quit\" type=\"button\" aria-label=\"Quitter\">‹</button><div class=\"mgm-brand\">✊ La manif</div><div class=\"mgm-round\">Tour <span class=\"mgm-round-num\">1</span>/{0}</div><div class=\"mgm-score\">👤 <span class=\"mgm-score-num\">0</span></div></div><div class=\"mgm-stage\" id=\"mgm-stage\"></div>", [MANIF_ROUNDS]);
     (document.getElementById('app') || document.body).appendChild(el);
     el.querySelector('.mg-quit').addEventListener('click', openAbort);
     const vv = window.visualViewport;
@@ -4548,7 +4495,7 @@
     el.hidden = false;
     manifFitViewport();
     const stage = el.querySelector('#mgm-stage');
-    stage.innerHTML = '<div class="mgm-loading"><div class="mgm-loading-ico">📣</div>Les syndicats préparent le cortège…</div>';
+    stage.innerHTML = L("<div class=\"mgm-loading\"><div class=\"mgm-loading-ico\">📣</div>Les syndicats préparent le cortège…</div>");
     const me = manif;
     if (!gameNewsTopics.length) await loadNewsTopics();
     const recent = manifRecentCauses();
@@ -4579,15 +4526,7 @@
     const cause = manif.causes[manif.round];
     const stage = manif.el.querySelector('#mgm-stage');
     stage.innerHTML =
-      '<div class="mgm-cause">' +
-        '<div class="mgm-cause-kicker">📣 Appel à manifester</div>' +
-        '<div class="mgm-cause-text">«&nbsp;' + escapeHtml(cause) + '&nbsp;»</div>' +
-        '<div class="mgm-cause-q">Tu défiles pour ou contre&nbsp;?</div>' +
-        '<div class="mgm-sides">' +
-          '<button type="button" class="mgm-side pour" data-side="pour"><span>✊</span>POUR</button>' +
-          '<button type="button" class="mgm-side contre" data-side="contre"><span>✋</span>CONTRE</button>' +
-        '</div>' +
-      '</div>';
+      L("<div class=\"mgm-cause\"><div class=\"mgm-cause-kicker\">📣 Appel à manifester</div><div class=\"mgm-cause-text\">«&nbsp;{0}&nbsp;»</div><div class=\"mgm-cause-q\">Tu défiles pour ou contre&nbsp;?</div><div class=\"mgm-sides\"><button type=\"button\" class=\"mgm-side pour\" data-side=\"pour\"><span>✊</span>POUR</button><button type=\"button\" class=\"mgm-side contre\" data-side=\"contre\"><span>✋</span>CONTRE</button></div></div>", [escapeHtml(cause)]);
     stage.querySelectorAll('.mgm-side').forEach(b => b.addEventListener('click', () => {
       if (!manif || manif.side) return;
       manif.side = b.dataset.side;
@@ -4603,20 +4542,20 @@
     stage.innerHTML =
       '<div class="mgm-edit">' +
         '<div class="mgm-edit-head">' +
-          '<span class="mgm-side-chip ' + manif.side + '">' + (manif.side === 'pour' ? '✊ POUR' : '✋ CONTRE') + '</span>' +
+          '<span class="mgm-side-chip ' + manif.side + '">' + (manif.side === 'pour' ? L("✊ POUR") : L("✋ CONTRE")) + '</span>' +
           '<span class="mgm-edit-cause">' + escapeHtml(cause) + '</span>' +
           '<span class="mgm-timer-num">' + MANIF_SECONDS + '</span>' +
         '</div>' +
         '<div class="mgm-timer"><div class="mgm-timer-bar"></div></div>' +
         '<div class="mgm-edit-board-wrap">' +
           '<div class="mgm-board mgm-board-edit" id="mgm-board-edit">' +
-            '<textarea class="mgm-input" id="mgm-input" rows="1" maxlength="' + MANIF_MAX_CHARS + '" placeholder="Écris ton slogan…" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>' +
+            '<textarea class="mgm-input" id="mgm-input" rows="1" maxlength="' + MANIF_MAX_CHARS + L("\" placeholder=\"Écris ton slogan…\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\"></textarea>") +
           '</div>' +
           '<div class="mgm-stick"></div>' +
         '</div>' +
-        '<div class="mgm-palette-label">Autocollants <small>(2 max · glisse-les sur le carton)</small></div>' +
+        L("<div class=\"mgm-palette-label\">Autocollants <small>(2 max · glisse-les sur le carton)</small></div>") +
         '<div class="mgm-palette">' + MANIF_STICKERS.map(e => '<button type="button" class="mgm-pal" data-e="' + e + '">' + e + '</button>').join('') + '</div>' +
-        '<div class="mgm-edit-bar"><span class="mgm-count">0/' + MANIF_MAX_CHARS + '</span><button type="button" class="mgm-send" id="mgm-send">Brandir ! 📢</button></div>' +
+        '<div class="mgm-edit-bar"><span class="mgm-count">0/' + MANIF_MAX_CHARS + L("</span><button type=\"button\" class=\"mgm-send\" id=\"mgm-send\">Brandir ! 📢</button></div>") +
       '</div>';
     const input = stage.querySelector('#mgm-input');
     const count = stage.querySelector('.mgm-count');
@@ -4736,14 +4675,14 @@
     const shown = playManifCrowd(slogan, stickers);        // animation lancée tout de suite
     let res;
     if (slogan.length < 2) {
-      res = { pop: -3, reaction: 'Un panneau vide ?!', verdict: 'Brandir un carton vierge, c\'est audacieux… mais personne n\'a compris.', crowd: 40 };
+      res = { pop: -3, reaction: L("Un panneau vide ?!"), verdict: L("Brandir un carton vierge, c'est audacieux… mais personne n'a compris."), crowd: 40 };
     } else {
       try {
         res = await AI.manifJudge({ cause, side, slogan, stickers: stickers.map(s => s.e), candidate: manif.player });
       } catch (e) {
         console.warn('[Manif] jugement IA indisponible → secours :', e && e.message);
         const fbPop = Math.min(5, 1 + Math.floor(slogan.length / 20));
-        res = { pop: fbPop, reaction: 'On lâche rien !', verdict: 'Le cortège reprend ton slogan en chœur.', crowd: 800 + slogan.length * 90 };
+        res = { pop: fbPop, reaction: L("On lâche rien !"), verdict: L("Le cortège reprend ton slogan en chœur."), crowd: 800 + slogan.length * 90 };
       }
     }
     await shown;                                           // laisse la foule se lever
@@ -4844,7 +4783,7 @@
           animationDuration: rnd(1.8, 3).toFixed(2) + 's', '--sx': rnd(-40, 40).toFixed(0) + 'px', '--rz': rnd(-540, 540).toFixed(0) + 'deg', width: rnd(6, 10) + 'px', height: rnd(10, 16) + 'px' });
       }
       [12, 88].forEach((l, k) => add('mgm-smoke', '', { left: l + '%', animationDelay: (0.2 + k * 0.3) + 's' }));
-      const lines = ['On lâche rien !', 'Tous ensemble !', 'Ouais !!', (res.reaction || 'Bravo !')];
+      const lines = [L("On lâche rien !"), L("Tous ensemble !"), L("Ouais !!"), (res.reaction || 'Bravo !')];
       lines.forEach((t, k) => shout(t, [6, 56, 22, 50][k], 0.1 + k * 0.45, false, [50, 56, 64, 44][k]));
     } else if (mood === 'flop') {
       // projectiles lancés depuis la foule, en cloche, vers la pancarte du joueur
@@ -4876,7 +4815,7 @@
           window.GameHaptics?.light();
         }, (delay + dur) * 1000);
       }
-      ['Bouuuh !', 'Hors sujet !', (res.reaction || 'Dégage !')].forEach((t, k) => shout(t, [8, 60, 30][k], 0.2 + k * 0.45, true, [52, 56, 64][k]));
+      [L("Bouuuh !"), L("Hors sujet !"), (res.reaction || L("Dégage !"))].forEach((t, k) => shout(t, [8, 60, 30][k], 0.2 + k * 0.45, true, [52, 56, 64][k]));
     } else {
       add('mgm-cricket', '🦗 cri… cri…', { left: '58%' });
       add('mgm-tumble', '', {});
@@ -4890,8 +4829,8 @@
       (res.reaction ? '<div class="mgm-shout">« ' + escapeHtml(res.reaction) + ' »</div>' : '') +
       '<div class="mgm-delta ' + (delta > 0 ? 'pos' : (delta < 0 ? 'neg' : 'zero')) + '">' + (delta === 0 ? '±0' : (e >= 0 ? '+' : '') + fmtNum(e)) + ' 👤</div>' +
       (res.verdict ? '<div class="mgm-verdict">' + escapeHtml(res.verdict) + '</div>' : '') +
-      '<div class="mgm-count-crowd">' + fmtNum(crowd).replace(/,/g, ' ') + ' manifestants selon les organisateurs · ' + fmtNum(police).replace(/,/g, ' ') + ' selon la police</div>' +
-      '<button type="button" class="mgm-next">' + (manif.round + 1 >= MANIF_ROUNDS ? 'Voir le bilan →' : 'Manif suivante →') + '</button>';
+      '<div class="mgm-count-crowd">' + fmtNum(crowd).replace(/,/g, ' ') + L(" manifestants selon les organisateurs · ") + fmtNum(police).replace(/,/g, ' ') + L(" selon la police</div>") +
+      '<button type="button" class="mgm-next">' + (manif.round + 1 >= MANIF_ROUNDS ? L("Voir le bilan →") : L("Manif suivante →")) + '</button>';
     // le verdict arrive après la réaction de la foule (on profite du spectacle)
     setTimeout(() => { if (box.isConnected) box.hidden = false; }, mood === 'flop' ? 1900 : 1300);
     box.querySelector('.mgm-next').addEventListener('click', () => { window.GameHaptics?.light(); nextManifRound(); });
@@ -4923,10 +4862,10 @@
   const BUDGET_MG = (MG && MG.budget) || {};
   const BUDGET_FALLBACK = BUDGET_MG.fallback || [];
   const BT = Object.assign({
-    gauge: '📉 Déficit', unitPct: '%', unit: 'k€', loading: 'Préparation des dossiers…', loadingSub: '',
-    collected: 'Économies réunies', found: 'trouvés', debt: 'Déficit', debtFinal: 'Déficit final', start: 'départ 5,9 %',
-    winDefault: 'Les comptes tiennent', sanction: 'Sanction', failDefault: 'Le déficit dérape', onLine: '{{ton:ligne}} plaît 👍',
-    tiers: [['Objectif atteint !', ''], ['Presque !', ''], ['Équilibre fragile', ''], ['Dérapage', '']],
+    gauge: L("📉 Déficit"), unitPct: '%', unit: 'k€', loading: L("Préparation des dossiers…"), loadingSub: '',
+    collected: L("Économies réunies"), found: L("trouvés"), debt: L("Déficit"), debtFinal: L("Déficit final"), start: L("départ 5,9 %"),
+    winDefault: L("Les comptes tiennent"), sanction: 'Sanction', failDefault: L("Le déficit dérape"), onLine: L("{{ton:ligne}} plaît 👍"),
+    tiers: [[L("Objectif atteint !"), ''], [L("Presque !"), ''], [L("Équilibre fragile"), ''], [L("Dérapage"), '']],
   }, BUDGET_MG.texts || {});
   const fmtMd = (n) => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
   const fmtPct = (n) => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
@@ -4956,16 +4895,16 @@
     el.innerHTML =
       '<div class="mgm-top">' +
         '<button class="mg-quit" type="button" aria-label="Quitter">‹</button>' +
-        '<div class="mgm-brand">' + (BUDGET_MG.emoji || '💶') + ' ' + escapeHtml(BUDGET_MG.label || 'Le Budget') + '</div>' +
-        '<div class="mgm-round">Épisode <span class="mgb-round-num">1</span>/' + BUDGET_ROUNDS + '</div>' +
+        '<div class="mgm-brand">' + (BUDGET_MG.emoji || '💶') + ' ' + escapeHtml(BUDGET_MG.label || L("Le Budget")) + '</div>' +
+        L("<div class=\"mgm-round\">Épisode <span class=\"mgb-round-num\">1</span>/") + BUDGET_ROUNDS + '</div>' +
         '<div class="mgm-score">👤 <span class="mgb-score-num">0</span></div>' +
       '</div>' +
       '<div class="mgb-gauge">' +
         '<div class="mgb-g-head"><span>' + W(BT.gauge) + '</span><b><span class="mgb-def">5,9</span> ' + W(BT.unitPct) + '</b></div>' +
         '<div class="mgb-g-bar"><i class="mgb-g-fill"></i><b class="mgb-g-goal" title="Objectif 3 %"></b></div>' +
-        '<div class="mgb-g-sub">Objectif : passer sous <b>3 %</b></div>' +
+        L("<div class=\"mgb-g-sub\">Objectif : passer sous <b>3 %</b></div>") +
       '</div>' +
-      '<div class="mgb-ticker" hidden><span class="mgb-live">● DIRECT</span><div class="mgb-ticker-track"><div class="mgb-ticker-txt"></div></div></div>' +
+      L("<div class=\"mgb-ticker\" hidden><span class=\"mgb-live\">● DIRECT</span><div class=\"mgb-ticker-track\"><div class=\"mgb-ticker-txt\"></div></div></div>") +
       '<div class="mgb-stage" id="mgb-stage"></div>';
     (document.getElementById('app') || document.body).appendChild(el);
     el.querySelector('.mg-quit').addEventListener('click', openAbort);
@@ -5049,27 +4988,14 @@
       return '<button type="button" class="mgb-m' + (m.lean === 'absurde' ? ' fun' : '') + '" data-i="' + i + '">' +
         '<span class="mgb-check"></span>' +
         '<span class="mgb-m-label">' + escapeHtml(m.label) +
-          (budgetOnLine(m) ? ' <em class="mgb-tag line">👍 {{ton:ligne}}</em>' : '') + (m.lean === 'absurde' ? ' <em class="mgb-tag fun">🤪</em>' : '') + '</span>' +
+          (budgetOnLine(m) ? L(" <em class=\"mgb-tag line\">👍 {{ton:ligne}}</em>") : '') + (m.lean === 'absurde' ? ' <em class="mgb-tag fun">🤪</em>' : '') + '</span>' +
         '<span class="mgb-m-nums"><span class="mgb-m-pop ' + (c > 0 ? 'pos' : (c < 0 ? 'neg' : 'zero')) + '">👤 ' + (c > 0 ? '+' : '') + fmtNum(e) + '</span>' +
         '<span class="mgb-m-md">💶 +' + fmtMd(m.md) + '</span></span>' +
       '</button>';
     }).join('');
     const stage = budget.el.querySelector('#mgb-stage');
     stage.innerHTML =
-      '<div class="mgb-scroll"><div class="mgb-card">' +
-        '<div class="mgb-ico">' + escapeHtml(ep.icon || '💶') + '</div>' +
-        '<div class="mgb-kicker">' + escapeHtml(ep.kicker || '') + '</div>' +
-        '<h3 class="mgb-title">' + escapeHtml(ep.title || '') + '</h3>' +
-        '<p class="mgb-text">' + escapeHtml(ep.text || '').replace(/(\d+(?:[,.]\d+)?\s*(?:milliards|Md€|k€|M€|%))/g, '<b>$1</b>') + '</p>' +
-        '<div class="mgb-list">' + rows + '</div>' +
-      '</div></div>' +
-      '<div class="mgb-foot">' +
-        '<div class="mgb-sum"></div>' +
-        '<div class="mgb-actions">' +
-          '<button type="button" class="mgb-btn giveup">Renoncer 📉</button>' +
-          '<button type="button" class="mgb-btn go" disabled>Valider</button>' +
-        '</div>' +
-      '</div>';
+      L("<div class=\"mgb-scroll\"><div class=\"mgb-card\"><div class=\"mgb-ico\">{0}</div><div class=\"mgb-kicker\">{1}</div><h3 class=\"mgb-title\">{2}</h3><p class=\"mgb-text\">{3}</p><div class=\"mgb-list\">{4}</div></div></div><div class=\"mgb-foot\"><div class=\"mgb-sum\"></div><div class=\"mgb-actions\"><button type=\"button\" class=\"mgb-btn giveup\">Renoncer 📉</button><button type=\"button\" class=\"mgb-btn go\" disabled>Valider</button></div></div>", [escapeHtml(ep.icon || '💶'), escapeHtml(ep.kicker || ''), escapeHtml(ep.title || ''), escapeHtml(ep.text || '').replace(/(\d+(?:[,.]\d+)?\s*(?:milliards|Md€|k€|M€|%))/g, '<b>$1</b>'), rows]);
     stage.querySelectorAll('.mgb-m').forEach(b => b.addEventListener('click', () => {
       if (!budget || budget.busy) return;
       const i = Number(b.dataset.i);
@@ -5091,10 +5017,10 @@
     const ok = sum >= ep.target - 1e-6;
     const box = budget.el.querySelector('.mgb-sum');
     box.className = 'mgb-sum ' + (ok ? 'ok' : 'ko');
-    box.innerHTML = W(BT.collected) + ' : <b>' + fmtMd(sum) + ' / ' + fmtMd(ep.target) + ' ' + BT.unit + '</b> ' + (ok ? '✅' : '— insuffisant');
+    box.innerHTML = W(BT.collected) + ' : <b>' + fmtMd(sum) + ' / ' + fmtMd(ep.target) + ' ' + BT.unit + '</b> ' + (ok ? '✅' : L("— insuffisant"));
     const go = budget.el.querySelector('.mgb-btn.go');
     go.disabled = !ok;
-    go.textContent = ok ? 'Valider le budget ✓' : 'Valider';
+    go.textContent = ok ? L("Valider le budget ✓") : L("Valider");
   }
 
   function resolveBudgetRound(giveUp) {
@@ -5122,12 +5048,12 @@
     stage.innerHTML =
       '<div class="mgb-res ' + (giveUp ? 'fail' : 'win') + '">' +
         '<div class="mgb-res-ico">' + (giveUp ? '📉' : '✅') + '</div>' +
-        '<div class="mgb-res-kicker">' + (giveUp ? W(BT.sanction).toUpperCase() : 'BUDGET BOUCLÉ') + '</div>' +
+        '<div class="mgb-res-kicker">' + (giveUp ? W(BT.sanction).toUpperCase() : L("BUDGET BOUCLÉ")) + '</div>' +
         '<div class="mgb-res-head">« ' + escapeHtml((giveUp ? ep.fail : ep.win) || W(giveUp ? BT.failDefault : BT.winDefault)) + ' »</div>' +
         '<div class="mgb-res-def">' + W(BT.debt) + ' <b>' + fmtPct(before) + ' %</b> → <b class="' + (after < before ? 'down' : 'up') + '">' + fmtPct(after) + ' %</b></div>' +
         (giveUp ? '' : '<div class="mgb-res-detail">' + fmtMd(saved) + ' ' + BT.unit + ' ' + W(BT.found) + (picked.some(budgetOnLine) ? ' · ' + W(BT.onLine) : '') + '</div>') +
         '<div class="mgb-delta ' + (real > 0 ? 'pos' : (real < 0 ? 'neg' : 'zero')) + '">' + (real === 0 ? '±0' : (e >= 0 ? '+' : '') + fmtNum(e)) + ' 👤</div>' +
-        '<button type="button" class="mgm-next mgb-next">' + (budget.round + 1 >= BUDGET_ROUNDS ? 'Voir le bilan →' : 'Épisode suivant →') + '</button>' +
+        '<button type="button" class="mgm-next mgb-next">' + (budget.round + 1 >= BUDGET_ROUNDS ? L("Voir le bilan →") : L("Épisode suivant →")) + '</button>' +
       '</div>';
     stage.querySelector('.mgb-next').addEventListener('click', () => { window.GameHaptics?.light(); if (!budget) return; budget.round++; nextBudgetRound(); });
   }
@@ -5151,12 +5077,12 @@
     stage.innerHTML =
       '<div class="mgb-res final ' + (d < BUDGET_GOAL ? 'win' : 'fail') + '">' +
         '<div class="mgb-res-ico">' + tier.ico + '</div>' +
-        '<div class="mgb-res-kicker">BILAN DU BUDGET</div>' +
+        L("<div class=\"mgb-res-kicker\">BILAN DU BUDGET</div>") +
         '<div class="mgb-res-head">' + tier.t + '</div>' +
         '<div class="mgb-res-def">' + W(BT.debtFinal) + ' : <b class="' + (d < BUDGET_GOAL ? 'down' : 'up') + '">' + fmtPct(d) + ' %</b> <span>(' + W(BT.start) + ')</span></div>' +
-        '<div class="mgb-res-detail">' + tier.s + (budget.onLine ? '<br>' + budget.onLine + ' mesure' + (budget.onLine > 1 ? 's' : '') + ' fidèle' + (budget.onLine > 1 ? 's' : '') + ' à ton {{ligne}} 👍' : '') + '</div>' +
+        '<div class="mgb-res-detail">' + tier.s + (budget.onLine ? '<br>' + budget.onLine + ' mesure' + (budget.onLine > 1 ? 's' : '') + L(" fidèle") + (budget.onLine > 1 ? 's' : '') + L(" à ton {{ligne}} 👍") : '') + '</div>' +
         '<div class="mgb-delta ' + (real > 0 ? 'pos' : (real < 0 ? 'neg' : 'zero')) + '">' + (real === 0 ? '±0' : (e >= 0 ? '+' : '') + fmtNum(e)) + ' 👤</div>' +
-        '<button type="button" class="mgm-next mgb-next">Voir le résultat →</button>' +
+        L("<button type=\"button\" class=\"mgm-next mgb-next\">Voir le résultat →</button>") +
       '</div>';
     posterSound(real >= 0 ? 'check' : 'error');
     stage.querySelector('.mgb-next').addEventListener('click', () => { window.GameHaptics?.light(); finishBudget(); });
@@ -5250,14 +5176,14 @@
           '<div class="mgu-char mgu-asse" id="mgu-asse">' + URNE_ASSE_SVG + '<span class="mgu-mark" id="mgu-mark">?</span></div>' +
           '<div class="mgu-bubble" id="mgu-bubble"></div>' +
         '</div>' +
-        '<div class="mgu-table"><div class="mgu-sheet"></div><div class="mgu-pen"></div><span class="mgu-tag">ASSESSEUR</span></div>' +
+        L("<div class=\"mgu-table\"><div class=\"mgu-sheet\"></div><div class=\"mgu-pen\"></div><span class=\"mgu-tag\">ASSESSEUR</span></div>") +
         '<div class="mgu-glare"></div>' +
-        '<div class="mgu-status" id="mgu-status">😌 Il discute… vas-y !</div>' +
+        L("<div class=\"mgu-status\" id=\"mgu-status\">😌 Il discute… vas-y !</div>") +
         '<div class="mgu-urn-zone">' +
           // pile de bulletins blancs : on tape celui du dessus, il part dans la fente
           '<div class="mgu-insert" id="mgu-insert"></div>' +
-          '<button class="mgu-env" id="mgu-env" type="button" aria-label="Glisser {{le:bulletin}} dans l\'urne">' +
-            '<span class="mgu-env-k">{{ELECTIONS}} ANTICIPÉES</span><span class="mgu-env-name" id="mgu-env-name"></span><span class="mgu-env-flag"></span>' +
+          L("<button class=\"mgu-env\" id=\"mgu-env\" type=\"button\" aria-label=\"Glisser {{le:bulletin}} dans l'urne\">") +
+            L("<span class=\"mgu-env-k\">{{ELECTIONS}} ANTICIPÉES</span><span class=\"mgu-env-name\" id=\"mgu-env-name\"></span><span class=\"mgu-env-flag\"></span>") +
           '</button>' +
           '<span class="mgu-hand" aria-hidden="true">👆</span>' +
           '<div class="mgu-urn">' +
@@ -5265,8 +5191,8 @@
             '<div class="mgu-counter" id="mgu-counter">0000</div>' +
           '</div>' +
         '</div>' +
-        '<div class="mgu-hint">👆 Tape {{le:bulletin}} à toute vitesse… mais jamais quand il regarde !</div>' +
-        '<div class="mgu-busted" id="mgu-busted"><span>PRIS !</span></div>' +
+        L("<div class=\"mgu-hint\">👆 Tape {{le:bulletin}} à toute vitesse… mais jamais quand il regarde !</div>") +
+        L("<div class=\"mgu-busted\" id=\"mgu-busted\"><span>PRIS !</span></div>") +
         '<div class="mgu-end" id="mgu-end" hidden></div>' +
       '</div>';
     (document.getElementById('app') || document.body).appendChild(el);
@@ -5282,7 +5208,7 @@
     const el = ensureUrneDom();
     const cand = GameState.get().candidate || {};
     // nom de famille seulement (« Marina Le Pinçon » → « LE PINÇON »), taille adaptée à sa longueur
-    const words = String(cand.name || 'Moi').trim().split(/\s+/);
+    const words = String(cand.name || L("Moi")).trim().split(/\s+/);
     const last = (words.length > 1 ? words.slice(1).join(' ') : words[0]).toUpperCase();
     const nm = el.querySelector('#mgu-env-name');
     nm.textContent = last;
@@ -5314,16 +5240,16 @@
     const st = el.querySelector('#mgu-status'), bub = el.querySelector('#mgu-bubble'), mark = el.querySelector('#mgu-mark');
     if (ph === 'talk') {
       urne.phaseUntil = now + rnd(2600 - 900 * k, 5200 - 1800 * k);
-      st.textContent = '😌 Il discute… vas-y !';
+      st.textContent = L("😌 Il discute… vas-y !");
     } else if (ph === 'warn' || ph === 'fake') {
       urne.phaseUntil = now + rnd(650, 850) - 200 * k;                    // signe annonciateur
-      st.textContent = '⚠️ Il va se retourner !';
-      bub.textContent = ph === 'fake' ? 'Hmm ?… non, rien.' : 'Hmm ?';
+      st.textContent = L("⚠️ Il va se retourner !");
+      bub.textContent = ph === 'fake' ? L("Hmm ?… non, rien.") : 'Hmm ?';
       bub.dataset.who = 'asse'; mark.textContent = '?';
     } else if (ph === 'look') {
       urne.phaseUntil = now + rnd(1000, 2100);
-      st.textContent = '👀 IL REGARDE ! Ne touche à rien !';
-      bub.textContent = 'Tout va bien par ici ?';
+      st.textContent = L("👀 IL REGARDE ! Ne touche à rien !");
+      bub.textContent = L("Tout va bien par ici ?");
       bub.dataset.who = 'asse'; mark.textContent = '!';
       window.GameHaptics?.medium();
     }
@@ -5377,7 +5303,7 @@
       zone.querySelectorAll('.mgu-avote').forEach(n => n.remove());   // un seul « A voté ! » à la fois
       const av = document.createElement('span');
       av.className = 'mgu-avote ' + ((urne.side ^= 1) ? 'l' : 'r');
-      av.textContent = 'A voté !';
+      av.textContent = L("A voté !");
       zone.appendChild(av);
       setTimeout(() => av.remove(), 900);
     }
@@ -5393,20 +5319,20 @@
     el.querySelector('#mgu-asse').classList.remove('talking'); el.querySelector('#mgu-other').classList.remove('talking');
     if (caught) {
       el.classList.add('caught');
-      const bub = el.querySelector('#mgu-bubble'); bub.textContent = 'MONSIEUR ! Qu\'est-ce que vous faites ?!'; bub.dataset.who = 'asse';
+      const bub = el.querySelector('#mgu-bubble'); bub.textContent = L("MONSIEUR ! Qu'est-ce que vous faites ?!"); bub.dataset.who = 'asse';
       el.querySelector('#mgu-mark').textContent = '!!';
-      el.querySelector('#mgu-status').textContent = '🚨 PRIS LA MAIN DANS LE SAC !';
+      el.querySelector('#mgu-status').textContent = L("🚨 PRIS LA MAIN DANS LE SAC !");
       window.GameHaptics?.error(); posterSound('error');
     } else { el.classList.add('won'); window.GameHaptics?.success(); posterSound('check'); }
     const box = el.querySelector('#mgu-end');
     box.innerHTML = caught
-      ? '<div class="mgu-end-ico">🚨</div><div class="mgu-end-t">Pris la main dans le sac !</div>' +
-        '<div class="mgu-end-s">L\'assesseur t\'a vu glisser ' + fmtNum(n) + ' enveloppe' + (n > 1 ? 's' : '') + '. Urne annulée, gains perdus.</div>' +
+      ? L("<div class=\"mgu-end-ico\">🚨</div><div class=\"mgu-end-t\">Pris la main dans le sac !</div>") +
+        L("<div class=\"mgu-end-s\">L'assesseur t'a vu glisser ") + fmtNum(n) + ' enveloppe' + (n > 1 ? 's' : '') + L(". Urne annulée, gains perdus.</div>") +
         '<div class="mgu-end-d neg"><s>+' + fmtNum(gain) + '</s> 0 👤</div>'
-      : '<div class="mgu-end-ico">🗳️</div><div class="mgu-end-t">Dépouillement</div>' +
-        '<div class="mgu-end-s"><b class="mgu-count-up">0</b> {{bulletin}}' + (n > 1 ? 's' : '') + ' glissé' + (n > 1 ? 's' : '') + ' sans te faire voir.</div>' +
+      : L("<div class=\"mgu-end-ico\">🗳️</div><div class=\"mgu-end-t\">Dépouillement</div>") +
+        '<div class="mgu-end-s"><b class="mgu-count-up">0</b> {{bulletin}}' + (n > 1 ? 's' : '') + L(" glissé") + (n > 1 ? 's' : '') + L(" sans te faire voir.</div>") +
         '<div class="mgu-end-d pos">+<span class="mgu-gain-up">0</span> 👤</div>';
-    box.innerHTML += '<button type="button" class="mgm-next">Voir le résultat →</button>';
+    box.innerHTML += L("<button type=\"button\" class=\"mgm-next\">Voir le résultat →</button>");
     box.querySelector('.mgm-next').addEventListener('click', () => { window.GameHaptics?.light(); finishUrne(); });
     setTimeout(() => {
       box.hidden = false;
@@ -5446,18 +5372,10 @@
   let oeufs = null;
   const OEUFS_N = 20, OEUFS_GAIN = 10, OEUFS_LOSS = 8;
   const OEUFS_PROJ = [
-    { k: 'egg', html: '🥚', name: 'œuf' },
+    { k: 'egg', html: '🥚', name: L("œuf") },
     { k: 'tomato', html: '🍅', name: 'tomate' },
     { k: 'flour', name: 'farine', html:
-      '<svg class="mgo-sack" viewBox="0 0 40 46" xmlns="http://www.w3.org/2000/svg">' +
-        '<path d="M9 12 Q20 6 31 12 L34 40 Q20 46 6 40 Z" fill="#efe6cf" stroke="#b9a37a" stroke-width="1.5"/>' +
-        '<path d="M10 12 L13 3 L17 9 L20 2 L23 9 L27 3 L30 12 Z" fill="#e3d6b6" stroke="#b9a37a" stroke-width="1.2"/>' +
-        '<rect x="9" y="11" width="22" height="3" rx="1.5" fill="#a8774b"/>' +
-        '<rect x="10" y="20" width="20" height="13" rx="2" fill="#2f5fb3"/>' +
-        '<text x="20" y="29.5" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="6.2" fill="#fff">FARINE</text>' +
-        '<path d="M15 38 q2 -4 5 0 q3 -4 5 0" stroke="#c9a85a" stroke-width="1.4" fill="none"/>' +
-        '<circle cx="5" cy="9" r="2" fill="#fff" opacity=".8"/><circle cx="35" cy="7" r="1.6" fill="#fff" opacity=".7"/><circle cx="33" cy="16" r="1.2" fill="#fff" opacity=".7"/>' +
-      '</svg>' },
+      L("<svg class=\"mgo-sack\" viewBox=\"0 0 40 46\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M9 12 Q20 6 31 12 L34 40 Q20 46 6 40 Z\" fill=\"#efe6cf\" stroke=\"#b9a37a\" stroke-width=\"1.5\"/><path d=\"M10 12 L13 3 L17 9 L20 2 L23 9 L27 3 L30 12 Z\" fill=\"#e3d6b6\" stroke=\"#b9a37a\" stroke-width=\"1.2\"/><rect x=\"9\" y=\"11\" width=\"22\" height=\"3\" rx=\"1.5\" fill=\"#a8774b\"/><rect x=\"10\" y=\"20\" width=\"20\" height=\"13\" rx=\"2\" fill=\"#2f5fb3\"/><text x=\"20\" y=\"29.5\" text-anchor=\"middle\" font-family=\"Inter, Arial, sans-serif\" font-weight=\"900\" font-size=\"6.2\" fill=\"#fff\">FARINE</text><path d=\"M15 38 q2 -4 5 0 q3 -4 5 0\" stroke=\"#c9a85a\" stroke-width=\"1.4\" fill=\"none\"/><circle cx=\"5\" cy=\"9\" r=\"2\" fill=\"#fff\" opacity=\".8\"/><circle cx=\"35\" cy=\"7\" r=\"1.6\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"33\" cy=\"16\" r=\"1.2\" fill=\"#fff\" opacity=\".7\"/></svg>") },
   ];
   // 3 places sur scène (gauche / centre / droite) : le candidat RESTE où on le met ;
   // glisser vers le bas = se baisser un instant (évite ce qui vise la tête).
@@ -5506,30 +5424,7 @@
     el.className = 'mg-oeufs';
     el.hidden = true;
     el.innerHTML =
-      '<div class="mgm-top">' +
-        '<button class="mg-quit" type="button" aria-label="Quitter">‹</button>' +
-        '<div class="mgm-brand">🥚 L\'esquive</div>' +
-        '<div class="mgm-round"><span class="mgo-n">1</span>/' + OEUFS_N + '</div>' +
-        '<div class="mgm-score">👤 <span class="mgo-score">0</span></div>' +
-      '</div>' +
-      '<div class="mgo-stage" id="mgo-stage">' +
-        '<div class="mgo-bg">' + OEUFS_DECOR_SVG + '</div>' +
-        '<div class="mgo-beams"><i></i><i></i><i></i><i></i></div>' +
-        '<div class="mgo-cand" id="mgo-cand"><div class="mgo-face" id="mgo-face"></div><div class="mgo-splats" id="mgo-splats"></div></div>' +
-        '<div class="mgo-podium"><div class="mgo-podium-top"></div><div class="mgo-podium-body"><i></i><span id="mgo-name"></span></div></div>' +
-        '<div class="mgo-warn" id="mgo-warn"></div>' +
-        '<div class="mgo-target" id="mgo-target">🎯</div>' +
-        '<div class="mgo-arrow" id="mgo-arrow"><span>➜</span><b></b></div>' +
-        '<div class="mgo-crowd">' + OEUFS_CROWD_SVG + '</div>' +
-        '<div class="mgo-pop" id="mgo-pop"></div>' +
-        '<div class="mgo-hint" id="mgo-hint">Ne reste pas sur la cible 🎯 !</div>' +
-        '<div class="mgo-end" id="mgo-end" hidden></div>' +
-      '</div>' +
-      '<div class="mgo-pad">' +
-        '<button class="mgo-btn" data-dir="left" aria-label="Esquiver à gauche">⬅️</button>' +
-        '<button class="mgo-btn" data-dir="down" aria-label="Se baisser">⬇️</button>' +
-        '<button class="mgo-btn" data-dir="right" aria-label="Esquiver à droite">➡️</button>' +
-      '</div>';
+      L("<div class=\"mgm-top\"><button class=\"mg-quit\" type=\"button\" aria-label=\"Quitter\">‹</button><div class=\"mgm-brand\">🥚 L'esquive</div><div class=\"mgm-round\"><span class=\"mgo-n\">1</span>/{0}</div><div class=\"mgm-score\">👤 <span class=\"mgo-score\">0</span></div></div><div class=\"mgo-stage\" id=\"mgo-stage\"><div class=\"mgo-bg\">{1}</div><div class=\"mgo-beams\"><i></i><i></i><i></i><i></i></div><div class=\"mgo-cand\" id=\"mgo-cand\"><div class=\"mgo-face\" id=\"mgo-face\"></div><div class=\"mgo-splats\" id=\"mgo-splats\"></div></div><div class=\"mgo-podium\"><div class=\"mgo-podium-top\"></div><div class=\"mgo-podium-body\"><i></i><span id=\"mgo-name\"></span></div></div><div class=\"mgo-warn\" id=\"mgo-warn\"></div><div class=\"mgo-target\" id=\"mgo-target\">🎯</div><div class=\"mgo-arrow\" id=\"mgo-arrow\"><span>➜</span><b></b></div><div class=\"mgo-crowd\">{2}</div><div class=\"mgo-pop\" id=\"mgo-pop\"></div><div class=\"mgo-hint\" id=\"mgo-hint\">Ne reste pas sur la cible 🎯 !</div><div class=\"mgo-end\" id=\"mgo-end\" hidden></div></div><div class=\"mgo-pad\"><button class=\"mgo-btn\" data-dir=\"left\" aria-label=\"Esquiver à gauche\">⬅️</button><button class=\"mgo-btn\" data-dir=\"down\" aria-label=\"Se baisser\">⬇️</button><button class=\"mgo-btn\" data-dir=\"right\" aria-label=\"Esquiver à droite\">➡️</button></div>", [OEUFS_N, OEUFS_DECOR_SVG, OEUFS_CROWD_SVG]);
     (document.getElementById('app') || document.body).appendChild(el);
     el.querySelector('.mg-quit').addEventListener('click', openAbort);
     el.querySelectorAll('.mgo-btn').forEach(b => b.addEventListener('pointerdown', (e) => { e.preventDefault(); oeufsDodge(b.dataset.dir); }));
@@ -5561,7 +5456,7 @@
     face.innerHTML = (cand.img || cand.photo || cand.id === 'custom') ? avatarMarkup(cand) : '<span class="mgo-emoji">' + (cand.face || '🙂') + '</span>';
     face.classList.toggle('photo', !cand.img);   // photo perso (rectangulaire) → médaillon ; sprites du jeu → sans fond
     face.style.setProperty('--c-color', cand.color || '#9bbcf2');
-    el.querySelector('#mgo-name').textContent = String(cand.name || 'Toi').split(' ').slice(-1)[0].toUpperCase();
+    el.querySelector('#mgo-name').textContent = String(cand.name || L("Toi")).split(' ').slice(-1)[0].toUpperCase();
     el.querySelector('#mgo-splats').innerHTML = '';
     el.querySelector('.mgo-score').textContent = '0';
     el.querySelector('.mgo-n').textContent = '1';
@@ -5621,9 +5516,9 @@
     if (!p) { arrow.className = 'mgo-arrow'; return; }
     const exposed = p.lane === oeufs.lane && !(p.height === 'head' && oeufs.crouch);
     let dir = null, lbl = '';
-    if (!exposed) { dir = 'stay'; lbl = 'Reste là !'; }
-    else if (p.height === 'head') { dir = 'down'; lbl = 'Baisse-toi !'; }
-    else { dir = oeufs.lane === 0 ? 'right' : oeufs.lane === 2 ? 'left' : (Math.random() < 0.5 ? 'left' : 'right'); lbl = 'Écarte-toi !'; }
+    if (!exposed) { dir = 'stay'; lbl = L("Reste là !"); }
+    else if (p.height === 'head') { dir = 'down'; lbl = L("Baisse-toi !"); }
+    else { dir = oeufs.lane === 0 ? 'right' : oeufs.lane === 2 ? 'left' : (Math.random() < 0.5 ? 'left' : 'right'); lbl = L("Écarte-toi !"); }
     if (arrow.dataset.dir === dir && arrow.classList.contains('on')) return;
     arrow.dataset.dir = dir;
     arrow.className = 'mgo-arrow on ' + dir;
@@ -5687,7 +5582,7 @@
       sp.style.left = p.end.x + 'px'; sp.style.top = p.end.y + 'px';
       sp.style.setProperty('--r', Math.floor(Math.random() * 360) + 'deg');
       stage.appendChild(sp); setTimeout(() => sp.remove(), 1200);
-      oeufsPop('Esquivé ! +' + OEUFS_GAIN + ' 👤', true);
+      oeufsPop(L("Esquivé ! +{0} 👤", [OEUFS_GAIN]), true);
       posterSound('thud'); setTimeout(() => posterSound('gain'), 90);
       window.GameHaptics?.light?.();
     } else {
@@ -5699,7 +5594,7 @@
       const box = el.querySelector('#mgo-splats');
       box.appendChild(sp); while (box.children.length > 5) box.firstChild.remove();
       cand.classList.remove('hit'); void cand.offsetWidth; cand.classList.add('hit');
-      oeufsPop('Touché ' + (p.type.k === 'flour' ? 'par la farine' : 'par ' + (p.type.k === 'egg' ? 'un œuf' : 'une tomate')) + ' ! −' + OEUFS_LOSS + ' 👤', false);
+      oeufsPop(L("Touché ") + (p.type.k === 'flour' ? L("par la farine") : 'par ' + (p.type.k === 'egg' ? L("un œuf") : L("une tomate"))) + ' ! −' + OEUFS_LOSS + ' 👤', false);
       window.GameHaptics?.error?.();
       posterSound('splat-' + (p.type.k === 'egg' ? 'egg' : p.type.k === 'tomato' ? 'tomato' : 'flour')); setTimeout(() => posterSound('loss'), 120);
     }
@@ -5720,10 +5615,10 @@
     oeufsLast = { dodged: n, total: OEUFS_N, electors: oeufs.electors };
     const box = el.querySelector('#mgo-end');
     box.innerHTML = '<div class="mgu-end-ico">' + (n >= 16 ? '🕺' : ok ? '😅' : '🍳') + '</div>' +
-      '<div class="mgu-end-t">' + (n >= 16 ? 'Insaisissable !' : ok ? 'Pas mal esquivé' : 'Omelette géante') + '</div>' +
-      '<div class="mgu-end-s"><b>' + n + '</b> esquive' + (n > 1 ? 's' : '') + ' sur ' + OEUFS_N + ' lancers.</div>' +
+      '<div class="mgu-end-t">' + (n >= 16 ? 'Insaisissable !' : ok ? L("Pas mal esquivé") : L("Omelette géante")) + '</div>' +
+      '<div class="mgu-end-s"><b>' + n + L("</b> esquive") + (n > 1 ? 's' : '') + ' sur ' + OEUFS_N + ' lancers.</div>' +
       '<div class="mgu-end-d ' + (oeufs.electors >= 0 ? 'pos' : 'neg') + '">' + (oeufs.electors > 0 ? '+' : '') + fmtNum(oeufs.electors) + ' 👤</div>' +
-      '<button type="button" class="mgm-next">Voir le résultat →</button>';
+      L("<button type=\"button\" class=\"mgm-next\">Voir le résultat →</button>");
     box.querySelector('.mgm-next').addEventListener('click', () => { window.GameHaptics?.light(); finishOeufs(); });
     if (ok) { window.GameHaptics?.success(); posterSound('check'); } else window.GameHaptics?.error();
     setTimeout(() => { box.hidden = false; }, 450);
@@ -5793,7 +5688,7 @@
       $('#result-title').textContent = mgRes.title;
       $('#result-narrative').textContent = mgRes.narrative;
     } else {
-      $('#result-title').textContent = positive ? 'L\'opinion vous suit' : 'L\'opinion s\'éloigne';
+      $('#result-title').textContent = positive ? L("L'opinion vous suit") : L("L'opinion s'éloigne");
       $('#result-narrative').textContent = resultNarrative(dlg.popDelta, dlg.axisDelta);
     }
     // markCompleted a déjà incrémenté completed.length → il inclut ce scénario.
@@ -5926,7 +5821,7 @@
   function animateEndScreen(screenName, electors, pop) {
     const root = document.querySelector(`.screen[data-screen="${screenName}"]`);
     if (!root) return;
-    const player = GameState.get().candidate || { name: 'Toi', face: '🗳️' };
+    const player = GameState.get().candidate || { name: L("Toi"), face: '🗳️' };
     const opp = secondTourOpponent();
     const meShare = endRunoffShare(pop);
     const oppShare = 100 - meShare;
@@ -5934,7 +5829,7 @@
     // Identités des deux finalistes
     setEpAvatar(root.querySelector('.ep-me-face'), player);
     setEpAvatar(root.querySelector('.ep-opp-face'), opp);
-    const meName = root.querySelector('.ep-me-name');  if (meName)  meName.textContent  = player.name || 'Toi';
+    const meName = root.querySelector('.ep-me-name');  if (meName)  meName.textContent  = player.name || L("Toi");
     const oppName = root.querySelector('.ep-opp-name'); if (oppName) oppName.textContent = opp.name || 'Adversaire';
 
     // Barre du sondage : part de 50/50 puis diverge vers le résultat.
@@ -5964,7 +5859,7 @@
   }
   function updateRetryLabel() {
     const lbl = $('#retry-label');
-    if (lbl) lbl.innerHTML = retryCost() ? `🔄 Recommencer (${RETRY_ENERGY_COST}&nbsp;⚡)` : '🔄 Recommencer';
+    if (lbl) lbl.innerHTML = retryCost() ? L("🔄 Recommencer ({0}&nbsp;⚡)", [RETRY_ENERGY_COST]) : L("🔄 Recommencer");
   }
   function retryScenario() {
     if (!retryBaseline) return handleBackToTimeline();
@@ -6089,7 +5984,7 @@
     window.__dlgTest = (line) => {
       dlg = { scenario: { npc: { role: 'JOURNALISTE' } }, turn: 0, history: [], answers: [], typing: false, awaitingAI: true, kind: 'debat' };
       showScreen('dialogue'); setSpeaker('npc');
-      typeLine(line, () => scheduleChoices([{ label: 'En taxant les superprofits.', delta: 2 }, { label: 'Avec la croissance, évidemment.', delta: 0 }, { label: 'Je ne vous répondrai pas.', delta: -2 }]));
+      typeLine(line, () => scheduleChoices([{ label: L("En taxant les superprofits."), delta: 2 }, { label: L("Avec la croissance, évidemment."), delta: 0 }, { label: L("Je ne vous répondrai pas."), delta: -2 }]));
     };
   }
   // Tests en local uniquement (jamais en ligne) : valider des cases et rejouer la séquence.
@@ -6114,21 +6009,21 @@
     if (kind === 'oeufs') { const n = oeufsLast.dodged; i = n >= 18 ? 0 : n >= 13 ? 1 : n >= 9 ? 2 : n >= 5 ? 3 : 4; }
     else if (kind === 'urne') i = urneLastCaught ? 0 : urneLastCount >= 60 ? 1 : urneLastCount > 0 ? 2 : 3;
     else i = pop > 25 ? 0 : pop > 10 ? 1 : pop >= 0 ? 2 : pop > -15 ? 3 : 4;
-    return pick(i) || { title: pop >= 0 ? 'Bien joué' : 'Raté', narrative: '' };
+    return pick(i) || { title: pop >= 0 ? L("Bien joué") : L("Raté"), narrative: '' };
   }
 
   function resultNarrative(pop, axis) {
     const drift = GameState.drift();
     let driftLine = '';
-    if (drift > 35) driftLine = ' {{Tes:electeurs}} historiques ne te reconnaissent plus.';
-    else if (drift > 22) driftLine = ' Ton positionnement commence à brouiller ton image.';
-    else if (drift < 8) driftLine = ' Tu restes parfaitement fidèle à {{ton:ligne}}, {{tes:electeurs}} apprécient.';
+    if (drift > 35) driftLine = L(" {{Tes:electeurs}} historiques ne te reconnaissent plus.");
+    else if (drift > 22) driftLine = L(" Ton positionnement commence à brouiller ton image.");
+    else if (drift < 8) driftLine = L(" Tu restes parfaitement fidèle à {{ton:ligne}}, {{tes:electeurs}} apprécient.");
 
-    if (pop > 25) return 'Performance remarquée. Les éditorialistes parlent de « moment ».' + driftLine;
-    if (pop > 10) return 'Échange maîtrisé. Tu gagnes en crédibilité, sans triomphalisme.' + driftLine;
-    if (pop >= 0) return 'Pas de faute majeure. Statu quo. Les chaînes attendent mieux la prochaine fois.' + driftLine;
-    if (pop > -10) return 'Quelques formules malheureuses. Ton équipe rectifie déjà sur les réseaux.' + driftLine;
-    return 'Séquence catastrophique. Les chaînes en boucle ressortent tes pires extraits.' + driftLine;
+    if (pop > 25) return L("Performance remarquée. Les éditorialistes parlent de « moment ».{0}", [driftLine]);
+    if (pop > 10) return L("Échange maîtrisé. Tu gagnes en crédibilité, sans triomphalisme.{0}", [driftLine]);
+    if (pop >= 0) return L("Pas de faute majeure. Statu quo. Les chaînes attendent mieux la prochaine fois.{0}", [driftLine]);
+    if (pop > -10) return L("Quelques formules malheureuses. Ton équipe rectifie déjà sur les réseaux.{0}", [driftLine]);
+    return L("Séquence catastrophique. Les chaînes en boucle ressortent tes pires extraits.{0}", [driftLine]);
   }
 
   /* ---------- PARTAGE DU SCORE ---------- */
@@ -6139,44 +6034,44 @@
     const cand = st.candidate;
     const pop  = st.popularity;
     const electors = electorsAmount(st.popularity, st.completed.length);
-    const who  = cand ? `${cand.face || '🗳️'} ${cand.name}${cand.party ? `, ${cand.party}` : ''}` : '{{Mon:candidat}}';
+    const who  = cand ? `${cand.face || '🗳️'} ${cand.name}${cand.party ? `, ${cand.party}` : ''}` : L("{{Mon:candidat}}");
     const activeScreen = $('.screen.active')?.dataset.screen;
 
     let lines;
     if (activeScreen === 'end-win') {
       lines = [
-        '🏆 TU DEVIENS {{PRESIDENT}} !',
+        L("🏆 TU DEVIENS {{PRESIDENT}} !"),
         '',
         who,
         `👤 ${fmtNum(electors)} {{electeurs}} conquis`,
         '',
-        'Tu penses faire mieux que moi {{au:election}} ? 🇫🇷',
+        L("Tu penses faire mieux que moi {{au:election}} ? 🇫🇷"),
       ];
     } else if (activeScreen === 'end-lose') {
       lines = [
-        '📉 Battu·e d\'un cheveu {{au:election}}…',
+        L("📉 Battu·e d'un cheveu {{au:election}}…"),
         '',
         who,
         `👤 ${fmtNum(electors)} {{electeurs}} conquis`,
         '',
-        'À toi de tenter ta chance et de viser {{le:elysee}} 🇫🇷',
+        L("À toi de tenter ta chance et de viser {{le:elysee}} 🇫🇷"),
       ];
     } else {
       const deltaTxt = dlg && typeof dlg.popDelta === 'number'
-        ? `\n${dlg.popDelta >= 0 ? '🔥' : '🥶'} Dernière séquence : ${dlg.popDelta >= 0 ? '+' : ''}${fmtNum(electorsAmount(dlg.popDelta, dlgMult()))} 👤`
+        ? L("\n{0} Dernière séquence : {1}{2} 👤", [dlg.popDelta >= 0 ? '🔥' : '🥶', dlg.popDelta >= 0 ? '+' : '', fmtNum(electorsAmount(dlg.popDelta, dlgMult()))])
         : '';
       lines = [
-        '🗳️ Je fais {{campagne}} pour {{le:elysee}} !',
+        L("🗳️ Je fais {{campagne}} pour {{le:elysee}} !"),
         '',
         who,
         `👤 ${fmtNum(electors)} {{electeurs}}${deltaTxt}`,
-        `⏳ Plus que J-${st.currentDay} avant {{la:election}}`,
+        L("⏳ Plus que J-{0} avant {{la:election}}", [st.currentDay]),
         '',
-        'Tu penses gérer {{un:campagne}} mieux que moi ? 🇫🇷',
+        L("Tu penses gérer {{un:campagne}} mieux que moi ? 🇫🇷"),
       ];
     }
 
-    lines.push(`👉 Joue à ${BRAND.name || ''} ${SHARE_URL}`);
+    lines.push(L("👉 Joue à {0} {1}", [BRAND.name || '', SHARE_URL]));
     return lines.join('\n');
   }
 
@@ -6229,15 +6124,15 @@
     const me = GameState.get().candidate || {};
     const win = d.popDelta > 0;
     window.ShareCard.open({
-      kicker: '{{LE:DEBAT}}',
-      player: { name: me.name || 'Moi', src: candSrc(me), face: me.face },
+      kicker: L("{{LE:DEBAT}}"),
+      player: { name: me.name || L("Moi"), src: candSrc(me), face: me.face },
       opponent: { name: d.opponent.name, src: candSrc(d.opponent), face: d.opponent.face },
       outcome: win ? 'win' : 'loss',
-      resultTitle: win ? '{{DEBAT}} GAGNÉ' : '{{DEBAT}} PERDU',
+      resultTitle: win ? L("{{DEBAT}} GAGNÉ") : L("{{DEBAT}} PERDU"),
       resultSub: (d.popDelta >= 0 ? '+' : '') + fmtNum(d.electors).replace(/,/g, '\u202f') + ' {{electeurs}}',
       punchline: bestLine(d.answers.map(a => a.content), d.answers.map(a => a.delta)),
       link: await myInviteLink(),
-      shareText: `J'ai débattu face à ${d.opponent.name} sur {{marque}} 🗳️ Viens me défier 👉 ${await myInviteLink()}`,
+      shareText: L("J'ai débattu face à {0} sur {{marque}} 🗳️ Viens me défier 👉 {1}", [d.opponent.name, await myInviteLink()]),
     });
   }
   window.GameShareCard = { bestLine, candSrc, myInviteLink };
@@ -6259,11 +6154,11 @@
 
     const ok = await copyToClipboard(text);
     if (ok) {
-      toast('📋 Score copié, partage-le à tes amis !', 3000);
+      toast(L("📋 Score copié, partage-le à tes amis !"), 3000);
       if (btn) {
         const lbl = btn.querySelector('.btn-label');
         const original = lbl ? lbl.textContent : null;
-        if (lbl) lbl.textContent = '✓ Copié dans le presse-papier';
+        if (lbl) lbl.textContent = L("✓ Copié dans le presse-papier");
         btn.classList.add('is-copied');
         setTimeout(() => {
           if (lbl && original !== null) lbl.textContent = original;
@@ -6271,7 +6166,7 @@
         }, 2200);
       }
     } else {
-      toast('Impossible de copier automatiquement 😕', 3000);
+      toast(L("Impossible de copier automatiquement 😕"), 3000);
     }
   }
 
@@ -6336,13 +6231,13 @@
   // Promo par offre : barre le prix de référence et affiche le vrai prix (plus bas) dessous.
   // N'affiche la promo QUE si le prix réel est bien inférieur au prix de référence.
   const TIER_REF_EUR = {};   // prix de référence barrés (theme.js → monetization.tiers[].refEur)
-  Object.entries(MON.tiers || {}).forEach(([k, v]) => { if (v && v.refEur) TIER_REF_EUR[k] = v.refEur; });
+  Object.entries(MON.tiers || {}).forEach(([k, v]) => { const r = v && (v.ref != null ? v.ref : v.refEur); if (r) TIER_REF_EUR[k] = r; });
   // Prix réels connus (pour la ligne « Seulement X de plus que Premium »).
   const TIER_PRICE = {};
   // Formate un montant comme un prix déjà affiché (même devise, même séparateur).
   function fmtLikePrice(str, v) {
     const m = String(str || '').match(/\d+(?:[.,]\d{1,2})?/);
-    if (!m) return v.toFixed(2).replace('.', ',') + ' €';
+    if (!m) return I18N.money(v);
     const sep = /[.,]/.test(m[0]) ? m[0].match(/[.,]/)[0] : ',';
     return String(str).replace(m[0], v.toFixed(2).replace('.', sep));
   }
@@ -6383,8 +6278,8 @@
   function fmtPrice(cents, currency) {
     const amount = (Number(cents) || 0) / 100;
     try {
-      return new Intl.NumberFormat(navigator.language || 'fr-FR', { style: 'currency', currency: (currency || 'eur').toUpperCase() }).format(amount);
-    } catch (_) { return amount.toFixed(2).replace('.', ',') + ' €'; }
+      return new Intl.NumberFormat(navigator.language || I18N.tag, { style: 'currency', currency: (currency || I18N.currency).toUpperCase() }).format(amount);
+    } catch (_) { return I18N.money(amount, currency); }
   }
   // iOS : ne montre que les offres dont le produit App Store est réellement
   // chargé (les non-validées restent masquées ; elles réapparaissent seules une
@@ -6422,7 +6317,7 @@
   function tierCtaLabel(tier) {
     const now = $('#pw-price-' + tier);
     const price = now && now.textContent ? now.textContent.trim() : '';
-    return price ? 'Débloquer · ' + price : 'Débloquer';
+    return price ? L("Débloquer · {0}", [price]) : L("Débloquer");
   }
   function applyTierLocks() {
     const cur = GameState.getTierLevel ? GameState.getTierLevel() : 0;
@@ -6432,7 +6327,7 @@
       if (lvl > 0 && cur >= lvl) {
         card.classList.add('pw-locked');
         card.setAttribute('disabled', '');
-        if (cta) cta.textContent = (cur === lvl) ? '✓ Offre déjà active' : '✓ Offre supérieure déjà possédée';
+        if (cta) cta.textContent = (cur === lvl) ? L("✓ Offre déjà active") : L("✓ Offre supérieure déjà possédée");
       } else {
         card.classList.remove('pw-locked');
         card.removeAttribute('disabled');
@@ -6479,20 +6374,20 @@
     const ps = document.getElementById('playstore-banner'); if (ps) { if (BRAND.playStoreLive) ps.href = PLAYSTORE_URL; else ps.remove(); }
   })();
   const PAYWALL_HEADERS = {
-    default:   { title: 'Affronte-les tous.',                       sub: W('{{Debats}} face à ') + PW_RIVALS + W('. Toute {{la:campagne}}, jusqu\'à {{la:election}}.') },
-    debate:    { title: W('Débloque ce {{debat}}.'),                sub: W('Affronte les grands {{candidats}} en face-à-face, et toute {{la:campagne}} jusqu\'à {{la:election}}.') },
-    scenario:  { title: 'Débloque ce scénario.',                    sub: W('Tous les scénarios premium, et toute {{la:campagne}} jusqu\'à {{la:election}}.') },
-    energy:    { title: 'Fini d\'attendre.',                        sub: W('Énergie illimitée, zéro pub, toute {{la:campagne}} jusqu\'à {{la:election}}.') },
-    custom:    { title: 'Écris tes propres réponses en illimité.',  sub: 'Réponds ce que tu veux, dans tous les scénarios : l\'IA juge chacune de tes répliques.' },
-    bot:       { title: W('{{Debats}} contre les bots en illimité.'), sub: 'Entraîne-toi autant que tu veux contre l\'IA, sans limite de parties.' },
-    ads:       { title: 'Joue sans aucune pub.',                    sub: 'Plus aucune publicité entre tes scénarios, et énergie illimitée.' },
-    candidate: { title: 'Incarne les légendes.',                    sub: (PW_LEGENDS || W('Des {{candidats}} exclusifs')) + ', jouables en exclusivité avec Premium+.' },
-    slots:     { title: W('Mène deux {{campagnes}} à la fois.'),     sub: W('Un 2ᵉ {{candidat}} en parallèle, avec Premium+.') },
-    notebook:  { title: 'Ton carnet, sans limite.',                 sub: 'Note tes positions : l\'IA s\'en souvient dans tous tes scénarios.' },
-    ballots:   { title: W('Double tes {{bulletins}}.'),              sub: W('{{Bulletins}} ×2 à chaque scénario, et 250 {{bulletins}} offerts.') },
-    party:     { title: W('Fonde ton {{clan}}.'),                    sub: W('Avec Premium : crée ton {{clan}} (5 membres), choisis son nom et sa photo, discute avec tes membres et grimpe au classement.') },
-    partyplus: { title: W('Un {{clan}} de 10 membres.'),             sub: W('Avec Premium+ : ton {{clan}} passe de 5 à 10 places. Plus de membres, plus de trophées, plus de chances de finir sur le podium.') },
-    plusnode:  { title: 'Débloque les cases Premium+.',            sub: W('Avec Premium+ : toutes les cases exclusives de {{la:campagne}}, et tous les autres avantages.') },
+    default:   { title: L("Affronte-les tous."),                       sub: W(L("{{Debats}} face à ")) + PW_RIVALS + W(L(". Toute {{la:campagne}}, jusqu'à {{la:election}}.")) },
+    debate:    { title: W(L("Débloque ce {{debat}}.")),                sub: W(L("Affronte les grands {{candidats}} en face-à-face, et toute {{la:campagne}} jusqu'à {{la:election}}.")) },
+    scenario:  { title: L("Débloque ce scénario."),                    sub: W(L("Tous les scénarios premium, et toute {{la:campagne}} jusqu'à {{la:election}}.")) },
+    energy:    { title: L("Fini d'attendre."),                        sub: W(L("Énergie illimitée, zéro pub, toute {{la:campagne}} jusqu'à {{la:election}}.")) },
+    custom:    { title: L("Écris tes propres réponses en illimité."),  sub: L("Réponds ce que tu veux, dans tous les scénarios : l'IA juge chacune de tes répliques.") },
+    bot:       { title: W(L("{{Debats}} contre les bots en illimité.")), sub: L("Entraîne-toi autant que tu veux contre l'IA, sans limite de parties.") },
+    ads:       { title: L("Joue sans aucune pub."),                    sub: L("Plus aucune publicité entre tes scénarios, et énergie illimitée.") },
+    candidate: { title: L("Incarne les légendes."),                    sub: (PW_LEGENDS || W(L("Des {{candidats}} exclusifs"))) + L(", jouables en exclusivité avec Premium+.") },
+    slots:     { title: W(L("Mène deux {{campagnes}} à la fois.")),     sub: W(L("Un 2ᵉ {{candidat}} en parallèle, avec Premium+.")) },
+    notebook:  { title: L("Ton carnet, sans limite."),                 sub: L("Note tes positions : l'IA s'en souvient dans tous tes scénarios.") },
+    ballots:   { title: W(L("Double tes {{bulletins}}.")),              sub: W(L("{{Bulletins}} ×2 à chaque scénario, et 250 {{bulletins}} offerts.")) },
+    party:     { title: W(L("Fonde ton {{clan}}.")),                    sub: W(L("Avec Premium : crée ton {{clan}} (5 membres), choisis son nom et sa photo, discute avec tes membres et grimpe au classement.")) },
+    partyplus: { title: W(L("Un {{clan}} de 10 membres.")),             sub: W(L("Avec Premium+ : ton {{clan}} passe de 5 à 10 places. Plus de membres, plus de trophées, plus de chances de finir sur le podium.")) },
+    plusnode:  { title: L("Débloque les cases Premium+."),            sub: W(L("Avec Premium+ : toutes les cases exclusives de {{la:campagne}}, et tous les autres avantages.")) },
   };
 
   let pwLoadTimer = 0;
@@ -6514,12 +6409,12 @@
     const h = PAYWALL_HEADERS[key] || PAYWALL_HEADERS.default;
     try { window.Auth?.paywallView?.(key)?.catch?.(() => {}); } catch (_) {}   // stats : vues par type de paywall
     if (titleEl) titleEl.textContent = h.title;
-    if (subEl) subEl.innerHTML = `${h.sub}<br><strong class="pw-life">Achat unique, à&nbsp;vie</strong> · pas d'abonnement.`;
+    if (subEl) subEl.innerHTML = L("{0}<br><strong class=\"pw-life\">Achat unique, à&nbsp;vie</strong> · pas d'abonnement.", [h.sub]);
     showScreen('paywall');   // écran dédié → la bannière de pub est masquée automatiquement
     refreshPromoTimer();     // compteur de fin de promo (si activé par l'admin)
 
     if (isNativeStore()) {
-      if (foot) foot.textContent = isNativeAndroid() ? 'Achat via Google Play · facturé une fois' : 'Achat in-app Apple · facturé une fois';
+      if (foot) foot.textContent = isNativeAndroid() ? L("Achat via Google Play · facturé une fois") : L("Achat in-app Apple · facturé une fois");
       // masque tout par défaut : on ne révèle que les offres disponibles
       document.querySelectorAll('.pw-tier').forEach(c => { c.hidden = true; });
       const loading = $('#pw-loading'); if (loading) loading.hidden = false;
@@ -6534,15 +6429,15 @@
         if (anyShown || $('.screen.active')?.dataset.screen !== 'paywall') return;
         const l = $('#pw-loading'); if (l) l.hidden = true;
         if (err) { err.textContent = paywallOnlyPlus
-          ? 'L\'offre Premium+ n\'est pas encore disponible sur la boutique. Réessaie un peu plus tard.'
-          : 'Les offres n\'ont pas pu être chargées depuis la boutique. Vérifie ta connexion et réessaie.'; err.hidden = false; }
+          ? L("L'offre Premium+ n'est pas encore disponible sur la boutique. Réessaie un peu plus tard.")
+          : L("Les offres n'ont pas pu être chargées depuis la boutique. Vérifie ta connexion et réessaie."); err.hidden = false; }
       }, 12000);
       return;
     }
 
     // Web (Stripe) : toutes les offres sont disponibles tout de suite.
     showAllPaywallCards();
-    if (foot) foot.textContent = 'Paiement sécurisé Stripe · facturé une fois';
+    if (foot) foot.textContent = L("Paiement sécurisé Stripe · facturé une fois");
     try {
       const info = await Auth.checkoutInfo();
       if (info && Array.isArray(info.tiers)) {
@@ -6551,11 +6446,11 @@
         });
       }
       if (info && !info.configured && err) {
-        err.textContent = 'Le paiement n\'est pas encore configuré côté serveur.';
+        err.textContent = L("Le paiement n'est pas encore configuré côté serveur.");
         err.hidden = false;
       }
     } catch (e) {
-      if (err) { err.textContent = 'Impossible de joindre le serveur.'; err.hidden = false; }
+      if (err) { err.textContent = L("Impossible de joindre le serveur."); err.hidden = false; }
     }
   }
   /* ---------- Compteur de fin de promo (paywall) ---------- */
@@ -6614,7 +6509,7 @@
           const compact = zone.classList.contains('bshop-price');
           zone.innerHTML = compact
             ? '<span class="btn-spinner" aria-hidden="true"></span>'
-            : '<span class="btn-spinner" aria-hidden="true"></span>Chargement…';
+            : L("<span class=\"btn-spinner\" aria-hidden=\"true\"></span>Chargement…");
         }
       }
     } else {
@@ -6636,7 +6531,7 @@
     if (lvl > 0 && cur >= lvl) {
       const err = $('#paywall-error');
       if (err) {
-        err.textContent = (cur === lvl) ? 'Tu possèdes déjà cette offre ✓' : 'Tu as déjà une offre supérieure ✓';
+        err.textContent = (cur === lvl) ? L("Tu possèdes déjà cette offre ✓") : L("Tu as déjà une offre supérieure ✓");
         err.hidden = false;
       }
       return;
@@ -6649,9 +6544,9 @@
     if (err) err.hidden = true;
     try {
       const r = await Auth.createCheckout(tier);
-      if (r.alreadyOwned) { setPurchaseLoading(btn, false); closePaywall(); toast('Tu possèdes déjà cette offre ✓'); return; }
+      if (r.alreadyOwned) { setPurchaseLoading(btn, false); closePaywall(); toast(L("Tu possèdes déjà cette offre ✓")); return; }
       if (r.url) { window.location.href = r.url; return; }
-      throw new Error('Réponse Stripe inattendue.');
+      throw new Error(L("Réponse Stripe inattendue."));
     } catch (e) {
       setPurchaseLoading(btn, false);
       if (err) { err.textContent = e.message; err.hidden = false; }
@@ -6726,15 +6621,15 @@
               const receipt = transaction?.parentReceipt?.appStoreReceipt || transaction?.parentReceipt?.nativeData?.appStoreReceipt || transaction?.receipt?.raw || (typeof transaction?.receipt === 'string' ? transaction.receipt : null) || null;
               r = await Auth.verifyIap({ receipt, jws });
             }
-            if (!r || !r.paid) throw new Error('Paiement non confirmé.');
+            if (!r || !r.paid) throw new Error(L("Paiement non confirmé."));
             if (r.granted !== false) trackIapPurchase(pid, r, 'ballots');
             if (typeof r.ballots === 'number') setBallots(r.ballots);
             if (transaction?.finish) transaction.finish();
             setPurchaseLoading(null, false);
             closeBallotsShop();
-            toast('🗳️ {{Bulletins}} ajoutés ! Merci 🎉', 2800);
+            toast(L("🗳️ {{Bulletins}} ajoutés ! Merci 🎉"), 2800);
             Auth.me().catch(() => {});   // récupère le bonus énergie du pack (crédité via energyGift)
-          } catch (e) { setPurchaseLoading(null, false); if (eb) { eb.textContent = e.message; eb.hidden = false; } else toast(e.message || 'Achat échoué.', 3000); }
+          } catch (e) { setPurchaseLoading(null, false); if (eb) { eb.textContent = e.message; eb.hidden = false; } else toast(e.message || L("Achat échoué."), 3000); }
           return;
         }
         clearTimeout(iapWaitTimer);   // la boutique a répondu : le minuteur de secours n'a plus lieu d'être
@@ -6748,7 +6643,7 @@
             const purchaseToken = transaction.purchaseToken
               || transaction.nativePurchase?.purchaseToken
               || transaction.transactionId || null;
-            if (!productId || !purchaseToken) throw new Error('Achat Google introuvable.');
+            if (!productId || !purchaseToken) throw new Error(L("Achat Google introuvable."));
             let priceMicros, currency;
             try {
               const prod = getIapStore()?.get(productId);
@@ -6764,10 +6659,10 @@
               || transaction?.receipt?.raw
               || (typeof transaction?.receipt === 'string' ? transaction.receipt : null)
               || null;
-            if (!jws && !receipt) throw new Error('Recu Apple introuvable.');
+            if (!jws && !receipt) throw new Error(L("Recu Apple introuvable."));
             r = await Auth.verifyIap({ receipt, jws });
           }
-          if (!r.paid) throw new Error('Paiement non confirmé.');
+          if (!r.paid) throw new Error(L("Paiement non confirmé."));
           if (transaction?.finish) transaction.finish();
           // La boutique renvoie aussi, à chaque ouverture, les achats DÉJÀ faits : dans ce cas
           // (rien de nouveau côté serveur) on ne dit rien et on ne recharge pas.
@@ -6780,7 +6675,7 @@
             || (transaction.productIds && transaction.productIds[0])
             || (transaction.product && transaction.product.id) || null, r, 'offre');
           closePaywall();
-          toast('🎉 Offre activée. Rechargement…', 1500);
+          toast(L("🎉 Offre activée. Rechargement…"), 1500);
           // Recharge pour propager la nouvelle offre partout (badges, énergie,
           // scénarios débloqués, etc.), /api/me renvoie le bon tier.
           setTimeout(() => location.reload(), 800);
@@ -6813,7 +6708,7 @@
       if (!buying) return;
       setPurchaseLoading(null, false);
       const err = $('#paywall-error');
-      if (err) { err.textContent = isLoad ? 'La boutique ne répond pas pour le moment. Réessaie dans un instant.' : (e?.message || 'Achat échoué.'); err.hidden = false; }
+      if (err) { err.textContent = isLoad ? L("La boutique ne répond pas pour le moment. Réessaie dans un instant.") : (e?.message || L("Achat échoué.")); err.hidden = false; }
     });
 
     iapStoreReady = true;
@@ -6848,7 +6743,7 @@
         let priceStr = null;
         if (pricing && Number.isFinite(pricing.priceMicros) && pricing.currency) {
           try {
-            priceStr = new Intl.NumberFormat(navigator.language || 'fr-FR', { style: 'currency', currency: pricing.currency }).format(pricing.priceMicros / 1_000_000);
+            priceStr = new Intl.NumberFormat(navigator.language || I18N.tag, { style: 'currency', currency: pricing.currency }).format(pricing.priceMicros / 1_000_000);
           } catch (_) {}
         }
         priceStr = priceStr || pricing?.price || product.price || product.priceString;
@@ -6869,21 +6764,21 @@
     const store = getIapStore();
     if (!id || !sdk || !store) {
       setPurchaseLoading(btn, false);
-      if (err) { err.textContent = 'Achat in-app indisponible sur cet appareil.'; err.hidden = false; }
+      if (err) { err.textContent = L("Achat in-app indisponible sur cet appareil."); err.hidden = false; }
       return;
     }
     try {
       const initP = initIapStore();
       if (initP) await initP;
       const product = await waitForIapProduct(id, 8000);
-      if (!product) throw new Error('Produit indisponible. Vérifie ta connexion et réessaie.');
+      if (!product) throw new Error(L("Produit indisponible. Vérifie ta connexion et réessaie."));
       const offer = (typeof product.getOffer === 'function' ? product.getOffer() : null) || (product.offers && product.offers[0]);
-      if (!offer) throw new Error('Aucune offre disponible pour ce produit.');
+      if (!offer) throw new Error(L("Aucune offre disponible pour ce produit."));
       // cdv-purchase v13 : order() NE THROW PAS, il renvoie une IError en cas d'échec.
       const result = (typeof offer.order === 'function') ? await offer.order() : await store.order(offer);
       if (result && (result.isError || result.code || result.message)) {
         console.warn('IAP order error', result);
-        throw new Error(result.message || ('Achat impossible (code ' + (result.code || '?') + ').'));
+        throw new Error(result.message || (L("Achat impossible (code ") + (result.code || '?') + ').'));
       }
       // Succès : le handler .approved recharge la page. On laisse la roue tourner… mais pas à
       // l'infini : si Apple/Google ne confirme pas (boutique de test lente, réseau), on rend la main.
@@ -6891,12 +6786,12 @@
       iapWaitTimer = setTimeout(() => {
         if (purchaseLoadingBtn !== btn) return;
         setPurchaseLoading(btn, false);
-        if (err) { err.textContent = 'La boutique n\'a pas encore confirmé ton achat. Si tu as été débité, ton offre s\'activera automatiquement à la prochaine ouverture du jeu.'; err.hidden = false; }
+        if (err) { err.textContent = L("La boutique n'a pas encore confirmé ton achat. Si tu as été débité, ton offre s'activera automatiquement à la prochaine ouverture du jeu."); err.hidden = false; }
       }, 45000);
     } catch (e) {
       console.warn('startIapPurchase failed', e);
       setPurchaseLoading(btn, false);
-      if (err) { err.textContent = e.message || 'Achat annulé.'; err.hidden = false; }
+      if (err) { err.textContent = e.message || L("Achat annulé."); err.hidden = false; }
     }
   }
 
@@ -6907,12 +6802,12 @@
       const product = store.get(id); if (!product) return null;
       const pricing = product.pricing || product.offers?.[0]?.pricingPhases?.[0] || null;
       if (pricing && Number.isFinite(pricing.priceMicros) && pricing.currency) {
-        return new Intl.NumberFormat(navigator.language || 'fr-FR', { style: 'currency', currency: pricing.currency }).format(pricing.priceMicros / 1_000_000);
+        return new Intl.NumberFormat(navigator.language || I18N.tag, { style: 'currency', currency: pricing.currency }).format(pricing.priceMicros / 1_000_000);
       }
       return pricing?.price || product.price || product.priceString || null;
     } catch (_) { return null; }
   }
-  function fmtEur(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
+  function fmtEur(n) { return I18N.money(n); }   // devise du catalogue (theme.js → monetization.currency)
   // Bonus bulletins (promo admin) : packs boostés + minuteur.
   const BALLOT_BONUS_MAP = Object.fromEntries((MON.packs || []).map(p => [p.amount, Math.round(p.amount * 1.5)]));
   let bshopTimer = null;
@@ -6934,7 +6829,7 @@
         ? `<span class="bshop-amt-n"><span class="bshop-n-old">${fmtNum(p.ballots)}</span><span class="bshop-n bshop-n-bonus">${fmtNum(bonusN)}</span></span>`
         : `<span class="bshop-n">${fmtNum(p.ballots)}</span>`;
       return `<button class="bshop-card${best ? ' popular' : ''}${bonus ? ' has-bonus' : ''}" data-action="buy-ballots" data-pack="${p.key}">
-        ${best ? '<span class="bshop-pop">★ Le plus populaire</span>' : ''}
+        ${best ? L("<span class=\"bshop-pop\">★ Le plus populaire</span>") : ''}
         <div class="bshop-amt"><img class="bshop-img" src="${p.key}.png" alt="" /><span class="bshop-amt-col">${amt}${energyBonus(p.ballots)}</span></div>
         <div class="bshop-right">
           <span class="bshop-price-wrap">${p.was ? `<s class="bshop-old">${fmtEur(p.was)}</s>` : ''}<span class="bshop-price">${price}</span></span>
@@ -6950,7 +6845,7 @@
   const PACK_ENERGY = Object.fromEntries((MON.packs || []).map(p => [p.amount, Number(p.energy) || 0]));
   function energyBonus(base) {
     const n = PACK_ENERGY[base];
-    return n && !GameState.hasBasique() ? `<span class="bshop-energy">+${n} ⚡<span class="be-txt"> en bonus</span></span>` : '';
+    return n && !GameState.hasBasique() ? L("<span class=\"bshop-energy\">+{0} ⚡<span class=\"be-txt\"> en bonus</span></span>", [n]) : '';
   }
   function renderBshopBonusBanner(bonus) {
     const box = $('#bshop-promo-timer'); if (!box) return;
@@ -6987,24 +6882,24 @@
     const eb = $('#ballots-shop-error'); if (eb) eb.hidden = true;
     Auth.createBallotCheckout(key).then(r => {
       if (r && r.url) { window.location.href = r.url; return; }
-      throw new Error('Réponse Stripe inattendue.');
+      throw new Error(L("Réponse Stripe inattendue."));
     }).catch(e => { setPurchaseLoading(btn, false); if (eb) { eb.textContent = e.message; eb.hidden = false; } });
   }
   async function startIapPurchaseBallots(pack, btn) {
     const eb = $('#ballots-shop-error'); if (eb) eb.hidden = true;
     const id = pack.product;
     const sdk = getIapPlugin(); const store = getIapStore();
-    if (!id || !sdk || !store) { setPurchaseLoading(btn, false); if (eb) { eb.textContent = 'Achat in-app indisponible sur cet appareil.'; eb.hidden = false; } return; }
+    if (!id || !sdk || !store) { setPurchaseLoading(btn, false); if (eb) { eb.textContent = L("Achat in-app indisponible sur cet appareil."); eb.hidden = false; } return; }
     try {
       const initP = initIapStore(); if (initP) await initP;
       const product = await waitForIapProduct(id, 8000);
-      if (!product) throw new Error('Produit indisponible. Vérifie ta connexion et réessaie.');
+      if (!product) throw new Error(L("Produit indisponible. Vérifie ta connexion et réessaie."));
       const offer = (typeof product.getOffer === 'function' ? product.getOffer() : null) || (product.offers && product.offers[0]);
-      if (!offer) throw new Error('Aucune offre disponible pour ce pack.');
+      if (!offer) throw new Error(L("Aucune offre disponible pour ce pack."));
       const result = (typeof offer.order === 'function') ? await offer.order() : await store.order(offer);
-      if (result && (result.isError || result.code || result.message)) throw new Error(result.message || ('Achat impossible (code ' + (result.code || '?') + ').'));
+      if (result && (result.isError || result.code || result.message)) throw new Error(result.message || (L("Achat impossible (code ") + (result.code || '?') + ').'));
       // Le crédit + le toast se font dans le handler .approved du store.
-    } catch (e) { setPurchaseLoading(btn, false); if (eb) { eb.textContent = e.message || 'Achat annulé.'; eb.hidden = false; } }
+    } catch (e) { setPurchaseLoading(btn, false); if (eb) { eb.textContent = e.message || L("Achat annulé."); eb.hidden = false; } }
   }
 
   /** Called at boot when ?stripe_session=... is present in the URL. */
@@ -7014,7 +6909,7 @@
     const session = params.get('stripe_session');
     const cancel  = params.get('stripe_cancel');
     if (cancel) {
-      toast('Paiement annulé.');
+      toast(L("Paiement annulé."));
       // clean URL
       history.replaceState({}, '', location.pathname);
       return;
@@ -7025,12 +6920,12 @@
       if (r.paid) {
         GameState.setTier(typeof r.tierLevel === 'number' ? r.tierLevel : 2);
         window.GameNotifications?.cancelEnergyAlerts();
-        toast('🎉 Offre activée, merci !', 4000);
+        toast(L("🎉 Offre activée, merci !"), 4000);
       } else {
-        toast('Paiement non confirmé.');
+        toast(L("Paiement non confirmé."));
       }
     } catch (e) {
-      toast('Erreur de vérification : ' + e.message);
+      toast(L("Erreur de vérification : {0}", [e.message]));
     } finally {
       history.replaceState({}, '', location.pathname);
     }
@@ -7056,7 +6951,7 @@
     if (premiumBtn) {
       premiumBtn.hidden = !(currentUser && !GameState.hasPremiumPlus());   // visible tant qu'on n'est pas au max
       const lbl = premiumBtn.querySelector('.btn-label');
-      if (lbl) lbl.textContent = GameState.getTierLevel() >= 2 ? '✨ Passer Premium+' : '✨ Passer Premium';
+      if (lbl) lbl.textContent = GameState.getTierLevel() >= 2 ? L("✨ Passer Premium+") : L("✨ Passer Premium");
     }
     // "Supprimer mon compte" : visible dès qu'on est connecté
     const delBtn = $('#btn-delete-account');
@@ -7095,7 +6990,7 @@
     window.GameNotifications?.cancelEnergyAlerts();
     closeSettings();
     setAuthMode('signup');
-    toast('Compte supprimé.');
+    toast(L("Compte supprimé."));
     showScreen('menu');
     refreshMenu();
   }
@@ -7149,7 +7044,7 @@
     if (uf && !uf._bound) {
       uf._bound = true;
       uf.checked = unfilteredOn();
-      uf.addEventListener('change', () => { setUnfiltered(uf.checked); if (uf.checked) toast('🔥 Mode sans filtre activé', 2000); });
+      uf.addEventListener('change', () => { setUnfiltered(uf.checked); if (uf.checked) toast(L("🔥 Mode sans filtre activé"), 2000); });
     }
     const h = $('#opt-haptics');
     if (!h || !window.GameHaptics) return;
@@ -7200,7 +7095,7 @@
     btn.id = 'lb-more';
     btn.className = 'lb-more';
     btn.dataset.action = 'lb-more';
-    btn.textContent = `Voir plus (${lbOffset}/${lbTotal})`;
+    btn.textContent = L("Voir plus ({0}/{1})", [lbOffset, lbTotal]);
     wrap.appendChild(btn);
   }
 
@@ -7226,7 +7121,7 @@
     const wrap = $('#leaderboard-list');
     if (!wrap) return;
     if (!Auth.getToken()) {
-      wrap.innerHTML = '<p class="lb-empty">Connecte-toi pour voir le classement.</p>';
+      wrap.innerHTML = L("<p class=\"lb-empty\">Connecte-toi pour voir le classement.</p>");
       return;
     }
     wrap.innerHTML = '<div class="lb-loading"><span class="spinner" aria-label="Chargement"></span></div>';
@@ -7237,8 +7132,8 @@
       lbTotal = data.total || list.length;
       if (list.length === 0) {
         wrap.innerHTML = lbScope === 'week'
-          ? '<p class="lb-empty">Personne n\'a encore gagné {{de:electeurs}} cette semaine.<br>Joue un scénario pour lancer la semaine !</p>'
-          : '<p class="lb-empty">Aucun classement pour le moment.<br>Crée {{ton:candidat}} et joue un scénario pour y apparaître !</p>';
+          ? L("<p class=\"lb-empty\">Personne n'a encore gagné {{de:electeurs}} cette semaine.<br>Joue un scénario pour lancer la semaine !</p>")
+          : L("<p class=\"lb-empty\">Aucun classement pour le moment.<br>Crée {{ton:candidat}} et joue un scénario pour y apparaître !</p>");
         return;
       }
       wrap.innerHTML = '';
@@ -7247,8 +7142,8 @@
       renderLbMore(wrap);
     } catch (e) {
       const msg = /authentifi/i.test(e.message || '')
-        ? 'Connecte-toi pour voir le classement.'
-        : 'Impossible de charger le classement.';
+        ? L("Connecte-toi pour voir le classement.")
+        : L("Impossible de charger le classement.");
       wrap.innerHTML = `<p class="lb-empty">${msg}</p>`;
     }
   }
@@ -7267,7 +7162,7 @@
       lbOffset += list.length;
       renderLbMore(wrap);
     } catch (e) {
-      if (btn) { btn.disabled = false; btn.textContent = 'Réessayer'; }
+      if (btn) { btn.disabled = false; btn.textContent = L("Réessayer"); }
     }
     lbLoading = false;
   }
@@ -7304,7 +7199,7 @@
     if (!(n > 0)) return;
     GameState.addEnergy(n, true);
     refreshEnergyHUD();
-    toast(`⚡ +${n} énergies offertes avec ton pack {{de:bulletins}} !`, 3200);
+    toast(L("⚡ +{0} énergies offertes avec ton pack {{de:bulletins}} !", [n]), 3200);
   }
   { const me = Auth.me; Auth.me = async (...a) => { const u = await me(...a); try { stashEnergyGift(u); } catch (_) {} return u; }; }
   function setBallots(n) {
@@ -7465,7 +7360,7 @@
   }
   // Minuteur « remise à zéro » (lundi 00:00, heure de Paris) + résultat de la semaine dernière.
   function fmtLeft(ms) {
-    if (ms <= 0) return 'quelques secondes';
+    if (ms <= 0) return L("quelques secondes");
     const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
     if (d > 0) return `${d} j ${String(h).padStart(2, '0')} h`;
     if (h > 0) return `${h} h ${String(mm).padStart(2, '0')} min`;
@@ -7486,8 +7381,8 @@
     lw.hidden = !w;
     if (w) {
       const c = candById[w.id];
-      lw.innerHTML = `🏆 Semaine dernière : <strong>${escapeHtml((c && c.name) || w.name)}</strong> (${w.deps} dép.)` +
-        (mapLast.myDepLeader && currentUser && currentUser.home && currentUser.home.dep ? ` · chez toi : ${escapeHtml((candById[mapLast.myDepLeader] || {}).name || mapLast.myDepLeader)}` : '');
+      lw.innerHTML = L("🏆 Semaine dernière : <strong>{0}</strong> ({1} dép.)", [escapeHtml((c && c.name) || w.name), w.deps]) +
+        (mapLast.myDepLeader && currentUser && currentUser.home && currentUser.home.dep ? L(" · chez toi : {0}", [escapeHtml((candById[mapLast.myDepLeader] || {}).name || mapLast.myDepLeader)]) : '');
     }
   }
   function startMapTimer() {
@@ -7568,7 +7463,7 @@
       const f = norm(q.value.trim());
       list.innerHTML = deps.filter(x => !f || norm(x.nom).includes(f) || x.code.toLowerCase().startsWith(f))
         .map(x => `<button type="button" class="hd-item${pendingCode === x.code ? ' hd-guess' : ''}" data-hd="${x.code}"><span class="hd-code">${x.code}</span><span class="hd-name">${escapeHtml(x.nom)}</span></button>`).join('')
-        || '<p class="hd-empty">Aucun département trouvé.</p>';
+        || L("<p class=\"hd-empty\">Aucun département trouvé.</p>");
     };
     q.value = ''; q.oninput = paint; paint();
     list.onclick = (e) => { const b = e.target.closest('[data-hd]'); if (b) saveHomeDep(b.dataset.hd); };
@@ -7581,7 +7476,7 @@
     try { const r = await Auth.setHomeDep(code); if (r && r.home && currentUser) currentUser.home = r.home; } catch (_) {}
     markHomeDep();
     if (code) {
-      toast(`🏠 ${depNameOf(code)} enregistré ! On te préviendra si {{ton:candidat}} s'y fait détrôner.`, 4000);
+      toast(L("🏠 {0} enregistré ! On te préviendra si {{ton:candidat}} s'y fait détrôner.", [depNameOf(code)]), 4000);
       // Alertes = notifications. Jamais demandées → fenêtre native d'Apple / Android ;
       // déjà refusées → la pop-up de notifications du jeu (avec les étapes pour les réglages).
       setTimeout(async () => {
@@ -7609,7 +7504,7 @@
       window.MapPixel?.init(canvas.querySelector('svg'));   // habillage 8-bit (le SVG reste la référence)
       initMapZoom();   // la sélection d'un département se fait au "tap" (voir up())
     } catch (e) {
-      canvas.innerHTML = '<p class="map-loading">Carte indisponible.</p>';
+      canvas.innerHTML = L("<p class=\"map-loading\">Carte indisponible.</p>");
     }
   }
 
@@ -7652,13 +7547,7 @@
       const cell = (e, rank) => {
         if (!e) return '';
         const c = candById[e.id] || {};
-        return `<div class="nat-pod nat-pod-${rank + 1}" style="--pc:${mapColorFor(e.id)}">
-          <div class="nat-medal">${medal(rank)}</div>
-          <div class="nat-face">${candFace(c)}</div>
-          <div class="nat-pname">${escapeHtml(c.name || '')}</div>
-          <div class="nat-pvotes">${e.votes} voix</div>
-          <div class="nat-pillar"><span>${rank + 1}</span></div>
-        </div>`;
+        return L("<div class=\"nat-pod nat-pod-{0}\" style=\"--pc:{1}\">\n          <div class=\"nat-medal\">{2}</div>\n          <div class=\"nat-face\">{3}</div>\n          <div class=\"nat-pname\">{4}</div>\n          <div class=\"nat-pvotes\">{5} voix</div>\n          <div class=\"nat-pillar\"><span>{6}</span></div>\n        </div>", [rank + 1, mapColorFor(e.id), medal(rank), candFace(c), escapeHtml(c.name || ''), e.votes, rank + 1]);
       };
       // Ordre visuel : 2e à gauche, 1er au centre (plus haut), 3e à droite.
       podium.innerHTML = cell(arr[1], 1) + cell(arr[0], 0) + cell(arr[2], 2);
@@ -7681,14 +7570,12 @@
     const el = $('#map-leader'); if (!el) return;
     const L = nationalLeader();
     if (!L || !candById[L.id]) {
-      el.innerHTML = '<span class="ml-empty">Aucun vote pour l\'instant, sois le premier ! 🗳️</span>';
+      el.innerHTML = L("<span class=\"ml-empty\">Aucun vote pour l'instant, sois le premier ! 🗳️</span>");
       return;
     }
     const c = candById[L.id];
     el.innerHTML =
-      '<span class="ml-label">🏆 En tête en France</span>' +
-      '<span class="ml-cand"><span class="ml-dot" style="background:' + mapColorFor(L.id) + '"></span>' + escapeHtml(c.name) + '</span>' +
-      '<span class="ml-votes">' + L.votes + ' voix</span>';
+      L("<span class=\"ml-label\">🏆 En tête en France</span><span class=\"ml-cand\"><span class=\"ml-dot\" style=\"background:{0}\"></span>{1}</span><span class=\"ml-votes\">{2} voix</span>", [mapColorFor(L.id), escapeHtml(c.name), L.votes]);
   }
   function colorOneDep(code) {
     const p = $('#map-canvas') && $('#map-canvas').querySelector(`path[data-code="${code}"]`);
@@ -7795,7 +7682,7 @@
     depVoteOpenedAt = Date.now();
     clearTimeout(reorderTimer);   // pas de ré-ordonnancement différé d'une session précédente
     const isHome = !!(currentUser && currentUser.home && currentUser.home.dep === code);
-    $('#dep-vote-name').textContent = (isHome ? '🏠 ' : '') + (nom || 'Département') + ' · ' + code;
+    $('#dep-vote-name').textContent = (isHome ? '🏠 ' : '') + (nom || L("Département")) + ' · ' + code;
     renderDepList();
     renderBallots();
     setVoteStep(voteStep);
@@ -7858,7 +7745,7 @@
     if (Date.now() - depVoteOpenedAt < 400) return;
     if (ballots <= 0) {
       // Plus de bulletins → on propose de regarder une pub (+bulletins) ou de passer Premium.
-      toast('Plus {{de:bulletins}} ! 🗳️', 1600);
+      toast(L("Plus {{de:bulletins}} ! 🗳️"), 1600);
       openInfo('ballots');
       return;
     }
@@ -8188,7 +8075,7 @@
   let inboxCache = null;
   function inboxSeenIds() { try { return JSON.parse(localStorage.getItem(INBOX_SEEN_KEY) || '[]') || []; } catch (_) { return []; } }
   function inboxMarkAllSeen(list) { try { localStorage.setItem(INBOX_SEEN_KEY, JSON.stringify((list || []).map(a => String(a.id)))); } catch (_) {} }
-  function fmtAnnDate(ts) { if (!ts) return ''; try { return new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return ''; } }
+  function fmtAnnDate(ts) { if (!ts) return ''; try { return new Date(ts).toLocaleDateString(I18N.tag, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return ''; } }
   async function refreshInboxDot() {
     try {
       const r = await Auth.announcementsList();
@@ -8237,12 +8124,12 @@
   }
   function renderInbox(list) {
     const box = $('#inbox-list'); if (!box) return;
-    if (!list || !list.length) { box.innerHTML = '<p class="mp-empty">Aucune annonce pour le moment.</p>'; return; }
+    if (!list || !list.length) { box.innerHTML = L("<p class=\"mp-empty\">Aucune annonce pour le moment.</p>"); return; }
     // Liste renvoyée récente → ancienne (la dernière tout en haut).
     box.innerHTML = list.map(a => `
       <div class="inbox-item${a.personal ? ' perso' : ''}">
         <div class="inbox-top">
-          <span class="inbox-title">${a.personal ? '💬 ' : ''}${escapeHtml(a.title || (a.personal ? 'Message perso' : 'Information'))}</span>
+          <span class="inbox-title">${a.personal ? '💬 ' : ''}${escapeHtml(a.title || (a.personal ? L("Message perso") : 'Information'))}</span>
           <span class="inbox-date">${fmtAnnDate(a.createdAt)}</span>
         </div>
         <p class="inbox-msg">${linkifyText(a.message || '')}</p>
@@ -8251,7 +8138,7 @@
   async function openInbox() {
     const modal = $('#modal-inbox'); if (!modal) return;
     modal.hidden = false;
-    const box = $('#inbox-list'); if (box) box.innerHTML = '<p class="mp-empty">Chargement…</p>';
+    const box = $('#inbox-list'); if (box) box.innerHTML = L("<p class=\"mp-empty\">Chargement…</p>");
     try { const r = await Auth.announcementsList(); inboxCache = (r && r.announcements) || []; }
     catch (_) { inboxCache = inboxCache || []; }
     renderInbox(inboxCache);
@@ -8296,7 +8183,7 @@
     const cta = $('#notebook-premium-cta'); if (cta) cta.hidden = isPrem;      // gratuit : CTA premium
     list.innerHTML = '';
     if (!mem.length) {
-      list.innerHTML = '<p class="notebook-empty">Ton carnet est encore vide.<br>Joue des scénarios : tes prises de position s\'y noteront toutes seules.</p>';
+      list.innerHTML = L("<p class=\"notebook-empty\">Ton carnet est encore vide.<br>Joue des scénarios : tes prises de position s'y noteront toutes seules.</p>");
       return;
     }
     mem.forEach((entry, i) => {
@@ -8319,7 +8206,7 @@
     const v = (inp && inp.value || '').trim().slice(0, NOTEBOOK_MAX);
     if (!v) return;
     if (GameState.addMemory(v)) { inp.value = ''; updateNotebookCount(); renderNotebook(); }
-    else { toast('📔 Carnet plein, supprime un point d\'abord.', 3000); }
+    else { toast(L("📔 Carnet plein, supprime un point d'abord."), 3000); }
   }
   function notebookToPaywall() { closeNotebook(); openPaywall(-1, 'notebook'); }
   function openNotebookInfo() { $('#modal-info-notebook').hidden = false; }
@@ -8329,8 +8216,8 @@
   function applyDecayAndNotify() {
     const lost = GameState.applyInactivityDecay?.() || 0;
     // 1 décimale max, virgule française (la popularité n'est pas entière : « 1,56454646 » → « 1,6 »)
-    const lostTxt = (Math.round(lost * 10) / 10).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
-    if (lost >= 0.05) toast(`📉 −${lostTxt} % de popularité (jours sans jouer).`, 4500);
+    const lostTxt = (Math.round(lost * 10) / 10).toLocaleString(I18N.tag, { maximumFractionDigits: 1 });
+    if (lost >= 0.05) toast(L("📉 −{0} % de popularité (jours sans jouer).", [lostTxt]), 4500);
   }
 
   /* ---------- ONBOARDING (tutoriel, une seule fois) ---------- */
@@ -8351,69 +8238,69 @@
   const ONBOARD_STEPS = [
     { id: 'start', target: ['#btn-start-new', '#btn-continue'],
       when: () => onScreen() === 'menu', reached: () => hasCandidate() || onScreen() === 'candidate',
-      text: "<b>Bienvenue dans {{marque}}</b> 🇫🇷<br>Ta course {{au:elysee}} commence ici. Touche le bouton pour lancer {{ton:campagne}}." },
+      text: L("<b>Bienvenue dans {{marque}}</b> 🇫🇷<br>Ta course {{au:elysee}} commence ici. Touche le bouton pour lancer {{ton:campagne}}.") },
     { id: 'pick', target: '[data-screen="candidate"] [data-action="confirm-candidate"]', place: 'above',
       zones: ['#candidate-carousel', '.carousel-arrow', '#carousel-dots', '#diff-seg-start'],
       when: () => onScreen() === 'candidate', reached: hasCandidate,
-      text: "<b>Choisis {{ton:candidat}}</b> 🎩<br>Glisse ← → pour tous les voir (tu peux aussi créer ton propre {{candidat}}), puis touche ce bouton." },
+      text: L("<b>Choisis {{ton:candidat}}</b> 🎩<br>Glisse ← → pour tous les voir (tu peux aussi créer ton propre {{candidat}}), puis touche ce bouton.") },
     { id: 'hud', target: '#timeline-hud .hud-top-row', info: true, noHand: true,
       when: () => onScreen() === 'timeline',
-      text: "<b>Ton tableau de bord</b> 📊<br>Ta <b>popularité</b> et tes <b>{{electeurs}} 👤</b> montent quand tu réponds bien. Chaque scénario coûte de l'<b>énergie ⚡</b>, qui se recharge avec le temps." },
+      text: L("<b>Ton tableau de bord</b> 📊<br>Ta <b>popularité</b> et tes <b>{{electeurs}} 👤</b> montent quand tu réponds bien. Chaque scénario coûte de l'<b>énergie ⚡</b>, qui se recharge avec le temps.") },
     { id: 'axis', target: '.hud-mini-axis', info: true, noHand: true,
       when: () => onScreen() === 'timeline',
-      text: "<b>{{Ton:ligne}}</b> ⚖️<br>Le repère blanc, c'est ta position. Les réponses <b>fidèles à {{ton:ligne}}</b> rapportent le plus {{de:electeurs}}." },
+      text: L("<b>{{Ton:ligne}}</b> ⚖️<br>Le repère blanc, c'est ta position. Les réponses <b>fidèles à {{ton:ligne}}</b> rapportent le plus {{de:electeurs}}.") },
     { id: 'node', target: ['.tl-node.current .tl-bubble', '.tl-node.available .tl-bubble'],
       when: () => onScreen() === 'timeline', reached: firstScenarioDone,
-      text: "<b>{{Ton:campagne}}</b> 🗺️<br>Chaque bulle est un événement : interview, {{debat}}, crise, et même des <b>coups de fil</b> 📞 de tes rivaux… Touche la première pour la jouer !" },
+      text: L("<b>{{Ton:campagne}}</b> 🗺️<br>Chaque bulle est un événement : interview, {{debat}}, crise, et même des <b>coups de fil</b> 📞 de tes rivaux… Touche la première pour la jouer !") },
     { id: 'brief', target: '#btn-start', place: 'above',
       when: () => onScreen() === 'briefing', reached: firstScenarioDone,
-      text: "<b>Le briefing</b> 📋<br>Ce qui t'attend : les enjeux, le nombre de tours, ce que tu peux gagner ou perdre. Prêt ? Lance-toi !" },
+      text: L("<b>Le briefing</b> 📋<br>Ce qui t'attend : les enjeux, le nombre de tours, ce que tu peux gagner ou perdre. Prêt ? Lance-toi !") },
     { id: 'topic', modal: 'modal-topic', target: '[data-action="topic-go"]', zones: ['#topic-input', '[data-action="topic-suggest"]'], place: 'top',   // en haut : ne cache ni le champ ni le 🎲
       when: () => true, reached: firstScenarioDone,
-      text: "<b>Choisis le sujet</b> 🗣️<br>Écris un thème (l'école, la dette…) ou tire un sujet d'actu 🎲, puis lance le scénario !" },
+      text: L("<b>Choisis le sujet</b> 🗣️<br>Écris un thème (l'école, la dette…) ou tire un sujet d'actu 🎲, puis lance le scénario !") },
     { id: 'answer', target: '#choices', advanceOn: '.choice-btn', place: 'top', light: true, noHand: true, see: '.dialogue-text',
       when: () => onScreen() === 'dialogue' && !!$('#choices .choice-btn:not([disabled]):not([data-err])'), reached: () => scenariosDone() > 0,   // (« Réessayer / Quitter » après une erreur : pas de bulle)
-      text: "<b>À toi de répondre !</b> 💬<br>Lis la question, puis choisis la réponse <b>la plus fidèle à {{ton:ligne}}</b>. Les couleurs sont tirées au hasard : ne t'y fie pas !" },
+      text: L("<b>À toi de répondre !</b> 💬<br>Lis la question, puis choisis la réponse <b>la plus fidèle à {{ton:ligne}}</b>. Les couleurs sont tirées au hasard : ne t'y fie pas !") },
     { id: 'custom', target: '#choices .choice-custom', zones: '#choices', advanceOn: '#choices button', place: 'top', light: true, see: '.dialogue-text',
       when: () => onScreen() === 'dialogue' && !!$('#choices .choice-custom') && !!$('#choices .choice-btn:not([disabled]):not([data-err])'),
       reached: () => scenariosDone() > 0 || (onScreen() === 'dialogue' && !customAnswerAllowed()),
-      text: "<b>Ou écris ta propre réponse</b> ✍️<br>L'IA la note selon {{ton:ligne}}. C'est gratuit sur ton premier scénario, essaie !" },
+      text: L("<b>Ou écris ta propre réponse</b> ✍️<br>L'IA la note selon {{ton:ligne}}. C'est gratuit sur ton premier scénario, essaie !") },
     { id: 'result', target: '[data-screen="result"] [data-action="back-to-timeline"]', place: 'above', see: '.result-stats',
       when: () => onScreen() === 'result', reached: () => scenariosDone() > 0 && onScreen() !== 'result',
-      text: "<b>Scénario terminé !</b> 🎉<br>Selon tes réponses, tu gagnes (ou perds) {{des:electeurs}}, et tu reçois des <b>{{bulletins}} 🗳️</b>. Retourne à {{ton:campagne}}." },
+      text: L("<b>Scénario terminé !</b> 🎉<br>Selon tes réponses, tu gagnes (ou perds) {{des:electeurs}}, et tu reçois des <b>{{bulletins}} 🗳️</b>. Retourne à {{ton:campagne}}.") },
     { id: 'map', target: '[data-screen="timeline"] .nb-tab[data-action="go-map"]', place: 'above',
       when: () => onScreen() === 'timeline' && scenariosDone() > 0, reached: () => onScreen() === 'map',
-      text: "<b>La carte de France</b> 🇫🇷<br>C'est là que tu dépenses {{tes:bulletins}}. Touche « Carte » !" },
-    { id: 'vote', target: '#map-viewport', final: true, noHand: true, place: 'top', okLabel: 'Suivant ▶',
+      text: L("<b>La carte de France</b> 🇫🇷<br>C'est là que tu dépenses {{tes:bulletins}}. Touche « Carte » !") },
+    { id: 'vote', target: '#map-viewport', final: true, noHand: true, place: 'top', okLabel: L("Suivant ▶"),
       when: () => onScreen() === 'map',
-      text: "<b>Touche un département</b> pour y voter 🗳️ : il prend la couleur {{du:candidat}} en tête. La carte est partagée par tous les joueurs !" },
-    { id: 'map-reset', target: '#map-reset', info: true, noHand: true, okLabel: 'Suivant ▶',
+      text: L("<b>Touche un département</b> pour y voter 🗳️ : il prend la couleur {{du:candidat}} en tête. La carte est partagée par tous les joueurs !") },
+    { id: 'map-reset', target: '#map-reset', info: true, noHand: true, okLabel: L("Suivant ▶"),
       when: () => onScreen() === 'map',
-      text: "<b>Chaque lundi, la carte repart à zéro</b> ⏳<br>{{Le:candidat}} qui gagne le plus de départements remporte la semaine. Indique ton département 🏠 : on te préviendra si {{ton:candidat}} s'y fait détrôner." },
+      text: L("<b>Chaque lundi, la carte repart à zéro</b> ⏳<br>{{Le:candidat}} qui gagne le plus de départements remporte la semaine. Indique ton département 🏠 : on te préviendra si {{ton:candidat}} s'y fait détrôner.") },
     { id: 'go-debate', target: '[data-screen="map"] .nb-tab[data-action="go-debate"]', place: 'above',
       when: () => onScreen() === 'map', reached: () => onScreen() === 'debate',
-      text: "<b>Le ring</b> 🥊<br>Touche « {{Debat}} » pour affronter {{les:candidats}}." },
-    { id: 'debate', target: '[data-screen="debate"] .dbt-ring', final: true, noHand: true, okLabel: 'Suivant ▶',
+      text: L("<b>Le ring</b> 🥊<br>Touche « {{Debat}} » pour affronter {{les:candidats}}.") },
+    { id: 'debate', target: '[data-screen="debate"] .dbt-ring', final: true, noHand: true, okLabel: L("Suivant ▶"),
       when: () => onScreen() === 'debate',
-      text: "<b>{{Debats}} contre l'IA</b> 🥊<br>Choisis ton adversaire ← → et affronte-le en direct : l'IA joue le vrai {{candidat}}." },
+      text: L("<b>{{Debats}} contre l'IA</b> 🥊<br>Choisis ton adversaire ← → et affronte-le en direct : l'IA joue le vrai {{candidat}}.") },
     { id: 'go-board', target: '[data-screen="debate"] .nb-tab[data-action="go-board"]', place: 'above',
       when: () => onScreen() === 'debate', reached: () => onScreen() === 'board',
-      text: "<b>La Place</b> 🏛️<br>Touche « La Place » : c'est là que les joueurs proposent leurs idées." },
-    { id: 'board', target: '[data-screen="board"] .board-scroll', final: true, noHand: true, place: 'top', okLabel: 'Suivant ▶',
+      text: L("<b>La Place</b> 🏛️<br>Touche « La Place » : c'est là que les joueurs proposent leurs idées.") },
+    { id: 'board', target: '[data-screen="board"] .board-scroll', final: true, noHand: true, place: 'top', okLabel: L("Suivant ▶"),
       when: () => onScreen() === 'board',
-      text: "<b>Si j'étais {{president}}…</b> 💡<br>Les joueurs publient leurs propositions et tout le monde vote 👍👎. Crée {{ton:candidat}} perso pour publier les tiennes !" },
+      text: L("<b>Si j'étais {{president}}…</b> 💡<br>Les joueurs publient leurs propositions et tout le monde vote 👍👎. Crée {{ton:candidat}} perso pour publier les tiennes !") },
     { id: 'go-multi', target: '[data-screen="board"] .nb-tab[data-action="go-multiplayer"]', place: 'above',
       when: () => onScreen() === 'board', reached: () => onScreen() === 'multiplayer',
-      text: "<b>Multi</b> 👥<br>Touche « Multi » pour jouer avec les autres joueurs." },
+      text: L("<b>Multi</b> 👥<br>Touche « Multi » pour jouer avec les autres joueurs.") },
     { id: 'clans', target: '[data-screen="multiplayer"] [data-mpsw="partis"]', see: '#mp-view-partis', info: true, noHand: true,
       when: () => onScreen() === 'multiplayer' && !$('#mp-view-partis').hidden,
-      text: "<b>{{Les:clans}}</b> 🏛️<br>Rejoins {{le:clan}} d'autres joueurs, ou fonde le tien avec Premium : chat entre membres, trophées et classement {{des:clans}} 🏆." },
+      text: L("<b>{{Les:clans}}</b> 🏛️<br>Rejoins {{le:clan}} d'autres joueurs, ou fonde le tien avec Premium : chat entre membres, trophées et classement {{des:clans}} 🏆.") },
     { id: 'mp-debats', target: '[data-screen="multiplayer"] [data-mpsw="debats"]',
       when: () => onScreen() === 'multiplayer', reached: () => onScreen() === 'multiplayer' && !$('#mp-view-debats').hidden,
-      text: "<b>{{Debats}} en ligne</b> ⚔️<br>Touche « {{Debats}} » pour affronter d'autres joueurs en direct." },
-    { id: 'end', final: true, okLabel: "C'est parti 🚀",   // bulle centrée, sans zone : seul « C'est parti » répond
+      text: L("<b>{{Debats}} en ligne</b> ⚔️<br>Touche « {{Debats}} » pour affronter d'autres joueurs en direct.") },
+    { id: 'end', final: true, okLabel: L("C'est parti 🚀"),   // bulle centrée, sans zone : seul « C'est parti » répond
       when: () => onScreen() === 'multiplayer' && !$('#mp-view-debats').hidden,
-      text: "Lance {{un:debat}}, invite un ami ou entraîne-toi contre un bot 🤖.<br><b>Tu sais tout : à toi {{le:elysee}} !</b> 🏛️" },
+      text: L("Lance {{un:debat}}, invite un ami ou entraîne-toi contre un bot 🤖.<br><b>Tu sais tout : à toi {{le:elysee}} !</b> 🏛️") },
   ];
   const onboardProgressKey = () => onboardKey() + '_STEPS';
 
@@ -8512,14 +8399,14 @@
         if (user.weeklyReward) {   // podium de la semaine écoulée → notif
           const w = user.weeklyReward;
           const medal = w.rank === 1 ? '🥇' : w.rank === 2 ? '🥈' : '🥉';
-          toast(`${medal} ${w.rank}ᵉ du classement de la semaine ! +${w.ballots} {{bulletins}} 🗳️`, 5000);
+          toast(L("{0} {1}ᵉ du classement de la semaine ! +{2} {{bulletins}} 🗳️", [medal, w.rank, w.ballots]), 5000);
         }
         if (user.refReward) {   // un filleul a joué → bulletins de parrainage crédités
-          toast(`🎉 Parrainage : +${user.refReward} {{bulletins}} 🗳️ ! Un ami a rejoint {{le:campagne}}.`, 5000);
+          toast(L("🎉 Parrainage : +{0} {{bulletins}} 🗳️ ! Un ami a rejoint {{le:campagne}}.", [user.refReward]), 5000);
         }
         if (user.comeback) {    // cadeau de retour (promis par les relances J+3 / J+7)
           const cb = user.comeback;
-          setTimeout(() => { toast(`🎁 Content de te revoir ! Cadeau de retour : +${cb.ballots} {{bulletins}} 🗳️`, 5500); celebrateBallots(user.ballots || 0); }, 1500);
+          setTimeout(() => { toast(L("🎁 Content de te revoir ! Cadeau de retour : +{0} {{bulletins}} 🗳️", [cb.ballots]), 5500); celebrateBallots(user.ballots || 0); }, 1500);
         }
         try { window.GameStreak?.boot?.(user.streak); } catch (_) {}
         setTimeout(() => { loadIdeasCount().catch(() => {}); }, 2500);   // compteur d'idées prêt avant d'ouvrir la fenêtre
@@ -8582,7 +8469,7 @@
      ne se relance pas le lendemain → on revérifie à chaque retour au premier plan.
      Au plus une pop-up auto par jour, jamais pendant un scénario ou une autre pop-up. */
   const DAILY_POPUP_KEY = 'GAME_DAILY_POPUP_DAY';
-  const parisDay = () => { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }); } catch (_) { return new Date().toISOString().slice(0, 10); } };
+  const parisDay = () => { try { return new Date().toLocaleDateString('en-CA', { timeZone: I18N.timezone }); } catch (_) { return new Date().toISOString().slice(0, 10); } };
   function markDailyPopupShown() { try { localStorage.setItem(DAILY_POPUP_KEY, parisDay()); } catch (_) {} }
   let dailyResumeAt = 0;
   async function checkDailyOnResume() {
@@ -8658,17 +8545,17 @@
     const st = $('#daily-streak-txt');
     if (st) {
       const sn = (currentUser && currentUser.streak && currentUser.streak.n) || 0;   // série de jours JOUÉS
-      const streakLine = sn > 0 ? ` · 🔥 série de ${sn} jour${sn > 1 ? 's' : ''}` : '';
+      const streakLine = sn > 0 ? L(" · 🔥 série de {0} jour{1}", [sn, sn > 1 ? 's' : '']) : '';
       st.innerHTML = available
-        ? `Tourne la roue chaque jour et gagne {{des:bulletins}} 🗳️${streakLine}`
-        : `✅ Roue déjà tournée aujourd'hui. Reviens demain !${streakLine}`;
+        ? L("Tourne la roue chaque jour et gagne {{des:bulletins}} 🗳️{0}", [streakLine])
+        : L("✅ Roue déjà tournée aujourd'hui. Reviens demain !{0}", [streakLine]);
     }
     const btn = $('#daily-claim-btn');
     if (btn){
       const l = btn.querySelector('.btn-label');
       if (available) {
         btn.hidden = false; btn.disabled = false; btn.dataset.action = 'daily-claim';
-        if (l) l.textContent = '🎡 Tourner la roue';
+        if (l) l.textContent = L("🎡 Tourner la roue");
       } else {
         // Roue déjà tournée : bouton « être notifié » SEULEMENT si les notifs ne sont
         // pas déjà activées ; sinon aucun bouton.
@@ -8676,7 +8563,7 @@
         Promise.resolve(window.GameNotifications?.checkPermission?.()).then(granted => {
           if (granted) { btn.hidden = true; return; }
           btn.hidden = false; btn.disabled = false; btn.dataset.action = 'daily-notify';
-          if (l) l.textContent = '🔔 Être notifié quand la roue est prête';
+          if (l) l.textContent = L("🔔 Être notifié quand la roue est prête");
         }).catch(() => {});
       }
     }
@@ -8687,14 +8574,14 @@
     const btn = $('#daily-claim-btn');
     const wheel = $('#daily-wheel');
     dailyWheelSpinning = true;
-    if (btn){ btn.disabled = true; const l=btn.querySelector('.btn-label'); if (l) l.textContent = 'La roue tourne…'; }
+    if (btn){ btn.disabled = true; const l=btn.querySelector('.btn-label'); if (l) l.textContent = L("La roue tourne…"); }
     let r;
     try { r = await Auth.dailyClaim(); }
-    catch(e){ dailyWheelSpinning = false; if (btn){ btn.disabled=false; const l=btn.querySelector('.btn-label'); if(l) l.textContent='🎡 Tourner la roue'; } toast('Réessaie dans un instant.', 2500); return; }
+    catch(e){ dailyWheelSpinning = false; if (btn){ btn.disabled=false; const l=btn.querySelector('.btn-label'); if(l) l.textContent=L("🎡 Tourner la roue"); } toast(L("Réessaie dans un instant."), 2500); return; }
     if (!r || !r.claimed) {   // déjà tournée aujourd'hui
       dailyWheelSpinning = false;
       const m=$('#modal-daily'); if (m) m.hidden = true;
-      toast('Roue déjà tournée aujourd\'hui. Reviens demain 🎡', 2500);
+      toast(L("Roue déjà tournée aujourd'hui. Reviens demain 🎡"), 2500);
       return;
     }
     if (r.slots) renderDailyWheel(r.slots);
@@ -8716,7 +8603,7 @@
       updateDayStreak();
       if (typeof r.ballots === 'number') { setBallots(r.ballots); celebrateBallots(r.ballots); }
       wheelReveal();                                   // 👏 + explosion de 🗳️
-      const st = $('#daily-streak-txt'); if (st) st.innerHTML = `🎉 Tu gagnes <strong>+${r.reward} {{bulletins}}</strong> 🗳️ !`;
+      const st = $('#daily-streak-txt'); if (st) st.innerHTML = L("🎉 Tu gagnes <strong>+{0} {{bulletins}}</strong> 🗳️ !", [r.reward]);
       const l = btn && btn.querySelector('.btn-label'); if (l) l.textContent = `✅ +${r.reward} 🗳️`;
       toast(`🎡 +${r.reward} {{bulletins}} !`, 3000);
       dailyWheelSpinning = false;
@@ -8762,22 +8649,22 @@
     if (cur && cur !== 'quests') questsReturnScreen = cur;
     const dm = $('#modal-daily'); if (dm) dm.hidden = true;
     showScreen('quests');
-    const box = $('#quests-list'); if (box) box.innerHTML = '<p class="mp-empty">Chargement…</p>';
+    const box = $('#quests-list'); if (box) box.innerHTML = L("<p class=\"mp-empty\">Chargement…</p>");
     try {
       const u = await Auth.me();
       if (u){ currentUser = u; if (typeof u.ballots === 'number') setBallots(u.ballots); renderQuests(u.quests || []); setQuestPulse(questHasClaimable(u)); }
-    } catch(e){ if (box) box.innerHTML = '<p class="mp-empty">Erreur de chargement.</p>'; }
+    } catch(e){ if (box) box.innerHTML = L("<p class=\"mp-empty\">Erreur de chargement.</p>"); }
   }
   function renderQuests(quests){
     const box = $('#quests-list'); if (!box) return;
-    if (!quests || !quests.length){ box.innerHTML = '<p class="mp-empty">Aucun objectif aujourd\'hui.</p>'; return; }
+    if (!quests || !quests.length){ box.innerHTML = L("<p class=\"mp-empty\">Aucun objectif aujourd'hui.</p>"); return; }
     box.innerHTML = quests.map(q => {
       const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
       const state = q.claimed ? 'claimed' : (q.done ? 'done' : '');
       const btn = q.claimed
         ? '<span class="quest-claimed">✅</span>'
         : q.done
-          ? `<button class="btn btn-primary quest-claim-btn" data-action="quest-claim" data-id="${q.id}"><span class="btn-label btn-label-center">Récupérer</span></button>`
+          ? L("<button class=\"btn btn-primary quest-claim-btn\" data-action=\"quest-claim\" data-id=\"{0}\"><span class=\"btn-label btn-label-center\">Récupérer</span></button>", [q.id])
           : `<span class="quest-reward">+${q.reward} 🗳️</span>`;
       return `<div class="quest-card ${state}">
         <div class="quest-head"><span class="quest-label">${q.label}</span><span class="quest-frac">${Math.min(q.progress, q.target)}/${q.target}</span></div>
@@ -8793,9 +8680,9 @@
     try {
       const r = await Auth.questsClaim(id);
       if (r && typeof r.ballots === 'number') celebrateBallots(r.ballots);
-      if (r && r.claimed) toast(`🎯 Objectif accompli ! +${r.reward} 🗳️`, 3000);
+      if (r && r.claimed) toast(L("🎯 Objectif accompli ! +{0} 🗳️", [r.reward]), 3000);
       if (r && r.quests) { renderQuests(r.quests); if (currentUser) currentUser.quests = r.quests; setQuestPulse(questHasClaimable({ quests: r.quests })); }
-    } catch(e){ if (btn) btn.disabled = false; toast('Réessaie dans un instant.', 2000); }
+    } catch(e){ if (btn) btn.disabled = false; toast(L("Réessaie dans un instant."), 2000); }
   }
   function questsBack(){
     const back = questsReturnScreen || 'menu';
