@@ -1999,7 +1999,7 @@
     const full = n <= 0;
     if (left) left.textContent = full
       ? L("Limite atteinte (5 max)")
-      : n + ' proposition' + (n > 1 ? 's' : '') + ' restante' + (n > 1 ? 's' : '');
+      : L("{0} proposition{1} restante{1}", [n, n > 1 ? 's' : '']);
     if (send) send.disabled = full;
     if (input) { input.disabled = full; input.placeholder = full ? L("Merci pour tes idées !") : L("Ton idée, ta suggestion ou le bug rencontré (500 caractères max)…"); }
   }
@@ -4871,8 +4871,9 @@
     winDefault: L("Les comptes tiennent"), sanction: 'Sanction', failDefault: L("Le déficit dérape"), onLine: L("{{ton:ligne}} plaît 👍"),
     tiers: [[L("Objectif atteint !"), ''], [L("Presque !"), ''], [L("Équilibre fragile"), ''], [L("Dérapage"), '']],
   }, BUDGET_MG.texts || {});
-  const fmtMd = (n) => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
-  const fmtPct = (n) => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
+  // un chiffre après la virgule, au format de la langue du jeu (5,9 en français, 5.9 en anglais)
+  const fmt1 = (n) => { const v = Math.round(n * 10) / 10; return window.I18N && I18N.num ? I18N.num(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : v.toFixed(1); };
+  const fmtMd = fmt1, fmtPct = fmt1;
 
   // Les épisodes sont préparés dès le briefing (l'IA met ~10-15 s) pour démarrer sans attente.
   let budgetPrefetch = null;
@@ -4904,7 +4905,7 @@
         '<div class="mgm-score">👤 <span class="mgb-score-num">0</span></div>' +
       '</div>' +
       '<div class="mgb-gauge">' +
-        '<div class="mgb-g-head"><span>' + W(BT.gauge) + '</span><b><span class="mgb-def">5,9</span> ' + W(BT.unitPct) + '</b></div>' +
+        '<div class="mgb-g-head"><span>' + W(BT.gauge) + '</span><b><span class="mgb-def">' + fmtPct(5.9) + '</span> ' + W(BT.unitPct) + '</b></div>' +
         '<div class="mgb-g-bar"><i class="mgb-g-fill"></i><b class="mgb-g-goal" title="Objectif 3 %"></b></div>' +
         L("<div class=\"mgb-g-sub\">Objectif : passer sous <b>3 %</b></div>") +
       '</div>' +
@@ -5021,7 +5022,7 @@
     const ok = sum >= ep.target - 1e-6;
     const box = budget.el.querySelector('.mgb-sum');
     box.className = 'mgb-sum ' + (ok ? 'ok' : 'ko');
-    box.innerHTML = W(BT.collected) + ' : <b>' + fmtMd(sum) + ' / ' + fmtMd(ep.target) + ' ' + BT.unit + '</b> ' + (ok ? '✅' : L("— insuffisant"));
+    box.innerHTML = L("{0}&nbsp;: <b>{1}</b> ", [W(BT.collected), fmtMd(sum) + ' / ' + fmtMd(ep.target) + ' ' + BT.unit]) + (ok ? '✅' : L("— insuffisant"));
     const go = budget.el.querySelector('.mgb-btn.go');
     go.disabled = !ok;
     go.textContent = ok ? L("Valider le budget ✓") : L("Valider");
