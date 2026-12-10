@@ -301,6 +301,9 @@
     applyColors();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyColors, { once: true });
     fixTitle();
+    // Fonctions coupées par le thème (theme.js → features) : [data-feature="x"] retiré (pages légales comprises).
+    const prune = () => { const F = (THEME && THEME.features) || {}; document.querySelectorAll('[data-feature]').forEach((el) => { if (F[el.dataset.feature] === false) el.remove(); }); };
+    prune(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', prune, { once: true });
     fixNode(document.documentElement);
     // Tout texte inséré plus tard (rendus JS) est corrigé avant l'affichage
     // (les callbacks d'un MutationObserver passent avant le prochain rendu).
