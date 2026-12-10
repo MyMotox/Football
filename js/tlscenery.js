@@ -786,10 +786,9 @@ window.TLScenery = (() => {
     if (!opts.rural && pts.length > 1) (SK.landmarks || []).forEach((lm) => {
       const w = lm.w || 30, h = lm.h || 20, yAt = yStart + Math.max(0, Math.min(1, lm.at || 0)) * (yEnd - yStart);
       const xs = [W * 0.8, W * 0.88, W - w / 2 + 6, W * 0.2, W * 0.12, w / 2 - 6];   // à droite d'abord : la colonne de boutons est à gauche
-      for (const dy of [0, 10, -10, 20, -20, 32, -32, 46, -46, 60, -60]) {
+      for (const cx of xs) for (const dy of [0, 10, -10, 20, -20, 32, -32, 46, -46, 60, -60]) {
         const yb = yAt + dy;
-        const cx = xs.find(x => clearOf(x - w / 2, yb - h, x + w / 2, yb + 2) && clearOf(x - w / 2, yb - h, x + w / 2, yb + 2, hardRoad));
-        if (cx === undefined) continue;
+        if (!clearOf(cx - w / 2, yb - h, cx + w / 2, yb + 2) || !clearOf(cx - w / 2, yb - h, cx + w / 2, yb + 2, hardRoad)) continue;
         markHard(cx - w / 2, yb - h, cx + w / 2, yb + 2);
         items.push({ y: yb, f: () => lm.draw(kit, cx, yb, r) });
         return;
