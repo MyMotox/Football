@@ -487,9 +487,17 @@
   }
 
   /* ---------- rendu ---------- */
+  // Habillage du thème (theme/skin.js → GAME_SKIN.hq) : un décor par étape, prioritaire sur celui du moteur.
+  // Chaque fonction reçoit (c, o, kit) : c = pinceaux (c.R, c.Q, c.L, c.E, c.T, c.B, c.raw…), o = la pièce
+  // (W, H, f = ligne du sol, L/Rr = bords du mur du fond, ceil, light, col, wall(), fx(), depth()…).
+  const SKIN_HQ = (window.GAME_SKIN && window.GAME_SKIN.hq) || {};
+  const KIT = { mix, shade, shell, wallQuad, floorPoly, rows, floorLines, checker, floorBox, glow, sky, cloud, city, garden,
+    frenchWindow, curtain, flagPole, plant, frame, poster, lampPendant, lightCone, laptop, monitor, mug, papers, chair,
+    FLAG, FLAG2, HT, STAGES };
+
   function render(o) {
     const { screen, illu, candidate, female, popularity, headSrc, headEmoji } = o;
-    const stage = STAGES[o.stage] ? o.stage : 'elysee';
+    const stage = (STAGES[o.stage] || SKIN_HQ[o.stage]) ? o.stage : 'elysee';
     if (!screen) return;
     let bg = screen.querySelector('.hq-scene');
     if (!bg) { bg = document.createElement('div'); bg.className = 'hq-scene'; bg.setAttribute('aria-hidden', 'true'); screen.insertBefore(bg, screen.firstChild); }
@@ -541,7 +549,7 @@
     if (bg.dataset.key === key) return;
     bg.dataset.key = key;
     const c = canvas();
-    STAGES[stage](c, room({ W, H, f, light, col }));
+    (SKIN_HQ[stage] || STAGES[stage])(c, room({ W, H, f, light, col }), KIT);
     const tint = light === 'night' ? `<rect width="${W}" height="${H}" fill="#060a26" opacity=".34"/>` : light === 'dusk' ? `<rect width="${W}" height="${H}" fill="#4a2140" opacity=".14"/>` : '';
     // voiles légers (haut : derrière le titre ; bords : léger vignettage) — les petits textes du bas ont leur pastille
     const V = [.16, [[0, .5], [.16, .32], [.26, .1], [.34, 0], [.74, 0], [1, .26]]];

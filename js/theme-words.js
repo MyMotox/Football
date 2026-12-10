@@ -123,10 +123,17 @@
   /* ---------- Traduction ---------- */
   // Dictionnaire : { 'texte français': 'traduction' }. Navigateur : window.I18N_DICT (js/lang/<locale>.js) ;
   // serveur : passé à la factory (lib/theme.js).
+  // Remplacements propres au jeu (theme.js → texts) : { 'texte source du moteur': 'texte du jeu' },
+  // prioritaires sur le dictionnaire, dans toutes les langues (français compris).
+  const TEXTS = (THEME && THEME.texts && typeof THEME.texts === 'object') ? THEME.texts : null;
+  const HAS_TEXTS = !!TEXTS && Object.keys(TEXTS).length > 0;
+  const TRANSLATE = !IS_FR || HAS_TEXTS;
+  let mergedFor, merged = null;
   function dict() {
-    if (IS_FR) return null;
-    if (SERVER_DICT) return SERVER_DICT;
-    return (typeof window !== 'undefined' && window.I18N_DICT) || null;
+    const base = IS_FR ? null : (SERVER_DICT || (typeof window !== 'undefined' && window.I18N_DICT) || null);
+    if (!HAS_TEXTS) return base;
+    if (!merged || mergedFor !== base) { mergedFor = base; merged = Object.assign({}, base || {}, TEXTS); }
+    return merged;
   }
   function fill(s, vars) {
     if (vars == null || s.indexOf('{') === -1) return s;
@@ -281,7 +288,7 @@
   }
   function fixTitle() {
     let v = document.title;
-    if (!IS_FR && dict()) { const k = norm(v); const d = dict(); if (Object.prototype.hasOwnProperty.call(d, k)) v = d[k]; }
+    if (dict()) { const k = norm(v); const d = dict(); if (Object.prototype.hasOwnProperty.call(d, k)) v = d[k]; }
     if (needs(v)) v = t(v);
     if (v !== document.title) document.title = v;
   }
@@ -302,7 +309,7 @@
         if (m.type === 'characterData') fixNode(m.target);
         else if (m.type === 'attributes') fixNode(m.target);
         // innerHTML d'une phrase avec du gras : traduire la phrase entière (le parent), pas ses morceaux.
-        else if (!IS_FR && m.target.nodeType === 1 && m.target.firstElementChild && inlineOnly(m.target) && m.target !== document.body) fixNode(m.target);
+        else if (TRANSLATE && m.target.nodeType === 1 && m.target.firstElementChild && inlineOnly(m.target) && m.target !== document.body) fixNode(m.target);
         else m.addedNodes.forEach(fixNode);
       }
       fixTitle();

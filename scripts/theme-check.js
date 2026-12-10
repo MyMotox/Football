@@ -70,6 +70,11 @@ if (CUR !== undefined && !/^[A-Z]{3}$/.test(CUR)) err('monetization.currency : c
 const TZ = (THEME.game || {}).timezone;
 if (TZ) { try { new Intl.DateTimeFormat('en', { timeZone: TZ }); } catch (e) { err(`game.timezone « ${TZ} » inconnu (ex. « Europe/Paris », « America/New_York »)`); } }
 
+if (THEME.texts !== undefined) {
+  if (!isObj(THEME.texts)) err('texts : objet { \'texte source du moteur\': \'texte du jeu\' }');
+  else Object.entries(THEME.texts).forEach(([k, v]) => { if (typeof v !== 'string') err(`texts[« ${k.slice(0, 40)} »] : chaîne attendue`); });
+}
+
 const WORDS = THEME.words || {};
 const REQUIRED_WORDS = ['marque', 'candidat', 'electeur', 'bulletin', 'campagne', 'election', 'president', 'elysee', 'parti', 'clan',
   'monument', 'qg', 'pays', 'sondage', 'debat', 'rival', 'programme', 'ligne', 'gauche', 'droite', 'axe', 'jour'];

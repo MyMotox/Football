@@ -50,7 +50,10 @@
      et appliqué AUX DEUX timelines (éclair ET complète). */
   const MINIGAMES_READY = ['debat', 'poster', 'discours', 'twitter', 'budget'];   // types implémentés
   // 'manif' n'est PAS dans la rotation : uniquement sur des cases imposées (kind: 'manif').
-  const MG = TC.minigames || {};   // textes des mini-jeux (theme/content.js → minigames)
+  const MG = TC.minigames || {};
+  // Habillage des mini-jeux (theme/skin.js → GAME_SKIN.minigames) : décors de remplacement, facultatifs.
+  const SKIN_MG = (window.GAME_SKIN && window.GAME_SKIN.minigames) || {};
+  const SKP = SKIN_MG.poster || {}, SKU = SKIN_MG.urne || {}, SKO = SKIN_MG.oeufs || {}, SKM = SKIN_MG.manif || {};   // textes des mini-jeux (theme/content.js → minigames)
   // Textes de décor / de mémoire des mini-jeux Urne et Œufs (content.minigames.<jeu>.texts).
   const UT = Object.assign({ banner: L("BUREAU DE VOTE"), poster1: L("VOTE<br>EN COURS"), poster2: L("🆔<br>PIÈCE<br>D'IDENTITÉ<br>OBLIGATOIRE"),
     memoCaught: L("Urne : pris la main dans le sac"), memoOk: L("Urne : {n} {{bulletins}} glissés en douce") }, (MG.urne && MG.urne.texts) || {});
@@ -3420,11 +3423,11 @@
   const POSTER_DURATION_MS = 30000;
   const POSTER_OWN_RATIO   = 0.35;    // ~35 % d'affiches "à toi"
   const POSTER_SLOGANS = ((MG.poster || {}).slogans || []).length ? MG.poster.slogans : [L("Votez pour moi")];
-  const POSTER_BG = ['#c0392b', '#2471a3', '#1e8449', '#8e44ad', '#d68910', '#16a085', '#a93226', '#2c3e50'];
+  const POSTER_BG = (SKP.bg && SKP.bg.length) ? SKP.bg : ['#c0392b', '#2471a3', '#1e8449', '#8e44ad', '#d68910', '#16a085', '#a93226', '#2c3e50'];
   let poster = null;   // état de la manche en cours
   // Décor : mur de briques de nuit, réverbère, trottoir, et le panneau électoral municipal
   // (tôle grise, numéro du candidat) sur lequel on colle / arrache.
-  const POSTER_SCENE_HTML =
+  const POSTER_SCENE_HTML = SKP.sceneHTML ||
     '<div class="mgp-wall"><i class="mgp-lamp"></i><i class="mgp-glow"></i></div>' +
     '<div class="mgp-pavement"></div>' +
     '<div class="mgp-board"><span class="mgp-plate">N° <b class="mgp-plate-n">7</b></span><div class="mgp-scraps"></div></div>' +
@@ -3440,6 +3443,7 @@
   // Contenu "affiche réaliste" (papier agrafé sur le panneau) — réutilisé par le
   // tutoriel et par la manche.
   function posterPaperHTML(cand, slogan, isOwn) {
+    if (typeof SKP.paperHTML === 'function') return SKP.paperHTML(cand, slogan, isOwn, { face: posterFace, esc: escapeHtml, W, L, THEME });
     return (
       '<div class="mgp-paper">' +
         '<i class="mgp-staple tl"></i><i class="mgp-staple tr"></i>' +
@@ -3585,7 +3589,7 @@
     const scoreNum = el.querySelector('.mgp-score-num');
     const timeNum = el.querySelector('.mgp-time-num');
     stage.innerHTML = POSTER_SCENE_HTML;   // décor + panneau neuf (sans restes d'affiches)
-    stage.querySelector('.mgp-plate-n').textContent = 1 + Math.floor(Math.random() * 12);
+    const plate = stage.querySelector('.mgp-plate-n'); if (plate) plate.textContent = 1 + Math.floor(Math.random() * 12);
     el.classList.remove('low');
     scoreNum.textContent = '0';
     if (timeNum) timeNum.textContent = Math.round(POSTER_DURATION_MS / 1000);
@@ -4424,8 +4428,8 @@
   const MANIF_MAX_CHARS = 100;
   const MANIF_MAX_STICKERS = 2;
   const MANIF_STICKERS = ((MG.manif || {}).stickers || []).length ? MG.manif.stickers : ['✊', '📢', '🔥', '❤️'];
-  const MANIF_BOARD_COLORS = ['#c9a36b', '#f3efe6', '#f7d154', '#f49ac1', '#9be29b', '#8ecae6', '#f6a15b', '#d9c2f0'];
-  const MANIF_INKS = ['#1b1b1f', '#1b1b1f', '#1b1b1f', '#b3261e', '#1e4fa3'];
+  const MANIF_BOARD_COLORS = (SKM.boardColors && SKM.boardColors.length) ? SKM.boardColors : ['#c9a36b', '#f3efe6', '#f7d154', '#f49ac1', '#9be29b', '#8ecae6', '#f6a15b', '#d9c2f0'];
+  const MANIF_INKS = (SKM.inks && SKM.inks.length) ? SKM.inks : ['#1b1b1f', '#1b1b1f', '#1b1b1f', '#b3261e', '#1e4fa3'];
   const MANIF_FALLBACK_CAUSES = ((MG.manif || {}).fallbackCauses || []).length ? MG.manif.fallbackCauses : [L("le prix du pain")];
   // Taille du texte selon sa longueur (carton de 280 × 180).
   function manifFontSize(len) {
@@ -5113,7 +5117,7 @@
   let urneLastCaught = false, urneLastCount = 0, urneBallotHTML = '';
 
   // Personnages dessinés (SVG) : tête qui pivote, yeux qui bougent, bouche qui parle.
-  const URNE_ASSE_SVG =
+  const URNE_ASSE_SVG = SKU.asseSVG ||
     '<svg class="mgu-svg" viewBox="0 0 120 140" aria-hidden="true">' +
       '<path d="M10 140 C12 104 32 92 60 92 C88 92 108 104 110 140Z" fill="#33415f"/>' +
       '<path d="M48 93 L60 118 L72 93Z" fill="#f4f4f4"/><path d="M57 97 L60 125 L63 97Z" fill="#c0392b"/>' +
@@ -5130,7 +5134,7 @@
         '<ellipse class="mgu-mouth" cx="60" cy="82" rx="6" ry="3" fill="#7a2e2e"/>' +
       '</g>' +
     '</svg>';
-  const URNE_OTHER_SVG =
+  const URNE_OTHER_SVG = SKU.otherSVG ||
     '<svg class="mgu-svg" viewBox="0 0 120 140" aria-hidden="true">' +
       '<path d="M12 140 C14 106 34 94 60 94 C86 94 106 106 108 140Z" fill="#9b4f78"/>' +
       '<path d="M44 96 Q60 112 76 96" fill="none" stroke="#f4e9ef" stroke-width="5"/>' +
@@ -5163,12 +5167,12 @@
       '</div>' +
       '<div class="mgu-timer"><i class="mgu-timer-bar"></i></div>' +
       '<div class="mgu-stage">' +
-        '<div class="mgu-wall">' +
+        '<div class="mgu-wall">' + (SKU.wallHTML ||
           '<div class="mgu-banner">' + UT.banner + ' <b id="mgu-num">N°3</b></div>' +
           '<div class="mgu-poster p1">' + UT.poster1 + '</div>' +
           '<div class="mgu-poster p2">' + UT.poster2 + '</div>' +
           '<div class="mgu-clock"><i class="h"></i><i class="m"></i></div>' +
-          '<div class="mgu-booth"><i></i><i></i></div>' +
+          '<div class="mgu-booth"><i></i><i></i></div>') +
         '</div>' +
         '<div class="mgu-floor"></div>' +
         '<div class="mgu-people">' +
@@ -5176,19 +5180,19 @@
           '<div class="mgu-char mgu-asse" id="mgu-asse">' + URNE_ASSE_SVG + '<span class="mgu-mark" id="mgu-mark">?</span></div>' +
           '<div class="mgu-bubble" id="mgu-bubble"></div>' +
         '</div>' +
-        L("<div class=\"mgu-table\"><div class=\"mgu-sheet\"></div><div class=\"mgu-pen\"></div><span class=\"mgu-tag\">ASSESSEUR</span></div>") +
+        (SKU.tableHTML || L("<div class=\"mgu-table\"><div class=\"mgu-sheet\"></div><div class=\"mgu-pen\"></div><span class=\"mgu-tag\">ASSESSEUR</span></div>")) +
         '<div class="mgu-glare"></div>' +
         L("<div class=\"mgu-status\" id=\"mgu-status\">😌 Il discute… vas-y !</div>") +
         '<div class="mgu-urn-zone">' +
           // pile de bulletins blancs : on tape celui du dessus, il part dans la fente
           '<div class="mgu-insert" id="mgu-insert"></div>' +
           L("<button class=\"mgu-env\" id=\"mgu-env\" type=\"button\" aria-label=\"Glisser {{le:bulletin}} dans l'urne\">") +
-            L("<span class=\"mgu-env-k\">{{ELECTIONS}} ANTICIPÉES</span><span class=\"mgu-env-name\" id=\"mgu-env-name\"></span><span class=\"mgu-env-flag\"></span>") +
+            (SKU.envHTML || L("<span class=\"mgu-env-k\">{{ELECTIONS}} ANTICIPÉES</span><span class=\"mgu-env-name\" id=\"mgu-env-name\"></span><span class=\"mgu-env-flag\"></span>")) +
           '</button>' +
           '<span class="mgu-hand" aria-hidden="true">👆</span>' +
-          '<div class="mgu-urn">' +
+          '<div class="mgu-urn">' + (SKU.urnHTML ||
             '<div class="mgu-slot"></div><div class="mgu-fill" id="mgu-fill"></div>' +
-            '<div class="mgu-counter" id="mgu-counter">0000</div>' +
+            '<div class="mgu-counter" id="mgu-counter">0000</div>') +
           '</div>' +
         '</div>' +
         L("<div class=\"mgu-hint\">👆 Tape {{le:bulletin}} à toute vitesse… mais jamais quand il regarde !</div>") +
@@ -5211,10 +5215,9 @@
     const words = String(cand.name || L("Moi")).trim().split(/\s+/);
     const last = (words.length > 1 ? words.slice(1).join(' ') : words[0]).toUpperCase();
     const nm = el.querySelector('#mgu-env-name');
-    nm.textContent = last;
-    nm.style.fontSize = (last.length > 12 ? 12 : last.length > 9 ? 14 : 17) + 'px';
+    if (nm) { nm.textContent = last; nm.style.fontSize = (last.length > 12 ? 12 : last.length > 9 ? 14 : 17) + 'px'; }
     urneBallotHTML = el.querySelector('#mgu-env').innerHTML;
-    el.querySelector('#mgu-num').textContent = 'N°' + (1 + Math.floor(Math.random() * 42));
+    const num = el.querySelector('#mgu-num'); if (num) num.textContent = 'N°' + (1 + Math.floor(Math.random() * 42));
     el.querySelector('.mgu-score').textContent = '0';
     el.querySelector('#mgu-counter').textContent = '0000';
     el.querySelector('#mgu-end').hidden = true;
@@ -5371,7 +5374,7 @@
      --------------------------------------------------------------- */
   let oeufs = null;
   const OEUFS_N = 20, OEUFS_GAIN = 10, OEUFS_LOSS = 8;
-  const OEUFS_PROJ = [
+  const OEUFS_PROJ = (SKO.proj && SKO.proj.length) ? SKO.proj : [
     { k: 'egg', html: '🥚', name: L("œuf") },
     { k: 'tomato', html: '🍅', name: 'tomate' },
     { k: 'flour', name: 'farine', html:
@@ -5383,7 +5386,7 @@
   const OEUFS_CROUCH_MS = 700;
   let oeufsLast = { dodged: 0, total: 0, electors: 0 };
   // Décor : meeting de nuit — écran géant, rampe de projecteurs, drapeaux, scène en bois.
-  const OEUFS_DECOR_SVG =
+  const OEUFS_DECOR_SVG = SKO.decorSVG ? (typeof SKO.decorSVG === 'function' ? SKO.decorSVG({ OT, W, esc: escapeHtml }) : SKO.decorSVG) :
     '<svg viewBox="0 0 390 620" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">' +
       '<defs><linearGradient id="mgoBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1330"/><stop offset=".6" stop-color="#2a1f5c"/><stop offset="1" stop-color="#3b2470"/></linearGradient>' +
       '<linearGradient id="mgoScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f4fa8"/><stop offset=".5" stop-color="#3a7bd5"/><stop offset="1" stop-color="#1b3c86"/></linearGradient>' +
@@ -5405,7 +5408,7 @@
       '<rect x="0" y="356" width="390" height="6" fill="#ffd54f" opacity=".85"/>' +
     '</svg>';
   // Foule en silhouettes (premier rang), quelques bras levés avec tomates / pancartes
-  const OEUFS_CROWD_SVG =
+  const OEUFS_CROWD_SVG = SKO.crowdSVG ||
     '<svg viewBox="0 0 390 120" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">' +
       [[20, 0], [62, 1], [104, 0], [146, 2], [188, 0], [230, 1], [272, 0], [314, 3], [356, 0]].map(([x, t], i) =>
         '<g class="mgo-fan" style="animation-delay:' + (i % 4) * 0.18 + 's">' +
@@ -5424,7 +5427,7 @@
     el.className = 'mg-oeufs';
     el.hidden = true;
     el.innerHTML =
-      L("<div class=\"mgm-top\"><button class=\"mg-quit\" type=\"button\" aria-label=\"Quitter\">‹</button><div class=\"mgm-brand\">🥚 L'esquive</div><div class=\"mgm-round\"><span class=\"mgo-n\">1</span>/{0}</div><div class=\"mgm-score\">👤 <span class=\"mgo-score\">0</span></div></div><div class=\"mgo-stage\" id=\"mgo-stage\"><div class=\"mgo-bg\">{1}</div><div class=\"mgo-beams\"><i></i><i></i><i></i><i></i></div><div class=\"mgo-cand\" id=\"mgo-cand\"><div class=\"mgo-face\" id=\"mgo-face\"></div><div class=\"mgo-splats\" id=\"mgo-splats\"></div></div><div class=\"mgo-podium\"><div class=\"mgo-podium-top\"></div><div class=\"mgo-podium-body\"><i></i><span id=\"mgo-name\"></span></div></div><div class=\"mgo-warn\" id=\"mgo-warn\"></div><div class=\"mgo-target\" id=\"mgo-target\">🎯</div><div class=\"mgo-arrow\" id=\"mgo-arrow\"><span>➜</span><b></b></div><div class=\"mgo-crowd\">{2}</div><div class=\"mgo-pop\" id=\"mgo-pop\"></div><div class=\"mgo-hint\" id=\"mgo-hint\">Ne reste pas sur la cible 🎯 !</div><div class=\"mgo-end\" id=\"mgo-end\" hidden></div></div><div class=\"mgo-pad\"><button class=\"mgo-btn\" data-dir=\"left\" aria-label=\"Esquiver à gauche\">⬅️</button><button class=\"mgo-btn\" data-dir=\"down\" aria-label=\"Se baisser\">⬇️</button><button class=\"mgo-btn\" data-dir=\"right\" aria-label=\"Esquiver à droite\">➡️</button></div>", [OEUFS_N, OEUFS_DECOR_SVG, OEUFS_CROWD_SVG]);
+      L("<div class=\"mgm-top\"><button class=\"mg-quit\" type=\"button\" aria-label=\"Quitter\">‹</button><div class=\"mgm-brand\">{3}</div><div class=\"mgm-round\"><span class=\"mgo-n\">1</span>/{0}</div><div class=\"mgm-score\">👤 <span class=\"mgo-score\">0</span></div></div><div class=\"mgo-stage\" id=\"mgo-stage\"><div class=\"mgo-bg\">{1}</div><div class=\"mgo-beams\"><i></i><i></i><i></i><i></i></div><div class=\"mgo-cand\" id=\"mgo-cand\"><div class=\"mgo-face\" id=\"mgo-face\"></div><div class=\"mgo-splats\" id=\"mgo-splats\"></div></div><div class=\"mgo-podium\"><div class=\"mgo-podium-top\"></div><div class=\"mgo-podium-body\"><i></i><span id=\"mgo-name\"></span></div></div><div class=\"mgo-warn\" id=\"mgo-warn\"></div><div class=\"mgo-target\" id=\"mgo-target\">🎯</div><div class=\"mgo-arrow\" id=\"mgo-arrow\"><span>➜</span><b></b></div><div class=\"mgo-crowd\">{2}</div><div class=\"mgo-pop\" id=\"mgo-pop\"></div><div class=\"mgo-hint\" id=\"mgo-hint\">Ne reste pas sur la cible 🎯 !</div><div class=\"mgo-end\" id=\"mgo-end\" hidden></div></div><div class=\"mgo-pad\"><button class=\"mgo-btn\" data-dir=\"left\" aria-label=\"Esquiver à gauche\">⬅️</button><button class=\"mgo-btn\" data-dir=\"down\" aria-label=\"Se baisser\">⬇️</button><button class=\"mgo-btn\" data-dir=\"right\" aria-label=\"Esquiver à droite\">➡️</button></div>", [OEUFS_N, OEUFS_DECOR_SVG, OEUFS_CROWD_SVG, escapeHtml(((MG.oeufs && MG.oeufs.emoji) || '🥚') + ' ' + ((MG.oeufs && MG.oeufs.label) || L("L'esquive")))]);
     (document.getElementById('app') || document.body).appendChild(el);
     el.querySelector('.mg-quit').addEventListener('click', openAbort);
     el.querySelectorAll('.mgo-btn').forEach(b => b.addEventListener('pointerdown', (e) => { e.preventDefault(); oeufsDodge(b.dataset.dir); }));
@@ -5594,9 +5597,9 @@
       const box = el.querySelector('#mgo-splats');
       box.appendChild(sp); while (box.children.length > 5) box.firstChild.remove();
       cand.classList.remove('hit'); void cand.offsetWidth; cand.classList.add('hit');
-      oeufsPop(L("Touché ") + (p.type.k === 'flour' ? L("par la farine") : 'par ' + (p.type.k === 'egg' ? L("un œuf") : L("une tomate"))) + ' ! −' + OEUFS_LOSS + ' 👤', false);
+      oeufsPop((p.type.hit ? W(p.type.hit) : L("Touché ") + (p.type.k === 'flour' ? L("par la farine") : 'par ' + (p.type.k === 'egg' ? L("un œuf") : L("une tomate"))) + ' !') + ' −' + OEUFS_LOSS + ' 👤', false);
       window.GameHaptics?.error?.();
-      posterSound('splat-' + (p.type.k === 'egg' ? 'egg' : p.type.k === 'tomato' ? 'tomato' : 'flour')); setTimeout(() => posterSound('loss'), 120);
+      posterSound(p.type.sound || ('splat-' + (p.type.k === 'egg' ? 'egg' : p.type.k === 'tomato' ? 'tomato' : 'flour'))); setTimeout(() => posterSound('loss'), 120);
     }
     const sc = el.querySelector('.mgo-score');
     sc.textContent = (oeufs.electors > 0 ? '+' : '') + fmtNum(oeufs.electors);
