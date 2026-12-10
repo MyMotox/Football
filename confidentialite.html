@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <script src="/theme/theme.js"></script>
+  <script src="/js/theme-words.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Politique de confidentialité · {{marque}}</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    /* Override de styles.css (qui centre le body en flex pour le format mobile) */
+    html, body {
+      display: block !important;
+      align-items: initial !important;
+      justify-content: initial !important;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background: #0b0d12;
+      color: #f4f4f6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    .doc {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 22px 80px;
+    }
+    .doc h1 {
+      font-size: 1.7rem;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    .doc .updated {
+      color: #9aa0ad;
+      font-size: 0.85rem;
+      margin: 0 0 32px;
+    }
+    .doc h2 {
+      font-size: 1.15rem;
+      margin: 34px 0 10px;
+      color: #f4f4f6;
+    }
+    .doc p, .doc li { color: #d6d9e0; font-size: 0.96rem; }
+    .doc ul { padding-left: 20px; }
+    .doc li { margin: 6px 0; }
+    .doc a { color: #7aa2ff; }
+    .doc strong { color: #fff; }
+    .doc table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    .doc th, .doc td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid #232733;
+      vertical-align: top;
+    }
+    .doc th { color: #fff; }
+    .doc .back {
+      display: inline-block;
+      margin-bottom: 26px;
+      color: #9aa0ad;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .doc .back:hover { color: #f4f4f6; }
+    .doc .disclaimer {
+      margin: 22px 0 10px;
+      padding: 16px 18px;
+      background: #15171f;
+      border: 1px solid #2c3240;
+      border-left: 3px solid #ff6b81;
+      border-radius: 10px;
+    }
+    .doc .disclaimer h2 { margin-top: 0; }
+    .doc .disclaimer p { color: #e2e4ea; }
+    .doc .disclaimer p:last-child { margin-bottom: 0; }
+  
+    .doc .legal-nav { margin-top: 48px; padding-top: 18px; border-top: 1px solid #232733; display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; }
+    .doc .legal-nav a { color: #9aa0ad; text-decoration: none; }
+    .doc .legal-nav a:hover, .doc .legal-nav a[aria-current] { color: #f4f4f6; }
+  </style>
+</head>
+<body>
+  <main class="doc">
+    <a class="back" href="/">← Retour au jeu</a>
+    <h1>Politique de confidentialité</h1>
+    <p class="updated">Application « {{marque}} » · Dernière mise à jour : 10 novembre 2026</p>
+
+    <p>La présente politique décrit quelles données personnelles sont collectées par l'application <strong>{{marque}}</strong> (le jeu mobile et le site {{brand:domain}}, ensemble « l'Application »), pourquoi, avec qui elles sont partagées, combien de temps elles sont conservées et quels sont vos droits.</p>
+    <section class="disclaimer">
+      <h2>Avertissement : œuvre parodique et de fiction</h2>
+      <p><strong>{{marque}}</strong> est une œuvre satirique, parodique et de fiction, à visée humoristique. Les personnages, {{clans}}, dialogues, {{programmes}} et situations sont des parodies et des inventions : les noms sont volontairement déformés et les répliques sont fictives, à des fins de caricature.</p>
+      <p>Toute ressemblance avec des personnes réelles, vivantes ou décédées, {{des:clans}} ou des événements réels n'est que le support de la satire et ne saurait être interprétée comme l'affirmation de faits réels. Les propos tenus dans le jeu, y compris ceux générés automatiquement par une intelligence artificielle, sont fictifs et ne reflètent en aucun cas les opinions, déclarations ou actes réels des personnalités évoquées.</p>
+      <p>Ce contenu relève de la liberté d'expression et du droit à la caricature, à la parodie et au pastiche (notamment art. L.122-5 du Code de la propriété intellectuelle). L'Application n'est ni affiliée, ni approuvée, ni sponsorisée par aucun parti, personnalité, institution ou marque, et ne constitue pas un message de propagande ou de communication électorale.</p>
+      <p>Si vous estimez qu'un contenu porte atteinte à vos droits, écrivez-nous à <a href="mailto:{{publisher:email}}">{{publisher:email}}</a> : nous l'examinerons et le retirerons si nécessaire.</p>
+    </section>
+
+    <h2>1. Responsable du traitement</h2>
+    <p>{{publisher:legalName}} (nom commercial <strong>{{publisher:tradeName}}</strong>), SIREN {{publisher:siren}}. Contact : <a href="mailto:{{publisher:email}}">{{publisher:email}}</a>.</p>
+
+    <h2>2. Données que nous collectons</h2>
+    <table>
+      <tr><th>Données</th><th>Pourquoi</th></tr>
+      <tr><td><strong>Compte</strong> : adresse e-mail et mot de passe (conservé uniquement sous forme d'empreinte chiffrée, jamais en clair), ou identifiant Apple / Google si vous utilisez « Continuer avec Apple » ou « Continuer avec Google » (nom et adresse e-mail transmis par Google)</td><td>Créer votre compte, vous connecter, sécuriser l'accès</td></tr>
+      <tr><td><strong>{{Candidat}} personnalisé</strong> : nom, parti, positionnement et la photo que vous choisissez volontairement</td><td>Afficher votre {{candidat}} dans le jeu. <strong>La photo et le nom sont enregistrés sur nos serveurs et visibles par les autres joueurs</strong> (voir section 3)</td></tr>
+      <tr><td><strong>Progression</strong> : {{campagne}}, choix effectués, popularité, mandat, {{bulletins}}, trophées, objectifs, séries de connexion, parrainages</td><td>Sauvegarder votre partie, les classements, les récompenses</td></tr>
+      <tr><td><strong>Contenus que vous rédigez</strong> : réponses libres dans les scénarios, propositions sur « La Place », idées envoyées via la boîte à idées, messages en {{debat}} multijoueur</td><td>Faire fonctionner le jeu (dont la génération des dialogues par IA), les afficher aux autres joueurs lorsque c'est leur objet, les modérer</td></tr>
+      <tr><td><strong>Appels vidéo avec {{un:candidat}}</strong> (uniquement si vous lancez un appel) : votre voix captée par le micro pendant l'appel, sa transcription, les répliques {{du:candidat}}, la date et la durée de l'appel, un identifiant technique de l'appareil</td><td>Faire fonctionner la conversation vocale avec le personnage, appliquer la limite d'appels gratuits (par compte et par appareil). <strong>Nous n'enregistrons pas votre voix</strong> : elle est transmise en direct au service de voix d'OpenAI le temps de l'appel</td></tr>
+      <tr><td><strong>{{Clans}} (multijoueur)</strong> : parti rejoint ou créé, nom et photo {{du:clan}}, demandes d'adhésion, messages du chat {{du:clan}}, signalements, trophées apportés {{au:clan}}</td><td>Faire fonctionner {{les:clans}}, leur chat et leur classement ; modérer les contenus</td></tr>
+      <tr><td><strong>Carte de France</strong> : le département d'origine que vous indiquez <em>facultativement</em> et {{le:candidat}} que vous y soutenez</td><td>Vous prévenir si votre {{candidat}} perd la première place dans votre département et afficher son résultat de la semaine. Jamais visible par les autres joueurs ; vous pouvez ne rien indiquer</td></tr>
+      <tr><td><strong>Notifications</strong> (uniquement si vous les autorisez) : jeton technique de notification de l'appareil fourni par Apple ou Google</td><td>Vous envoyer les alertes du jeu (département détrôné, résultats de la semaine, messages des membres de votre parti). Désactivables à tout moment dans les réglages du téléphone</td></tr>
+      <tr><td><strong>Jeu « Combien ça coûte ? »</strong> : le pseudo que vous choisissez et votre score du jour</td><td>Afficher le classement du jour (visible par les autres joueurs)</td></tr>
+      <tr><td><strong>Quiz « Quel {{candidat}} es-tu ? »</strong> (sans compte) : uniquement des compteurs anonymes (nombre de participants, profil obtenu, répartition des réponses), sans aucun identifiant ; vos réponses détaillées restent sur votre appareil</td><td>Afficher les statistiques des répondants (part de chaque profil, sujet qui divise le plus)</td></tr>
+      <tr><td><strong>Achats</strong> : offre achetée, identifiant et montant de la transaction</td><td>Activer et vérifier vos achats. <strong>Nous ne recevons jamais vos données bancaires</strong>, traitées par Apple, Google ou Stripe</td></tr>
+      <tr><td><strong>Données d'usage</strong> : dates de connexion et d'activité, indicateur temporaire « en ligne », offres consultées</td><td>Statistiques internes de fréquentation, amélioration du jeu, sécurité</td></tr>
+      <tr><td><strong>Publicité et mesure</strong> : identifiant publicitaire de l'appareil (IDFA/GAID, <em>uniquement si vous l'autorisez</em>), données techniques de l'appareil, source d'installation</td><td>Afficher des publicités, mesurer l'efficacité de nos {{campagnes}} d'acquisition</td></tr>
+    </table>
+    <p>Vos réglages (son, vibrations, difficulté) restent sur votre appareil. Nous ne collectons <strong>ni votre localisation, ni vos contacts</strong>. Le <strong>micro</strong> n'est utilisé que pendant un appel vidéo que vous lancez, après votre autorisation, et jamais en dehors. Nous n'accédons à vos photos que si vous choisissez une image pour votre {{candidat}}. Les notifications (énergie, rappels) sont programmées localement sur votre appareil.</p>
+
+    <h2>3. Ce qui est visible par les autres joueurs</h2>
+    <ul>
+      <li>Le <strong>nom et la photo</strong> de votre {{candidat}} personnalisé, ainsi que son score, dans les <strong>classements</strong> ;</li>
+      <li>vos <strong>propositions sur « La Place »</strong>, signées du nom et de la photo de votre {{candidat}}, et leurs votes ;</li>
+      <li>en <strong>multijoueur</strong>, le nom, la photo, les trophées et les messages échangés avec votre adversaire pendant {{le:debat}} ;</li>
+      <li>dans les <strong>{{clans}}</strong> : votre pseudo, le portrait ou la photo de votre {{candidat}} et vos trophées sont visibles par les membres {{du:clan}} ; vos messages du chat sont visibles par les membres ; le nom, la photo et les trophées {{du:clan}} sont visibles par tous ;</li>
+      <li>dans le classement du jour de <strong>« Combien ça coûte ? »</strong>, le pseudo que vous avez choisi, le portrait ou la photo de votre {{candidat}} et votre score.</li>
+    </ul>
+    <p>Votre adresse e-mail n'est <strong>jamais</strong> affichée aux autres joueurs. N'utilisez pas de photo ou de nom permettant d'identifier un tiers sans son accord.</p>
+
+    <h2>4. Finalités et bases légales</h2>
+    <ul>
+      <li><strong>Exécution du contrat</strong> (les <a href="/cgu.html">conditions d'utilisation</a>) : compte, sauvegarde, jeu, fonctions sociales, achats.</li>
+      <li><strong>Obligations légales</strong> : conservation des données de facturation, réponse aux autorités.</li>
+      <li><strong>Intérêt légitime</strong> : sécurité, lutte contre la fraude et les abus, modération, statistiques de fréquentation.</li>
+      <li><strong>Consentement</strong> : publicités personnalisées et mesure publicitaire (fenêtre de suivi d'Apple sur iPhone, bandeau de consentement de Google dans l'Union européenne). Vous pouvez le retirer à tout moment dans les réglages de votre appareil.</li>
+    </ul>
+
+    <h2>5. Modération des contenus</h2>
+    <p>Les propositions de « La Place », les messages et noms {{des:clans}}, leurs photos et certaines réponses sont analysés par un <strong>outil de modération automatique</strong> (OpenAI) avant publication. Tous les contenus peuvent en outre être <strong>examinés et supprimés par notre équipe</strong>.</p>
+
+    <h2>6. Destinataires et sous-traitants</h2>
+    <p>Vos données ne sont jamais vendues. Elles sont traitées, pour notre compte ou en tant que partenaires, par :</p>
+    <ul>
+      <li><strong>Moon AI</strong> : plateforme d'accès aux modèles d'intelligence artificielle qui génèrent les dialogues, {{debats}} et évaluations (modèles OpenAI « Luna » et Mistral), et produisent certaines voix de synthèse, à partir des textes du jeu et de ceux que vous saisissez, y compris la transcription de vos paroles lors des appels en « mode sans filtre » (<a href="https://realmoon.ai" target="_blank" rel="noopener">realmoon.ai</a>) ;</li>
+      <li><strong>OpenAI</strong> : <strong>voix des appels vidéo</strong> (écoute et transcription de votre voix, réponses et synthèse vocale du personnage, en direct pendant l'appel) et modération automatique des contenus publiés (textes, noms et photos {{de:clans}}). Selon les conditions d'OpenAI, les données envoyées par son API ne servent pas à entraîner ses modèles et peuvent être conservées jusqu'à 30 jours pour la détection des abus (<a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener">politique</a>) ;</li>
+      <li><strong>Google AdMob</strong> et sa plateforme de consentement : publicités (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">politique</a>) ;</li>
+      <li><strong>AppLovin</strong> et <strong>Unity Ads</strong> : réseaux publicitaires partenaires (<a href="https://www.applovin.com/privacy/" target="_blank" rel="noopener">AppLovin</a>, <a href="https://unity.com/legal/privacy-policy" target="_blank" rel="noopener">Unity</a>) ;</li>
+      <li><strong>Singular</strong> : mesure de l'origine des installations et des étapes clés dans l'application (création de compte, tutoriel, achats intégrés et leur montant), rattachées à l'identifiant interne de votre compte (jamais votre e-mail), dans le respect de vos choix de suivi (<a href="https://www.singular.net/privacy-policy/" target="_blank" rel="noopener">politique</a>) ;</li>
+      <li><strong>TikTok</strong> (TikTok Ads, « Events API ») : quand vous quittez le site pour télécharger l'application (App Store ou Google Play), nous en informons TikTok, avec l'identifiant technique du clic si vous êtes arrivé depuis une publicité TikTok, afin de mesurer l'efficacité de nos publicités. Aucune autre donnée (ni e-mail, ni adresse IP, ni nom) n'est transmise (<a href="https://www.tiktok.com/legal/page/eea/privacy-policy/fr" target="_blank" rel="noopener">politique</a>) ;</li>
+      <li><strong>Apple</strong> et <strong>Google Play</strong> : achats intégrés et, le cas échéant, connexion avec Apple ou avec Google ; <strong>Apple (APNs)</strong> et <strong>Google (Firebase Cloud Messaging)</strong> : acheminement des notifications si vous les autorisez ;</li>
+      <li><strong>Stripe</strong> : paiements sur le site web (<a href="https://stripe.com/fr/privacy" target="_blank" rel="noopener">politique</a>) ;</li>
+      <li><strong>Vercel</strong> et <strong>Upstash</strong> : hébergement du service et stockage sécurisé des comptes et sauvegardes.</li>
+    </ul>
+
+    <h2>7. Transferts hors de l'Union européenne</h2>
+    <p>Certains de ces prestataires (dont Moon AI et les fournisseurs de modèles auxquels elle donne accès) peuvent être situés hors de l'Union européenne, notamment aux États-Unis. Ces transferts sont encadrés par les garanties prévues par le RGPD : décision d'adéquation (Data Privacy Framework UE–États-Unis) pour les entreprises certifiées, ou clauses contractuelles types de la Commission européenne.</p>
+
+    <h2>8. Durée de conservation</h2>
+    <ul>
+      <li><strong>Compte, progression, {{candidat}} et contenus</strong> : conservés tant que votre compte existe, et <strong>supprimés dès que vous supprimez votre compte</strong> (Réglages → « Supprimer mon compte ») ou sur simple demande à <a href="mailto:{{publisher:email}}">{{publisher:email}}</a>.</li>
+      <li><strong>Propositions sur « La Place »</strong> : jusqu'à ce que vous les supprimiez, qu'elles soient modérées, ou que votre compte soit supprimé.</li>
+      <li><strong>Appels vidéo</strong> : votre voix et les transcriptions ne sont pas conservées par nous après l'appel ; seuls la date, la durée, le nombre d'appels et le dernier personnage appelé sont gardés (limite d'appels gratuits, objectifs du jour), et l'identifiant de l'appareil associé expire après environ 26 heures.</li>
+      <li><strong>{{Clans}}</strong> : les 100 derniers messages du chat de chaque parti sont conservés ; votre appartenance à {{un:clan}} jusqu'à ce que vous le quittiez ; {{un:clan}} sans membre est supprimé avec son chat.</li>
+      <li><strong>« Combien ça coûte ? »</strong> : scores du classement du jour conservés 3 jours ; pseudo conservé jusqu'à ce que vous le changiez ou supprimiez votre compte.</li>
+      <li><strong>Indicateur « en ligne »</strong> : quelques minutes. <strong>Codes de réinitialisation de mot de passe</strong> : 48 heures au plus, usage unique.</li>
+      <li><strong>Données de facturation</strong> : durée imposée par les obligations comptables et fiscales.</li>
+    </ul>
+
+    <h2>9. Sécurité</h2>
+    <p>Les échanges sont chiffrés (HTTPS). Les mots de passe et les codes de réinitialisation ne sont jamais stockés en clair. L'accès aux données d'administration est protégé et limité.</p>
+
+    <h2>10. Vos droits</h2>
+    <p>Conformément au RGPD et à la loi Informatique et Libertés, vous disposez d'un droit d'<strong>accès</strong>, de <strong>rectification</strong>, d'<strong>effacement</strong>, de <strong>limitation</strong>, d'<strong>opposition</strong>, de <strong>portabilité</strong>, du droit de <strong>retirer votre consentement</strong> à tout moment et de définir des directives sur le sort de vos données après votre décès. Pour les exercer : <a href="mailto:{{publisher:email}}">{{publisher:email}}</a>. Vous pouvez aussi supprimer votre compte directement dans l'Application.</p>
+    <p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la <strong>CNIL</strong> (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
+
+    <h2>11. Mineurs</h2>
+    <p>L'Application n'est pas destinée aux enfants de moins de 13 ans. En France, les mineurs de moins de 15 ans ne peuvent consentir seuls aux traitements fondés sur le consentement (notamment la publicité personnalisée) : l'accord d'un titulaire de l'autorité parentale est alors nécessaire.</p>
+
+    <h2>12. Modifications</h2>
+    <p>Cette politique peut évoluer, notamment lors de l'ajout de nouvelles fonctionnalités. La date de dernière mise à jour figure en haut de cette page.</p>
+
+    <h2>13. Contact</h2>
+    <p>Pour toute question relative à vos données : <a href="mailto:{{publisher:email}}">{{publisher:email}}</a>.</p>
+
+    <nav class="legal-nav"><a href="/">Le jeu</a><a href="/cgu.html">Conditions d'utilisation</a><a href="/confidentialite.html" aria-current="page">Politique de confidentialité</a><a href="/mentions-legales.html">Mentions légales</a></nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,356 @@
+# THEME.md — créer un nouveau jeu à partir du template
+
+Ce document est la **spécification complète d'un thème**. Il s'adresse à la personne qui
+crée un jeu et à l'IA (Claude) qui génère le contenu. Tout ce qui est décrit ici doit être
+respecté à la lettre : `npm run theme:check` vérifie la plupart des règles automatiquement.
+
+---
+
+## 1. Principe : moteur / thème
+
+| Dossier | Rôle | Qui le modifie ? |
+|---|---|---|
+| `theme/` | **Tout ce qui change d'un jeu à l'autre** : marque, couleurs, vocabulaire, personnages, scénarios, frise, mini-jeux, consignes IA, images, musique | Chaque jeu |
+| tout le reste (`js/`, `css/`, `lib/`, `api/`, `*.html`, `scripts/`, `android/`, `ios/`) | **Le moteur** : mécanique, écrans, paiements, pubs, comptes, IA, notifications | Uniquement dans le template, puis récupéré par les jeux (§ 9) |
+
+**Règle d'or : un jeu ne modifie QUE `theme/`.** Les seules exceptions sont les fichiers
+générés par `npm run theme:apply` (projets natifs, icônes, `<head>` des pages), qu'on ne
+modifie jamais à la main.
+
+Fichiers du thème :
+
+| Fichier | Lu par | Contenu |
+|---|---|---|
+| `theme/theme.js` | navigateur + serveur | marque, éditeur, couleurs, vocabulaire, axe, réglages, monétisation, fonctionnalités |
+| `theme/content.js` | navigateur + serveur | personnages, scénarios, figurants, frise, objets, mini-jeux, quiz, séquences « story » |
+| `theme/ai.js` | **serveur uniquement** (jamais servi au navigateur) | consignes d'écriture de l'IA |
+| `theme/assets/` | navigateur | portraits, objets, logo, icône, fond, splash, image de partage, musique |
+
+---
+
+## 2. Marche à suivre (nouveau jeu)
+
+1. Sur GitHub : **Use this template** → nouveau dépôt privé (ex. `game_foot`).
+2. Ajouter le template comme source des mises à jour du moteur (§ 9).
+3. Réécrire `theme/theme.js`, `theme/content.js`, `theme/ai.js` (§ 4 à 6) **en gardant
+   toutes les clés** des fichiers d'exemple : on remplace les valeurs, on ne supprime pas de
+   structure (sauf indication contraire).
+4. Produire les images et la musique (§ 7).
+5. `npm install` puis `npm run theme:check` → corriger jusqu'à « Thème OK ».
+6. Remplir `.env` (copie de `.env.example`), dont `SINGULAR_*` et `APPLOVIN_SDK_KEY`.
+7. `npm run theme:apply` → identifiants iOS/Android, icônes, splash, balises SEO, `app-ads.txt`.
+8. `npm start` → http://localhost:3000 : faire une partie complète (création de compte,
+   choix du personnage, 3 cases, un mini-jeu, la boutique).
+9. Relire les pages légales (`mentions-legales.html`, `cgu.html`, `confidentialite.html`) :
+   elles reprennent `publisher` et `brand`, mais leur texte doit rester exact pour ce jeu.
+10. Créer les produits d'achat intégré (§ 4.8), le projet Vercel, les applis dans les stores.
+
+---
+
+## 3. Jetons de vocabulaire `{{…}}`
+
+Le moteur n'écrit jamais « candidat », « campagne », « électeurs »… en dur : il écrit des
+**jetons** remplacés par les mots du thème (`theme.js → words`), dans l'interface, les
+notifications, les images de partage **et les prompts IA**. Les textes de `content.js` et
+`ai.js` peuvent (et doivent, quand c'est naturel) utiliser les mêmes jetons.
+
+| Jeton | Résultat (words.campagne = saison, f) |
+|---|---|
+| `{{campagne}}` | saison |
+| `{{campagnes}}` | saisons (clé + `s` = pluriel ; marche aussi pour les pluriels irréguliers : `{{rivals}}` → « rivaux ») |
+| `{{Campagne}}` / `{{CAMPAGNE}}` | Saison / SAISON |
+| `{{la:campagne}}` | la saison (`l'`, `le`, `la`, `les` choisis selon genre, voyelle, pluriel) |
+| `{{La:campagne}}` | La saison |
+| `{{une:campagne}}`, `{{cette:campagne}}`, `{{ta:campagne}}`, `{{ma:…}}`, `{{sa:…}}` | une / cette / ta… (ou un / ce / cet / ton… selon le mot) |
+| `{{du:campagne}}`, `{{au:campagne}}` | de la / à la (ou du, de l', au, à l', des, aux) |
+| `{{de:campagne}}` | de / d' |
+| `{{e:campagne}}` | accord : `e` si féminin (`es` au pluriel), rien sinon → « terminé{{e:campagne}} » |
+| `{{brand:domain}}`, `{{brand:name}}`… | champ brut de `theme.js → brand` |
+| `{{publisher:legalName}}`… | champ brut de `theme.js → publisher` |
+
+Règles :
+- **N'utiliser que des clés existantes de `words`** (et leur pluriel en `s`). Un jeton
+  inconnu reste affiché tel quel : `theme:check` le signale.
+- Pour un pluriel irrégulier, on écrit la clé + `s` (`{{rivals}}`), jamais le mot pluriel
+  (`{{rivaux}}` est inconnu).
+- Les mots de `words` ne contiennent **jamais** `"`, `{`, `}`, `<`, `>`.
+- Dans `content.js`, quelques textes ont en plus des **variables** entre accolades simples,
+  remplies par le moteur : `{n}`, `{total}`, `{p}` (prénom), `{P}`, `{el}`, `{kind}`,
+  `{next}`, `{j}`, `{opp}`, `{NAME}`, `{OPP}`… Les garder telles quelles là où elles existent
+  dans l'exemple.
+
+---
+
+## 4. `theme/theme.js`
+
+Chaque champ est commenté dans le fichier d'exemple. Points à respecter :
+
+### 4.1 `brand`
+- `name` : nom du jeu. `wordmark` : **exactement 2 morceaux** (ex. `['FOOT', 'STAR']`).
+- `domain` : domaine de prod **sans** `https://` ni `/`. Sert aux liens de partage,
+  `/get`, SEO, `app-ads.txt`, mode hors ligne.
+- `appId` : identifiant unique iOS + Android, format `com.societe.jeu` (minuscules, chiffres,
+  pas de tiret). **Ne plus le changer une fois l'appli publiée.**
+- `appName` : nom sous l'icône (≤ 30 caractères, idéalement ≤ 12).
+- `appStoreId` (chiffres) et `playStoreLive` : laisser vides/false tant que l'appli n'est
+  pas publiée (les boutons de store sont alors masqués).
+- `instagram`, `tiktok` : URL complètes ou vide (bonus « rejoins-nous » masqué).
+- `appleTeamId` : équipe Apple Developer (vide = inchangé dans le projet iOS).
+- `themeColor` = `colors['--bg']` en général.
+
+### 4.2 `publisher`
+Éditeur légal (mentions légales, CGU, confidentialité). Identique pour tous les jeux d'un
+même éditeur.
+
+### 4.3 `colors`
+Variables CSS : `--bg`, `--bg-soft`, `--bg-card`, `--bg-elev` (fonds du plus sombre au plus
+clair), `--accent` / `--accent-soft` (couleur principale des boutons), `--blue`, `--yellow`,
+`--hl` / `--hl-soft` (surlignage), `--splash-bg` (= couleur de fond de `splash.png`).
+Format `#rrggbb`. **Interdit : redéfinir `--purple*`** — le violet est réservé aux offres
+Premium / Premium+ et ne doit apparaître nulle part ailleurs. Éviter aussi de faire de
+`--accent` un violet. L'interface est sombre : garder des fonds foncés et un bon contraste
+avec le texte blanc.
+
+### 4.4 `hq`
+Décor pixel art de l'accueil : `flag` = 3 couleurs `#rrggbb` (bandes verticales des
+drapeaux/fanions), `flag2` = `[fond, étoiles]`. Prendre les couleurs de l'univers (club,
+ville, marque fictive), pas celles d'un vrai pays si ce n'est pas le sujet.
+
+### 4.5 `words` — le vocabulaire
+Forme : `'mot'` (masculin, pluriel en +s) ou `{ s, p, g, v }` (singulier, pluriel, genre
+`'m'|'f'`, élision forcée `true|false` — par défaut : élision si le mot commence par une
+voyelle ou un h ; mettre `v: false` pour un h aspiré ou un nom propre comme « Valmont »).
+
+**Toutes les clés sont obligatoires.** Les clés gardent leur nom d'origine (héritage du
+moteur) ; seul le sens compte :
+
+| Clé | Sens dans le moteur | Ex. thème neutre | Ex. thème football |
+|---|---|---|---|
+| `marque` | nom du jeu dans les phrases | Valmont | Foot Star |
+| `candidat` | le personnage joué (et ses rivaux) | candidat | joueur |
+| `electeur` | les points de score | fan | supporter |
+| `bulletin` | la monnaie achetable | jeton | ballon |
+| `campagne` | une partie complète | saison | saison |
+| `election` | l'épreuve finale (J-0) | Grande Finale | finale de la Coupe |
+| `president` | le titre gagné | star de Valmont | Ballon d'or |
+| `elysee` | le lieu visé | grande scène | stade de la finale |
+| `parti` | le groupe d'un personnage (`party`) | troupe | club |
+| `clan` | équipe de joueurs en ligne | clan | équipe |
+| `monument` | objet à collectionner | trophée | maillot collector |
+| `qg` | quartier général (accueil) | loge | vestiaire |
+| `pays` | le territoire du jeu | Valmont | championnat |
+| `sondage` | la jauge de popularité | baromètre | classement |
+| `debat` | un face-à-face | duel | match |
+| `rival` | un adversaire | rival | rival |
+| `programme` | les idées / le répertoire | répertoire | style de jeu |
+| `ligne` | l'identité du personnage | style | style |
+| `gauche` / `droite` | les 2 pôles de l'axe (§ 4.6) | classique / audacieux | défensif / offensif |
+| `axe` | le nom de l'axe | axe classique-audacieux | axe défense-attaque |
+| `jour` | préfixe du compte à rebours | J- | J- |
+
+Vérifier la lecture de phrases types : « {{Ton:candidat}} a gagné 120 {{electeurs}} »,
+« {{La:election}} approche », « Bienvenue dans {{ton:qg}} ».
+
+### 4.6 `axis`
+L'axe sur lequel chaque réponse déplace le personnage (−100 … +100). `left` / `right` :
+`{ label, emoji, color }`. Les deux pôles doivent être **deux styles également sympathiques**
+(ex. défensif/offensif, prudent/fonceur), jamais un « bon » et un « mauvais » camp. Pas de
+vert/rouge pour opposer les deux pôles.
+
+### 4.7 `game`
+`startDay` (1re case de la frise complète, = `timelines.complete[0].day`), `winPopularity`
+(% requis à la case finale), `presentYear`, `eventYear`, `timezone`.
+
+### 4.8 `monetization` — ne pas changer la structure
+- `tiers` : **les 3 offres à vie `basique` (1), `premium` (2), `premiumplus` (3)** sont
+  obligatoires ; seuls `cents`, `label`, `refEur` changent.
+- `iapPrefix` : préfixe des produits d'achat intégré, en général = `brand.appId`.
+  Produits à créer **à l'identique** dans App Store Connect et Google Play :
+  `<prefix>.basique`, `<prefix>.premium`, `<prefix>.premiumplus` (non-consommables) et
+  `<prefix>.<pack.key>` pour chaque pack (consommables).
+- `packs` : `{ key, amount, cents, energy, wasCents? }`.
+- `admob` : ids AdMob. Vides = blocs de **test** Google (aucun revenu). `publisherId`
+  (`pub-…`) génère `app-ads.txt`.
+
+### 4.9 `features`
+| Clé | Effet si `false` |
+|---|---|
+| `multiplayer` | onglet Multi + clans masqués |
+| `map` | onglet Carte masqué (carte des départements français) |
+| `quiz` | bouton du quiz masqué (`content.quiz` alors facultatif) |
+| `chiffrage` | jeu du jour « Combien ça coûte ? » masqué (laisser `false` sauf thème adapté) |
+| `story` | pas de séquences entre deux cases (`content.story` alors facultatif) |
+| `newsTicker` | pas de bandeau d'actu |
+| `customCandidate` | pas de création de personnage perso |
+| `unfiltered` | pas de mode « sans filtre » (laisser `false` par défaut) |
+
+### 4.10 `pushBanners`, `ai.newsFeeds`
+`pushBanners` : types (`dethrone`, `weekly`, `debate`, `chat`, `announce`, `personal`) qui
+ont une image `theme/assets/notif/<type>.jpg` (2:1, ex. 1200×600). `ai.newsFeeds` : URLs de
+flux RSS d'actualité liés au thème (sujets du jour) ; vide = sujets de secours de `ai.js`.
+
+---
+
+## 5. `theme/content.js`
+
+Partir du fichier d'exemple et **remplacer toutes les valeurs**. Chaque bloc y est commenté.
+
+### 5.1 `characters` — personnages jouables (et rivaux)
+- **4 personnages standard minimum** (6 à 8 conseillé) + **exactement 2 personnages
+  `exclusive: true`** (réservés à Premium+, affichés comme « légendes » sur le paywall).
+- `id` : minuscules/chiffres, unique, **ne change plus jamais** (sauvegardes, classements).
+- `img` : nom de fichier des portraits (`theme/assets/portraits/<img>0.png` et `<img>1.png`).
+- `name` : « Prénom Nom » (le nom seul sert dans les écrans courts). `gender` : `'m'|'f'`.
+- `face` : 1 emoji ; `style` : sous-titre en MAJUSCULES (ex. `'BUTEUR FLAMBEUR'`) ;
+  `party` : son groupe (`words.parti`) ; `color` : `#rrggbb` (bien distinctes entre persos).
+- `axisStart` : −100 … +100, à répartir sur tout l'axe.
+- `description` : 1 à 2 phrases drôles, affichées au choix du personnage.
+- `fixette` : `{ theme, ponts[2], signature }` — l'obsession comique du personnage, comment il
+  y ramène tout, sa réplique culte. C'est le moteur de l'humour : être précis.
+- `aiBrief` : fiche de jeu d'acteur pour l'IA (voix, tics, références, interdits), 400 à
+  1 500 caractères.
+- `stats` : `charisme`, `intellect`, `radicalite` de 0 à 100.
+
+### 5.2 `scenarios` — les formats de case
+6 scénarios, un par format : `interview`, `debate`, `meeting`, `negotiation`, `crisis`,
+`terrain` (les formats sont définis dans `ai.js → formats`). **Au moins un `debate`**
+(duels et finale). Champs : `id` (ex. `'sc-debate'`), `format`, `type` (étiquette en
+MAJUSCULES, clé de `briefBio`), `icon`, `title`, `description`, `setting`, `playerRole`,
+`topics` (≥ 3), `audience`, `npc { name, role, face }`, `stakeUp`, `stakeDown`.
+
+### 5.3 `cast` — les personnages récurrents (non jouables)
+Clé = id (minuscules, différent des `characters`). Champs : `name`, `role` (MAJUSCULES),
+`face`, `img` (portraits comme 5.1), `color`, `types` (types de scénario où il apparaît),
+`decor` (clé de `decors`), `icon`, `gender`, `bio` (1 phrase), `persona` (consignes IA).
+6 à 8 figurants conseillés : un journaliste, un présentateur TV, un chroniqueur, une
+assistante/coach, un supporter de base, un sponsor…
+
+### 5.4 `finale`, `collectibles`
+- `finale` : `{ title, setting, opponents[] }` — la case J-0 oppose le joueur au 1er
+  personnage de `opponents` qui n'est pas lui-même (≥ 2 ids de `characters`).
+- `collectibles.items` : `{ img, name, anecdote }` (6 à 8), images
+  `theme/assets/collectibles/<img>.png` et `<img>_hidden.png`. `eclairCount` : nombre
+  d'objets dans la frise courte.
+
+### 5.5 `timelines` — les frises
+`complete` (≈ 40 cases, de `game.startDay` à 0) et `eclair` (≈ 20 cases). Chaque case :
+- `day` (strictement décroissant), `scenarioId` (un id de `scenarios`), `label` (court) ;
+- **soit** `kind` : `debat` (dialogue avec un figurant, + `cast: '<id>'`) ou un mini-jeu
+  `poster`, `discours`, `twitter`, `manif`, `budget`, `urne`, `oeufs` ;
+- **soit** `opponent` : duel contre un personnage (`premium: true` = case réservée aux
+  abonnés, `plusOnly: true` = Premium+, `selfSwap: '<id>'` = remplaçant si le joueur
+  incarne lui-même cet adversaire).
+- **Dernière case obligatoire** : `{ day: 0, scenarioId: '<scénario debate>', label: '…', opponent: 'finale' }`.
+- Alterner dialogues, mini-jeux et duels ; les cases `premium`/`plusOnly` sont des
+  incitations à l'achat, en mettre quelques-unes réparties sur la frise.
+
+### 5.6 `minigames`
+7 mini-jeux, mêmes clés que l'exemple : `emoji`, `label`, `kicker`, `title`, `setting`,
+`description`, `playerRole`, `results` (liste de `[titre, texte]`, du meilleur au pire —
+`urne` : exactement 4, `oeufs` : exactement 5), plus les textes propres à chacun
+(`poster.slogans`, `twitter.fallbackPosts`, `manif.stickers` / `fallbackCauses`,
+`budget.texts` / `fallback`, `urne.texts`, `oeufs.texts`). Réécrire chaque mini-jeu dans
+l'univers (ex. foot : « la guerre des affiches » → « la guerre des banderoles »), sans
+changer la mécanique décrite dans `tuto`.
+
+### 5.7 Autres blocs
+- `briefBio` : une phrase par `type` de scénario.
+- `suggestedTopics` (≥ 10) : sujets proposés quand le joueur choisit le thème.
+- `localNames` (≥ 10) + `localNamesTitle` : interlocuteurs des négociations.
+- `hq` : textes du décor de l'accueil (`poster` = 4 mots courts, `office`, `night`, …).
+- `reservedClanNames` : noms de clans réservés (vraies équipes, marques…), minuscules sans accents.
+- `decors` : textes des décors de dialogue (logos de chaînes, bandeaux…).
+- `quiz` (si `features.quiz`) : `title`, `questions` (6 à 10 affirmations `{ e, t }`),
+  `positions` = pour **chaque** personnage, un entier de −2 à +2 par affirmation.
+- `story` (si `features.story`) : `kindText`, `npcLines` (par id de `cast`), `chips`,
+  `rota`, `extras`, `encounters`, `papers`, `headlines`.
+- `navbar` (facultatif) : `{ labels: { debat, map, campaign, board, multi }, icons, palette }`.
+
+---
+
+## 6. `theme/ai.js` — consignes de l'IA
+
+Fournisseur : Moon AI (OpenAI en secours). Ce fichier n'est jamais envoyé au navigateur.
+Réécrire chaque bloc pour l'univers, en gardant les clés :
+`context`, `narrator`, `namesRule(names, groups)`, `epoch(presentYear, eventYear)`, `scope`,
+`axis.left/right` (ce que signifie une réponse de chaque pôle), `formats` (une consigne
+par format de scénario), `beats` (arcs narratifs), `choiceFormats`, `humor`, `topics`,
+`events`, `evalExamples`, `guard`, `moderationContext`, `ticker`, `debates`,
+`manifCauses`, `budget`.
+
+Règles de contenu, **non négociables** :
+- Univers **100 % fictif** : aucun nom de vraie personne vivante, de vrai club, de vraie
+  marque ou de vraie organisation, ni dans `content.js` ni dans les exemples de `ai.js`.
+- Humour bienveillant : on se moque de l'**obsession** des personnages, jamais d'un groupe
+  (origine, religion, genre, handicap, orientation, minorité).
+- Tout public (12+) : pas de sexe, pas de violence graphique, pas de drogue valorisée.
+- Français uniquement, tutoiement du joueur.
+
+---
+
+## 7. Images et son (`theme/assets/`)
+
+| Fichier | Format | Remarques |
+|---|---|---|
+| `portraits/<img>0.png`, `<img>1.png` | PNG 512×512 **fond transparent** | buste face caméra, pixel art ou illustration ; `0` = bouche fermée, `1` = bouche ouverte (animation de parole), même cadrage exact. Un couple par `characters[].img` et `cast[].img` |
+| `portraits/profile.png` | PNG 512×512 transparent | avatar par défaut du joueur |
+| `collectibles/<img>.png` | PNG 1000×1000 transparent | l'objet, centré |
+| `collectibles/<img>_hidden.png` | idem | silhouette sombre du même objet (avant obtention) |
+| `logo.png` | PNG 512×512 | logo carré (notifications, images de partage) |
+| `icon.png` | PNG **1024×1024 opaque**, sans coins arrondis | icône d'appli (iOS, Android, favicons) |
+| `splash.png` | PNG **2732×2732** | logo centré dans le tiers central, fond uni = `colors['--splash-bg']` |
+| `background.png` | PNG ≈ 1408×768 | décor flouté derrière le jeu sur ordinateur |
+| `og-image.jpg` | JPG **1200×630** | aperçu des liens partagés |
+| `music.mp3` | MP3 en boucle, 60–120 s, ≤ 1 Mo | musique d'ambiance |
+| `notif/<type>.jpg` | JPG 2:1 | facultatif, voir `pushBanners` |
+
+Les icônes et splash natifs, favicons et `og-twitter.jpg` sont **générés** par
+`npm run theme:apply` à partir de ces fichiers.
+
+---
+
+## 8. Commandes
+
+| Commande | Rôle |
+|---|---|
+| `npm run theme:check` | vérifie le thème (champs, ids croisés, images, jetons). À lancer après chaque génération |
+| `npm run theme:apply` | applique le thème aux fichiers qui ne le lisent pas en direct : Capacitor, Xcode (bundle id, nom, AdMob, AppLovin, Singular), Android (package, nom, AdMob…), icônes/splash, `<head>` SEO de `index.html`/`get.html`, `app-ads.txt`. Idempotent : relançable à volonté |
+| `npm start` | serveur local http://localhost:3000 |
+| `npm run build` puis `npx cap sync` | appli native |
+
+---
+
+## 9. Mises à jour du moteur (template → jeux)
+
+Dans chaque jeu, une seule fois :
+
+```bash
+git remote add template https://github.com/MyMotox/game_template.git
+```
+
+Puis à chaque amélioration du moteur :
+
+```bash
+git fetch template
+git merge template/main --allow-unrelated-histories   # la 1re fois seulement ce flag
+npm run theme:check && npm run theme:apply
+```
+
+Comme un jeu ne modifie que `theme/` (et les fichiers générés par `theme:apply`), la fusion
+ne crée pas de conflit sur le moteur. En cas de conflit sur un fichier de `theme/`, **garder
+la version du jeu** ; sur un fichier généré, prendre n'importe laquelle puis relancer
+`npm run theme:apply`. Une nouvelle clé ajoutée au thème d'exemple doit être reportée dans
+chaque jeu (`theme:check` la signale si elle est obligatoire).
+
+---
+
+## 10. Demande type pour générer un thème avec Claude
+
+> Lis `THEME.md`, `theme/theme.js`, `theme/content.js` et `theme/ai.js` du template.
+> Génère un nouveau thème **« <univers, ex. football amateur> »** : nom du jeu « <nom> »,
+> domaine « <domaine> », appId « <com.societe.jeu> ». Réécris les trois fichiers en entier
+> en conservant exactement leur structure et toutes leurs clés, en respectant toutes les
+> règles de THEME.md (univers fictif, 2 personnages exclusive, frises valides, jetons
+> connus, pas de violet). Donne ensuite la liste des images à produire (§ 7) avec, pour
+> chacune, une description visuelle cohérente (même style graphique pour tous les portraits).
+> Termine en lançant `npm run theme:check` et corrige jusqu'à « Thème OK ».

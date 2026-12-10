@@ -1,0 +1,34 @@
+{
+  "appId": "com.example.valmont",
+  "appName": "Valmont",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#0b1024",
+  "server": {
+    "url": "https://valmont.example.com",
+    "cleartext": false,
+    "errorPath": "offline.html"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 10000,
+      "backgroundColor": "#0b1024",
+      "launchAutoHide": true
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "facebook": false,
+        "apple": false,
+        "twitter": false
+      }
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound"
+      ]
+    }
+  },
+  "appendUserAgent": "GameApp/1"
+}

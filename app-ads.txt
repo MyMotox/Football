@@ -1,0 +1,1 @@
+# app-ads.txt : renseigner theme.js → monetization.admob.publisherId puis npm run theme:apply

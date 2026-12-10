@@ -1,0 +1,19 @@
+# Fichiers à NE JAMAIS publier sur le site (Vercel publie la racine du projet).
+# Clé de signature Android et autres secrets
+*.jks
+*.keystore
+*.p12
+*.p8
+*.pem
+.env
+.env.*
+# Projets natifs + copie web embarquée (inutiles en ligne)
+www
+ios
+android
+capacitor.config.json
+# Divers
+backups
+data
+out
+node_modules

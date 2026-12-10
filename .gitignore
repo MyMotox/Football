@@ -1,0 +1,61 @@
+# Secrets — JAMAIS committer
+.env
+.env.local
+.env.*.local
+
+# Données locales (utilisateurs, mots de passe hashés)
+data/
+backups/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Vercel
+.vercel
+
+# Sortie du build web (régénérée par `npm run build`)
+www/
+
+# Natif : sorties de build et fichiers générés par `npx cap sync`
+ios/App/Pods/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/capacitor-cordova-ios-plugins/
+ios/App/build/
+**/xcuserdata/
+DerivedData/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+android/capacitor-cordova-android-plugins/
+android/local.properties
+
+# Config Firebase propre à chaque app (à ajouter à la main dans chaque jeu)
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+
+# Clés de signature (Android / iOS) — JAMAIS committer
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Misc
+*.log
+*.tmp
+out/

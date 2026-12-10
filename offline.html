@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{{marque}}</title>
+  <!-- Page locale embarquée dans l'appli (server.errorPath de Capacitor) : affichée quand
+       le jeu en ligne n'a pas pu se charger (réseau pas encore prêt au réveil, coupure…).
+       Elle réessaie toute seule dès que le site répond. -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b1024; color: #fff; }   /* = theme.js → colors['--splash-bg'] (npm run theme:apply) */
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+      font: 700 16px -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; text-align: center; padding: 0 24px; box-sizing: border-box; }
+    h1 { margin: 0; font-size: 30px; letter-spacing: .04em; text-shadow: 3px 3px 0 rgba(0,0,0,.3); }
+    h1 span { color: #ef4135; }
+    img { width: 34vmin; max-width: 160px; height: auto; animation: b 1.6s ease-in-out infinite; }
+    p { margin: 0; max-width: 320px; line-height: 1.4; color: rgba(255,255,255,.85); font-weight: 600; }
+    button { font: inherit; color: #0b1024; background: #fff; border: 0; padding: 12px 26px; border-radius: 10px;
+      box-shadow: 0 4px 0 rgba(0,0,0,.3); }
+    button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+    #st { font-size: 13px; color: rgba(255,255,255,.6); min-height: 1.2em; }
+    @keyframes b { 50% { transform: scale(1.06); } }
+    @media (prefers-reduced-motion: reduce) { img { animation: none; } }
+  </style>
+</head>
+<body>
+  <h1>PRÉSIDENTIELLE<span>!</span></h1>
+  <img src="theme/assets/logo.png" alt="" />
+  <p>Connexion au jeu impossible pour le moment. Vérifie ton réseau, on réessaie tout seuls.</p>
+  <button id="retry" type="button">Réessayer</button>
+  <div id="st" aria-live="polite"></div>
+  <script src="theme/theme.js"></script>
+  <script src="js/offline.js"></script>
+</body>
+</html>
