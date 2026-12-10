@@ -28,6 +28,8 @@ window.TLScenery = (() => {
     glassL: '#86acd0', glassR: '#5a7fa4', glassLine: '#45678b', glassLineR: '#3a5878', towerTop: '#a3acb6', towerTopDk: '#6c757e',
     concreteL: '#d8d3c8', concreteR: '#aea79a',
   };
+  // Habillage du thème (theme/skin.js → GAME_SKIN.timeline.colors) : remplace des couleurs du décor.
+  Object.assign(C, (window.GAME_SKIN && window.GAME_SKIN.timeline && window.GAME_SKIN.timeline.colors) || {});
 
   // PRNG déterministe
   function rng(seed) {

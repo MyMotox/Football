@@ -197,6 +197,14 @@ vert/rouge pour opposer les deux pôles.
 `coin` : emoji de la monnaie (`words.bulletin`). Le moteur écrit 🗳️ ; tout texte affiché
 (interface, notifications, réponses du serveur) le remplace par cette valeur.
 
+### 4.6 ter `texts` — remplacer des textes du moteur
+Facultatif. `{ 'texte source du moteur (en français)': 'texte du jeu' }`, prioritaire sur le
+dictionnaire de traduction, dans toutes les langues. Sert quand une phrase du moteur ne
+colle pas à l'univers (ex. le mini-jeu `urne` dit « A voté ! » : un jeu de foot met
+`'A voté !': 'Psst… deflated!'`). La clé est le texte exact passé à `L()` ou présent dans
+le HTML (voir `npm run i18n:check -- --out textes.json` pour la liste). Les jetons `{{…}}`
+et variables `{0}` restent utilisables dans la valeur.
+
 ### 4.7 `game`
 `startDay` (1re case de la frise complète, = `timelines.complete[0].day`), `winPopularity`
 (% requis à la case finale), `presentYear`, `eventYear`, `timezone` (fuseau IANA du public
@@ -350,6 +358,27 @@ Règles de contenu, **non négociables** :
 
 Les icônes et splash natifs, favicons et `og-twitter.jpg` sont **générés** par
 `npm run theme:apply` à partir de ces fichiers.
+
+---
+
+## 7 bis. Habillage (`theme/skin.js`, `theme/skin.css`) — facultatif
+
+Pour remplacer des **décors dessinés par le moteur** (sans toucher au moteur, donc sans
+conflit lors des mises à jour du template). `theme/skin.js` définit `window.GAME_SKIN` ;
+toute clé absente garde le décor par défaut. `theme/skin.css` est chargé après
+`css/styles.css` pour restyler.
+
+| Clé | Remplace |
+|---|---|
+| `hq.<étape>(c, o, kit)` | décor de l'accueil (`js/hq.js`) ; étapes : `vide` (pas de partie), `garage` (> J-225), `permanence` (> J-150), `qg` (> J-30), `soiree`, `elysee` (victoire). `c` = pinceaux SVG, `o` = géométrie de la pièce, `kit` = outils du moteur (`shell`, `floorLines`, `floorBox`, `glow`, `poster`, `flagPole`…) |
+| `timeline.colors` | couleurs du décor de la frise (`js/tlscenery.js` → `C` : `roofRed`, `roofBlue`, `wallA`…) |
+| `minigames.poster` | `sceneHTML` (décor), `paperHTML(cand, slogan, isOwn, kit)` (une carte), `bg` (couleurs des cartes adverses) |
+| `minigames.urne` | `wallHTML`, `tableHTML`, `envHTML` (garder `#mgu-env-name` si utile), `urnHTML` (garder `#mgu-fill` et `#mgu-counter`), `asseSVG`, `otherSVG` (les 2 personnages) |
+| `minigames.oeufs` | `proj` (`[{ k, html, name, hit, sound }]` : `hit` = message quand on est touché, `sound` = `thud`, `splat-egg`…), `decorSVG` (chaîne ou fonction), `crowdSVG` |
+| `minigames.manif` | `boardColors`, `inks` |
+
+Les classes CSS des éléments remplacés sont libres ; les `id` cités ci-dessus doivent
+rester présents. Les textes passent par `texts` (§ 4.6 ter).
 
 ---
 
