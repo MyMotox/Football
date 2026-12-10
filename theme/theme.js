@@ -26,7 +26,7 @@
       seoTitle: 'Big Head Football · the football career game',   // <title> et aperçus de partage
       keywords: 'football game, football career game, football manager, parody football game, free mobile game, trash talk game',
       inviteTitle: 'Join me in Big Head Football!',  // aperçu du lien d'invitation (/get)
-      domain: 'bigheadfootball.com',         // domaine de prod, sans https:// (À CONFIRMER)
+      domain: 'bigheadfootball.app',         // domaine de prod, sans https://
       appId: 'com.penguinstudio.bigheadfootball',   // bundle iOS / applicationId Android (npm run theme:apply)
       appName: 'Big Head FB',                // nom sous l'icône du téléphone (≤ 12 caractères conseillé)
       appStoreId: '',                        // id numérique App Store, vide = pas encore publié

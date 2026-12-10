@@ -5,7 +5,7 @@
   "bundledWebRuntime": false,
   "backgroundColor": "#0a1220",
   "server": {
-    "url": "https://bigheadfootball.com",
+    "url": "https://bigheadfootball.app",
     "cleartext": false,
     "errorPath": "offline.html"
   },
