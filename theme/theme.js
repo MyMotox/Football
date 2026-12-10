@@ -37,7 +37,7 @@
       appleTeamId: '',                       // équipe Apple Developer, vide = inchangé dans le projet iOS
       themeColor: '#0a1220',
       newsName: 'HTN',                       // Hot Take Network : chaîne parodique du bandeau d'actu
-      newsTag: 'LIVE',
+      newsTag: 'TV',
     },
 
     /* ---------- ÉDITEUR (mentions légales, CGU, confidentialité) ---------- */
