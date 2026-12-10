@@ -404,13 +404,23 @@ Le moteur appelle `window.GAME_DUEL` s'il existe :
 | `rounds` | (facultatif) nombre de manches du duel, affiché au briefing à la place des tours du dialogue. |
 | `brief(sc)` | (facultatif) renvoie `{ description, playerRole }` : textes du briefing propres au duel (à la place de ceux du scénario). |
 
+Le moteur appelle aussi `window.GAME_MAP` s'il existe (et si `features.map` est vrai) : carte propre au jeu, à la place de la carte de France.
+
+| Accroche | Rôle |
+|---|---|
+| `open(el, { area })` | appelé à chaque ouverture de l'onglet Carte (`el` = l'écran `[data-screen="map"]`, déjà affiché ; la barre du haut, le compteur {{de:bulletins}} et la barre de navigation restent au moteur). `area` = zone à ouvrir directement (notification), sinon `null`. Le moteur ne charge alors ni la carte de France, ni ses votes, ni sa fenêtre « ton département ». Garder des éléments `#map-viewport` et `#map-reset` pour le tutoriel. |
+| `close()` | appelé à chaque changement d'écran hors de la carte (arrêter minuteurs et animations ; peut être appelé plusieurs fois). |
+
+`window.MapPixel.init(svg)` (rendu 8-bit, `path.dep` colorés par `style.fill`) et `MapPixel.render()` sont réutilisables.
+
 Outils du moteur : `GameUI` (`showScreen`, `toast`, `getUser`, `askAbort`, `rewardBurst`…), `GameState`, `L()`, `W()`, `I18N`,
 `Auth.theme(méthode, chemin, corps)` (appel authentifié à `/api/theme/<chemin>`).
 
 **Serveur** : `theme/server/index.js` (jamais publié : bloqué sur le site et hors de l'appli native)
 exporte `module.exports = (deps) => ({ handle(req, res, url) })`, monté sur `/api/theme/*` ;
 `handle` renvoie `true` s'il a répondu. `deps` = `{ storage, sendJson, readBody, rateLimit, getSessionUser,
-userLevel, questBump, pushTo, trophyGain, hasLink, stripLinks, normName, weekKey, TH, L }`.
+userLevel, questBump, pushTo, trophyGain, hasLink, stripLinks, normName, weekKey, weekEndsAt, TH, L }`
+(`weekKey()` = n° de la semaine, lundi 00:00 dans le fuseau du jeu ; `weekEndsAt()` = fin de la semaine, en ms).
 `npm run theme:check` vérifie que les fichiers déclarés existent.
 
 ## 8. Commandes
