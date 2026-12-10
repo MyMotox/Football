@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Valmont</string>
-    <string name="title_activity_main">Valmont</string>
-    <string name="package_name">com.example.valmont</string>
-    <string name="custom_url_scheme">com.example.valmont</string>
+    <string name="app_name">Big Head FB</string>
+    <string name="title_activity_main">Big Head FB</string>
+    <string name="package_name">com.penguinstudio.bigheadfootball</string>
+    <string name="custom_url_scheme">com.penguinstudio.bigheadfootball</string>
 </resources>

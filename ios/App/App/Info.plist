@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Valmont</string>
+	<string>Big Head FB</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -29,11 +29,11 @@
 	<key>NSAdvertisingAttributionReportEndpoint</key>
 	<string>https://spostback.singular.net</string>
 	<key>NSCameraUsageDescription</key>
-	<string>L'accès à l'appareil photo permet de prendre une photo pour personnaliser ton candidat.</string>
+	<string>L'accès à l'appareil photo permet de prendre une photo pour personnaliser ton star.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Le micro sert uniquement pendant les appels vidéo avec les personnages et pour enregistrer tes messages vocaux dans les duels.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>L'accès à vos photos permet de choisir une image pour personnaliser ton candidat.</string>
+	<string>L'accès à vos photos permet de choisir une image pour personnaliser ton star.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Cette autorisation permet d'afficher des publicités plus pertinentes. Vous pouvez la refuser : l'application reste pleinement utilisable.</string>
 	<key>SKAdNetworkItems</key>

@@ -15,29 +15,29 @@
        'fr' (défaut) ou 'en'. Le moteur est écrit en français ; les autres langues passent
        par js/lang/<locale>.js. Les textes du thème (words, content, ai) s'écrivent
        directement dans la langue choisie. */
-    locale: 'fr',
+    locale: 'en',
 
     /* ---------- MARQUE ---------- */
     brand: {
-      name: 'Valmont',                       // nom affiché du jeu (écran d'accueil, titres, partages)
-      wordmark: ['VAL', 'MONT'],             // logo texte en 2 morceaux (accueil desktop)
-      tagline: 'Deviens la star de Valmont',
-      description: 'Le jeu où tu choisis ton personnage, affrontes tes rivaux en face-à-face, gagnes des fans et vises la Grande Finale.',
-      seoTitle: 'Valmont · le jeu de la star de demain',   // <title> et aperçus de partage
-      keywords: 'jeu de simulation, jeu de duel, jeu humoristique, jeu mobile, jeu gratuit',
-      inviteTitle: 'Rejoins-moi à Valmont !',  // aperçu du lien d'invitation (/get)
-      domain: 'valmont.example.com',         // domaine de prod, sans https://
-      appId: 'com.example.valmont',          // bundle iOS / applicationId Android (npm run theme:apply)
-      appName: 'Valmont',                    // nom sous l'icône du téléphone
-      appStoreId: '',                        // id numérique App Store (ex. '6767925062'), vide = pas encore publié
+      name: 'Big Head Football',             // nom affiché du jeu (écran d'accueil, titres, partages)
+      wordmark: ['BIG HEAD', 'FOOTBALL'],    // logo texte en 2 morceaux (accueil desktop)
+      tagline: 'From Friday nights to the Championship',
+      description: 'The football career game: start in high school, shine in college, survive the draft, go pro and win the Championship. Trash talk, throw-off duels and big-headed parody stars.',
+      seoTitle: 'Big Head Football · the football career game',   // <title> et aperçus de partage
+      keywords: 'football game, football career game, football manager, parody football game, free mobile game, trash talk game',
+      inviteTitle: 'Join me in Big Head Football!',  // aperçu du lien d'invitation (/get)
+      domain: 'bigheadfootball.com',         // domaine de prod, sans https:// (À CONFIRMER)
+      appId: 'com.penguinstudio.bigheadfootball',   // bundle iOS / applicationId Android (npm run theme:apply)
+      appName: 'Big Head FB',                // nom sous l'icône du téléphone (≤ 12 caractères conseillé)
+      appStoreId: '',                        // id numérique App Store, vide = pas encore publié
       playStoreLive: false,                  // true une fois l'appli publiée sur Google Play
       instagram: '',                         // URL du compte Instagram (bonus « rejoins-nous »), vide = masqué
       tiktok: '',
       supportEmail: 'contact@penguinstudio.fr',
-      appleTeamId: '',                       // équipe Apple Developer (ex. 'AB12CD34EF'), vide = inchangé dans le projet iOS
-      themeColor: '#0b1024',
-      newsName: 'BFN',                       // logo de la chaîne d'info parodique du bandeau d'actu (1er morceau)…
-      newsTag: 'TV',                         // …et 2e morceau, plus petit
+      appleTeamId: '',                       // équipe Apple Developer, vide = inchangé dans le projet iOS
+      themeColor: '#0a1220',
+      newsName: 'HTN',                       // Hot Take Network : chaîne parodique du bandeau d'actu
+      newsTag: 'LIVE',
     },
 
     /* ---------- ÉDITEUR (mentions légales, CGU, confidentialité) ---------- */
@@ -52,24 +52,24 @@
     /* ---------- COULEURS (variables CSS surchargées au chargement) ----------
        Violet (--purple*) = réservé aux offres Premium / Premium+. */
     colors: {
-      '--bg': '#0b1024',
-      '--bg-soft': '#141a35',
-      '--bg-card': '#181f3e',
-      '--bg-elev': '#20284c',
-      '--accent': '#ff6b81',
-      '--accent-soft': '#ff90a3',
-      '--blue': '#6aa8ff',
-      '--yellow': '#ffd54f',
-      '--hl': '#5b7fd6',
-      '--hl-soft': '#9fb6ea',
-      '--splash-bg': '#0b1024',   // fond de l'écran de chargement (= couleur de theme/assets/splash.png)
+      '--bg': '#0a1220',
+      '--bg-soft': '#122035',
+      '--bg-card': '#16263f',
+      '--bg-elev': '#1e3150',
+      '--accent': '#ff6a2b',      // orange ballon
+      '--accent-soft': '#ff9566',
+      '--blue': '#4fa3ff',
+      '--yellow': '#ffd23f',
+      '--hl': '#2fae6b',          // vert pelouse
+      '--hl-soft': '#8fdcb0',
+      '--splash-bg': '#0a1220',   // fond de l'écran de chargement (= couleur de theme/assets/splash.png)
     },
 
     /* ---------- DÉCOR DE L'ACCUEIL (js/hq.js) ----------
        Couleurs des drapeaux / fanions (3 bandes verticales) et du 2e drapeau (fond + étoiles). */
     hq: {
-      flag: ['#ffd54f', '#ff6b81', '#5b7fd6'],
-      flag2: ['#20284c', '#ffd54f'],
+      flag: ['#b22234', '#ffffff', '#3c3b6e'],
+      flag2: ['#3c3b6e', '#ffffff'],
     },
 
     /* ---------- VOCABULAIRE ----------
@@ -77,41 +77,41 @@
        Forme : 'mot' (masculin, pluriel en +s) ou { s: singulier, p: pluriel, g: 'm'|'f', v: élision }.
        Exemples d'usage dans le moteur : {{ton:candidat}}, {{la:campagne}}, {{Electeurs}}, {{de:bulletins}}. */
     words: {
-      marque: { s: 'Valmont', g: 'm' },                  // nom du jeu dans les phrases
-      candidat: { s: 'candidat', p: 'candidats', g: 'm' },   // le personnage que l'on joue (et ses rivaux)
-      electeur: { s: 'fan', p: 'fans', g: 'm' },          // les points de score
-      bulletin: { s: 'jeton', p: 'jetons', g: 'm' },       // la monnaie du jeu (packs achetables)
-      campagne: { s: 'saison', p: 'saisons', g: 'f' },     // une partie complète
-      election: { s: 'Grande Finale', p: 'Grandes Finales', g: 'f', v: false },   // l'épreuve finale (J-0)
-      president: { s: 'star de Valmont', p: 'stars de Valmont', g: 'f' },        // le titre gagné
-      elysee: { s: 'grande scène', p: 'grandes scènes', g: 'f' },               // le lieu visé
-      parti: { s: 'troupe', p: 'troupes', g: 'f' },        // groupe d'un personnage (champ « party »)
-      clan: { s: 'clan', p: 'clans', g: 'm' },             // équipes de joueurs (mode multijoueur)
-      monument: { s: 'trophée', p: 'trophées', g: 'm' },   // objets à collectionner sur la frise
-      qg: { s: 'loge', p: 'loges', g: 'f' },               // quartier général (fond de l'accueil)
-      pays: { s: 'Valmont', g: 'm', v: false },            // le territoire du jeu
-      sondage: { s: 'baromètre', p: 'baromètres', g: 'm' },
-      debat: { s: 'duel', p: 'duels', g: 'm' },
-      rival: { s: 'rival', p: 'rivaux', g: 'm' },
-      programme: { s: 'répertoire', p: 'répertoires', g: 'm' },
-      ligne: { s: 'style', p: 'styles', g: 'm' },          // « ta ligne » = l'identité du personnage
-      gauche: { s: 'classique', p: 'classiques', g: 'm' }, // pôle négatif de l'axe
-      droite: { s: 'audacieux', p: 'audacieux', g: 'm', v: true },   // pôle positif de l'axe
-      axe: { s: 'axe classique-audacieux', p: 'axes', g: 'm' },
-      jour: { s: 'J-', g: 'm' },                           // préfixe du compte à rebours
+      marque: { s: 'Big Head Football' },              // nom du jeu dans les phrases
+      candidat: { s: 'star', p: 'stars' },              // le joueur de foot que l'on incarne (et ses rivaux)
+      electeur: { s: 'fan', p: 'fans' },                // les points de score
+      bulletin: { s: 'football', p: 'footballs' },      // la monnaie du jeu (packs achetables)
+      campagne: { s: 'career', p: 'careers' },          // une partie complète (lycée → Championship)
+      election: { s: 'Championship', p: 'Championships' },   // l'épreuve finale (T-0)
+      president: { s: 'Champion', p: 'Champions' },     // le titre gagné
+      elysee: { s: 'Championship stadium', p: 'Championship stadiums' },   // le lieu visé
+      parti: { s: 'team', p: 'teams' },                 // l'équipe d'un personnage (champ « party »)
+      clan: { s: 'club', p: 'clubs' },                  // équipes de joueurs en ligne
+      monument: { s: 'trophy', p: 'trophies' },         // objets à collectionner sur la frise
+      qg: { s: 'locker room', p: 'locker rooms' },      // quartier général (fond de l'accueil)
+      pays: { s: 'League', p: 'Leagues' },              // le territoire du jeu
+      sondage: { s: 'power ranking', p: 'power rankings' },
+      debat: { s: 'duel', p: 'duels' },
+      rival: { s: 'rival', p: 'rivals' },
+      programme: { s: 'playbook', p: 'playbooks' },
+      ligne: { s: 'style', p: 'styles' },               // « ta ligne » = l'identité du personnage
+      gauche: { s: 'old school', p: 'old school' },     // pôle négatif de l'axe
+      droite: { s: 'showtime', p: 'showtime' },         // pôle positif de l'axe
+      axe: { s: 'old school–showtime scale', p: 'scales' },
+      jour: { s: 'T-' },                                // préfixe du compte à rebours
     },
 
     /* ---------- AXE (positionnement du personnage, de -100 à +100) ---------- */
     axis: {
-      left:  { label: 'Classique', emoji: '🎻', color: '#6aa8ff' },
-      right: { label: 'Audacieux', emoji: '🚀', color: '#ffb54f' },
+      left:  { label: 'Old School', emoji: '🧱', color: '#4fa3ff' },
+      right: { label: 'Showtime', emoji: '🎬', color: '#ffb54f' },
     },
 
     /* ---------- ICÔNES ----------
        coin : emoji de la monnaie (words.bulletin). Le moteur écrit 🗳️ partout ; il est
        remplacé à l'affichage par cette valeur. */
     icons: {
-      coin: '🗳️',
+      coin: '🏈',
     },
 
     /* ---------- SCORE & ÉPOQUE ---------- */
@@ -120,20 +120,20 @@
       winPopularity: 75,         // % de popularité requis à la case finale pour gagner
       presentYear: 2026,
       eventYear: 2027,           // année de l'épreuve finale (utilisée dans les prompts)
-      timezone: 'Europe/Paris',  // fuseau du jeu (journées, semaines, notifications). Ex. 'America/New_York'
+      timezone: 'America/New_York',  // fuseau du jeu (journées, semaines, notifications)
     },
 
     /* ---------- MONÉTISATION ----------
        Offres à vie (cumulatives) + packs de monnaie. Les ids de produits doivent exister
        à l'identique dans App Store Connect (non-consommables / consommables) et Google Play. */
     monetization: {
-      currency: 'EUR',                       // devise ISO 4217 des prix (« EUR », « USD »)
+      currency: 'USD',                       // devise ISO 4217 des prix
       tiers: {
-        basique:     { level: 1, cents: 499, label: 'Basique',  refEur: 4.99 },
-        premium:     { level: 2, cents: 599, label: 'Premium',  refEur: 9.99 },
-        premiumplus: { level: 3, cents: 999, label: 'Premium+', refEur: 12.99 },
+        basique:     { level: 1, cents: 499,  label: 'Basic',    ref: 4.99 },
+        premium:     { level: 2, cents: 999,  label: 'Premium',  ref: 9.99 },
+        premiumplus: { level: 3, cents: 1499, label: 'Premium+', ref: 14.99 },
       },
-      iapPrefix: 'com.example.valmont',     // → <prefix>.basique, <prefix>.premium, <prefix>.ballots100…
+      iapPrefix: 'com.penguinstudio.bigheadfootball',     // → <prefix>.basique, <prefix>.premium, <prefix>.ballots100…
       packs: [
         { key: 'ballots100',  amount: 100,  cents: 99,  energy: 10 },
         { key: 'ballots500',  amount: 500,  cents: 299, energy: 30, wasCents: 495 },
@@ -150,8 +150,8 @@
 
     /* ---------- FONCTIONNALITÉS (true / false) ---------- */
     features: {
-      multiplayer: true,     // débats en ligne entre joueurs + clans
-      map: true,             // carte des départements (classement par territoire)
+      multiplayer: false,    // duels en ligne + clubs : réactivé en phase 5 (duel de lancer)
+      map: false,            // carte : réactivée en phase 6 (carte des 50 États)
       quiz: true,            // test « quel personnage est fait pour toi ? » (content.quiz)
       chiffrage: false,      // jeu du jour « Combien ça coûte ? » (page /chiffrage)
       story: true,           // séquences entre deux cases (content.story)
@@ -169,7 +169,13 @@
        Fournisseur : Moon AI (variables MOONAI_* du .env), OpenAI en secours.
        Les consignes d'écriture sont dans theme/ai.js. */
     ai: {
-      newsFeeds: [],          // flux RSS d'actualité (sujets du jour), vide = aucun
+      newsFeeds: [            // flux RSS d'actualité (sujets du jour, bandeau HTN)
+        'https://www.espn.com/espn/rss/nfl/news',
+        'https://www.espn.com/espn/rss/ncf/news',
+        'https://www.cbssports.com/rss/headlines/nfl/',
+        'https://profootballtalk.nbcsports.com/feed/',
+        'https://sports.yahoo.com/nfl/rss/',
+      ],
     },
   };
 });

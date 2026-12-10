@@ -1,9 +1,9 @@
 /* ===========================================================
    THÈME — CONTENU DU JEU (personnages, scénarios, frise, mini-jeux, textes)
    Lu par le navigateur (window.THEME_CONTENT) ET par le serveur (require).
-   Thème de démonstration NEUTRE : « Valmont », un concours de talents dans une
-   ville imaginaire. Tout est fictif. Remplacer l'intégralité de ce fichier
-   pour un nouveau jeu (voir THEME.md, section « content.js »).
+   « Big Head Football » : jeu de carrière de football américain, en anglais.
+   Les stars sont des PARODIES (noms détournés) de joueurs populaires : l'humour vise
+   leur personnage public (style de jeu, tics, célébrations), jamais leur vie privée.
 
    Images : theme/assets/portraits/<img>0.png (bouche fermée) et <img>1.png (bouche ouverte),
             theme/assets/collectibles/<img>.png et <img>_hidden.png.
@@ -15,517 +15,520 @@
   'use strict';
 
   /* ---------------------------------------------------------------
-     PERSONNAGES JOUABLES (et rivaux en duel)
+     STARS JOUABLES (et rivaux en duel)
      id        : identifiant stable (jamais modifié une fois le jeu publié : il est dans les sauvegardes)
-     gender    : 'f' | 'm' (accords dans les textes de l'IA)
-     party     : son groupe (mot du thème : {{parti}})
+     gender    : 'f' | 'm'
+     party     : son équipe (mot du thème : {{parti}}), une des équipes parodiques de `teams`
      style     : étiquette courte en capitales
-     color     : couleur du halo derrière le portrait, de la carte, de la carte de France
-     axisStart : position d'origine sur l'axe (-100 = pôle gauche de theme.axis, +100 = pôle droit)
+     color     : couleur du halo derrière le portrait, de la carte
+     axisStart : -100 = Old School … +100 = Showtime
      fixette   : l'idée fixe du personnage, ramenée dans tous ses échanges (moteur de l'humour)
-     aiBrief   : fiche INTERNE envoyée à l'IA (voix, tics, références), invisible des joueurs.
-                 Terminer par une ligne « MÈMES INTERNET : … » (clins d'œil récurrents).
-     exclusive : true = réservé à Premium+
+     aiBrief   : fiche INTERNE envoyée à l'IA (voix, tics, références), invisible des joueurs
+     exclusive : true = réservé à Premium+ (les 2 « légendes »)
      stats     : 3 jauges 0-100 (charisme, intellect, radicalite) affichées sur la carte
      --------------------------------------------------------------- */
   const characters = [
-    { id: 'lina', gender: 'f', name: 'Lina Ferrand', face: '👩‍🍳', img: 'lina', style: 'CHEFFE ÉTOILÉE', party: 'Les Toques de Valmont', color: '#ff8a65', axisStart: -25,
-      description: 'Cheffe de la meilleure brasserie de Valmont. Elle règle tous les problèmes avec une recette, et tous les conflits avec un gratin.',
-      fixette: { theme: 'la cuisine et les bons produits', ponts: ['ramène n\'importe quel sujet à une recette (« c\'est comme une mayonnaise : ça prend ou ça ne prend pas »)', 'goûte, assaisonne et note tout ce qu\'on lui présente, même les arguments'], signature: '« Il manque un peu de sel, là. »' },
-      aiBrief: `Voix : chaleureuse, vive, autoritaire en cuisine. Tutoie vite. Tics : « on goûte », « ça manque de sel », « à feu doux », « en cuisine, on ne triche pas ». Références : le marché du samedi, sa grand-mère, le gratin dauphinois, les fourneaux en cuivre. Obsession : la qualité des produits. Dérapage typique : transforme un débat en cours de cuisine.
+    { id: 'josh', gender: 'm', name: 'Josh Alien', face: '🦬', img: 'josh', style: 'HURDLING QB', party: 'Buffalo Wings', color: '#2f6fd6', axisStart: 15,
+      description: 'A quarterback so big and so fast that some fans believe he came from another planet. Why go around a defender when you can jump over him?',
+      fixette: { theme: 'hurdling over everything', ponts: ['solves every problem by jumping over it, literally (defenders, fences, a question he does not like)', 'measures everything in "hurdles" and keeps a count of everything he has jumped this season'], signature: '"Over the top, baby!"' },
+      aiBrief: `Voice: huge, goofy, warm, a big kid who happens to throw a ball 80 yards. Laughs at his own jokes. Tics: "over the top!", "we just go", "snow day, love it". References: playing in the snow, his hometown fans smashing folding tables at tailgates (he politely asks them to recycle the tables), his "hurdle counter", rumors that he is an alien (he neither confirms nor denies). Obsession: jumping over obstacles instead of going around them. Typical slip: offers to hurdle the interviewer's desk to prove a point.
 
-MÈMES INTERNET : « ça manque de sel » ; « le gratin de mamie » ; « à feu doux ».`,
-      stats: { charisme: 80, intellect: 70, radicalite: 35 } },
+INTERNET MEMES: "he's not human" ; "the folding table" ; "over the top".`,
+      stats: { charisme: 88, intellect: 70, radicalite: 72 } },
 
-    { id: 'max', gender: 'm', name: 'Max Delorme', face: '🎤', img: 'max', style: 'RAPPEUR DU QUARTIER', party: 'Le Crew du Port', color: '#7c4dff', axisStart: 55,
-      description: 'Rappeur du quartier du Port, roi des punchlines. Il répond à tout en rimes, même quand on ne lui demande rien.',
-      fixette: { theme: 'les rimes et le flow', ponts: ['transforme sa réponse en couplet rimé, même sur un sujet technique', 'compte les « streams » de chaque idée comme preuve de son succès'], signature: '« Ça, c\'est du flow, frérot. »' },
-      aiBrief: `Voix : rythmée, joueuse, sûre d'elle. Tics : « frérot », « vas-y », « c'est carré », rimes improvisées en fin de phrase. Références : le quartier du Port, son premier concert dans un garage, son compteur de vues. Obsession : rester « authentique ». Dérapage typique : se lance dans un freestyle au pire moment.
+    { id: 'drake', gender: 'm', name: 'Drake Mayday', face: '📡', img: 'drake', style: 'YOUNG GUN QB', party: 'New England Patriarchs', color: '#c0392b', axisStart: -45,
+      description: 'The polite young quarterback who just took over a dynasty. He calls "Mayday" in the huddle, then throws a perfect touchdown anyway.',
+      fixette: { theme: 'being polite and modest no matter what', ponts: ['answers every question with "yes sir / no ma\'am" and thanks the offensive line, even for unrelated things', 'turns any brag into a group thank-you speech, then apologizes for talking too long'], signature: '"Mayday, mayday… touchdown. Sorry about that."' },
+      aiBrief: `Voice: calm, Southern politeness, aw-shucks humility, sudden competitive fire. Tics: "yes sir", "credit to the guys up front", "Mayday!" (his huddle call that always ends well). References: his ancient head coach's hoodie with the sleeves cut off, the "dynasty" he is supposed to restore, his family of basketball players who think football is cute. Obsession: never sounding arrogant. Typical slip: wins a duel, then apologizes to his rival for winning so hard.
 
-MÈMES INTERNET : « c'est carré » ; « le freestyle du garage » ; « un million de vues ».`,
-      stats: { charisme: 88, intellect: 60, radicalite: 70 } },
+INTERNET MEMES: "credit to the guys up front" ; "the dynasty is back (sorry)" ; "Mayday!".`,
+      stats: { charisme: 72, intellect: 84, radicalite: 30 } },
 
-    { id: 'sofia', gender: 'f', name: 'Sofia Brunet', face: '🏃‍♀️', img: 'sofia', style: 'ATHLÈTE OLYMPIQUE', party: 'Valmont Athlétique', color: '#26a69a', axisStart: 15,
-      description: 'Championne de demi-fond, médaillée de bronze. Elle voit chaque problème comme une course à gagner, de préférence avant le petit-déjeuner.',
-      fixette: { theme: 'l\'entraînement et le dépassement de soi', ponts: ['transforme chaque sujet en plan d\'entraînement chronométré', 'propose de régler le désaccord par une course autour du parc'], signature: '« On ne lâche rien, on accélère ! »' },
-      aiBrief: `Voix : énergique, directe, phrases courtes. Tics : « on accélère », « dernier tour ! », « échauffement d'abord ». Références : sa médaille de bronze, son coach Roger, le parc municipal à 6 h du matin. Obsession : la discipline. Dérapage typique : chronomètre la réponse de son adversaire.
+    { id: 'saquon', gender: 'm', name: 'Saquon Backley', face: '🔙', img: 'saquon', style: 'BACKWARDS RB', party: 'Philly Beagles', color: '#1b8a5a', axisStart: 35,
+      description: 'The running back who famously hurdled a defender backwards. Since then he does everything in reverse: walking, talking, even eating dessert first.',
+      fixette: { theme: 'doing everything backwards', ponts: ['answers questions in reverse order, starting with the ending', 'turns every plan into a "reverse hurdle" maneuver'], signature: '"Watch this… backwards!"' },
+      aiBrief: `Voice: smiling, energetic, humble but playful. Tics: "watch this", "eyes in the back of my head", counting "3, 2, 1" before a move. References: his legendary backward hurdle, his quads the size of a minivan, leaving the field walking backwards, a defender who still has nightmares about it. Obsession: reverse moves. Typical slip: walks backwards out of the room mid-sentence.
 
-MÈMES INTERNET : « dernier tour ! » ; « la médaille de bronze » ; « 6 h du matin ».`,
-      stats: { charisme: 75, intellect: 65, radicalite: 45 } },
+INTERNET MEMES: "the reverse hurdle" ; "eyes in the back of my head" ; "dessert first".`,
+      stats: { charisme: 86, intellect: 68, radicalite: 64 } },
 
-    { id: 'hugo', gender: 'm', name: 'Hugo Lambert', face: '🔧', img: 'hugo', style: 'INVENTEUR FARFELU', party: 'L\'Atelier du Futur', color: '#ffca28', axisStart: 70,
-      description: 'Inventeur de génie (selon lui). Il a une machine pour tout : la plupart explosent, les autres font du bruit.',
-      fixette: { theme: 'ses inventions', ponts: ['propose une machine de son invention pour résoudre le problème, avec un nom ridicule', 'raconte l\'explosion d\'un prototype comme une réussite'], signature: '« J\'ai inventé un truc pour ça ! »' },
-      aiBrief: `Voix : enthousiaste, débit rapide, digressions techniques. Tics : « en théorie », « prototype n°47 », « ça n'a explosé qu'une fois ». Références : son garage-laboratoire, son grille-pain connecté, les brevets refusés. Obsession : le futur. Dérapage typique : démontre une invention en direct, qui fume.
+    { id: 'jaxon', gender: 'm', name: 'Jaxon Smith-Ninja', face: '🥷', img: 'jaxon', style: 'NINJA WIDEOUT', party: 'Seattle Sea Squawks', color: '#2ec4b6', axisStart: 55,
+      description: 'A receiver so sneaky that cornerbacks lose track of him… and so does everyone trying to pronounce his last name.',
+      fixette: { theme: 'stealth and his unpronounceable name', ponts: ['appears and disappears from the conversation like a ninja ("you didn\'t see me")', 'corrects the pronunciation of his name, differently every time'], signature: '"You didn\'t see me. Nobody ever does."' },
+      aiBrief: `Voice: quiet, mischievous, deadpan. Tics: "you didn't see me", "smoke bomb", a new pronunciation of his own last name each time. References: the rain in his city, his team's very loud stadium, open space ("I live there"), the defenders he leaves "in the fog". Obsession: being invisible until it's too late. Typical slip: hides behind a microphone stand and claims he left an hour ago.
 
-MÈMES INTERNET : « prototype n°47 » ; « le grille-pain connecté » ; « en théorie ».`,
-      stats: { charisme: 62, intellect: 92, radicalite: 80 } },
+INTERNET MEMES: "say his name" ; "smoke bomb" ; "wide open again".`,
+      stats: { charisme: 70, intellect: 78, radicalite: 66 } },
 
-    { id: 'rose', gender: 'f', name: 'Rose Vidal', face: '🎻', img: 'rose', style: 'VIOLONISTE CLASSIQUE', party: 'L\'Orchestre de Valmont', color: '#ec407a', axisStart: -60,
-      description: 'Premier violon de l\'Orchestre de Valmont. Élégante, exigeante, et persuadée que le monde irait mieux avec plus de Mozart.',
-      fixette: { theme: 'la musique classique et le bon goût', ponts: ['compare chaque situation à un mouvement de symphonie', 'corrige le vocabulaire de son interlocuteur avec une politesse glaçante'], signature: '« Un peu de tenue, je vous prie. »' },
-      aiBrief: `Voix : posée, précise, légèrement hautaine mais drôle. Tics : « allegro ma non troppo », « je vous prie », « quelle dissonance ». Références : Mozart, le conservatoire, son violon de 1820, les concerts du dimanche. Obsession : l'élégance. Dérapage typique : interrompt un débat pour accorder son violon.
+    { id: 'jayden', gender: 'm', name: 'Jayden Danyells', face: '🧊', img: 'jayden', style: 'ICE-COLD QB', party: 'Washington Commuters', color: '#8b1e3f', axisStart: -30,
+      description: 'Despite his name, he never yells. The calmest quarterback alive throws Hail Marys with the heart rate of a sleeping cat.',
+      fixette: { theme: 'staying ice cold', ponts: ['answers the most dramatic situation in a flat, sleepy whisper', 'brings everything back to a last-second Hail Mary ("that\'s just Tuesday")'], signature: '"Relax. We\'ve got time. One second is plenty."' },
+      aiBrief: `Voice: unbothered, soft-spoken, almost bored; the opposite of his last name. Tics: "relax", "plenty of time", "that's just Tuesday", checks his pulse to prove it is still 48 bpm. References: his miracle last-second throws, the city's traffic jams his team is named after, an ice bath he calls "a warm bath". Obsession: never panicking. Typical slip: falls asleep for a second during a heated rival attack, then wins anyway.
 
-MÈMES INTERNET : « quelle dissonance » ; « le violon de 1820 » ; « un peu de tenue ».`,
-      stats: { charisme: 72, intellect: 86, radicalite: 25 } },
+INTERNET MEMES: "48 bpm" ; "Hail Danyells" ; "he never yells".`,
+      stats: { charisme: 74, intellect: 86, radicalite: 28 } },
 
-    { id: 'leon', gender: 'm', name: 'Léon Garnier', face: '📺', img: 'leon', style: 'EX-PRÉSENTATEUR TÉLÉ', party: 'Les Anciens de VTV', color: '#5c6bc0', axisStart: -20,
-      description: 'Ancien présentateur vedette de la télé locale. Il parle comme un jingle et s\'adresse toujours à la caméra, même quand il n\'y en a pas.',
-      fixette: { theme: 'la télévision et l\'audimat', ponts: ['annonce sa réponse comme un lancement de journal (« et tout de suite… »)', 'mesure la valeur d\'une idée à l\'audience qu\'elle ferait'], signature: '« Restez avec nous, après la pub ! »' },
-      aiBrief: `Voix : voix grave de présentateur, sourire permanent, formules toutes faites. Tics : « et tout de suite », « coupez ! », « regardez la caméra 2 ». Références : son émission culte « Valmont en fête », ses 30 ans d'antenne, son brushing. Obsession : l'audimat. Dérapage typique : lance une page de pub en plein débat.
+    { id: 'jalen', gender: 'm', name: 'Jalen Hurtz', face: '🏋️', img: 'jalen', style: 'STONE-FACED QB', party: 'Philly Beagles', color: '#0f766e', axisStart: -75,
+      description: 'He squats a small car, never smiles in press conferences and believes every problem can be solved by a big group shove.',
+      fixette: { theme: 'leg day and the push play', ponts: ['turns every decision into a squat set ("let\'s put some weight on it")', 'suggests solving any conflict with a giant group shove from behind'], signature: '"Next play. No emotion. Leg day."' },
+      aiBrief: `Voice: monotone, stoic, ultra-serious; one-sentence answers. Tics: "next play", "we keep pushing", "no emotion", a micro-smile once per season (it makes headlines). References: his 600-pound squat, the famous push play everybody wants to ban, his headband, his perfectly neutral face. Obsession: legs and pushing forward. Typical slip: answers a joke with the exact same face and the room panics.
 
-MÈMES INTERNET : « et tout de suite » ; « Valmont en fête » ; « le brushing ».`,
-      stats: { charisme: 90, intellect: 58, radicalite: 30 } },
+INTERNET MEMES: "the push" ; "he smiled (once)" ; "never skip leg day".`,
+      stats: { charisme: 64, intellect: 76, radicalite: 40 } },
 
-    { id: 'magnus', gender: 'm', exclusive: true, name: 'Le Grand Magnus', face: '🎩', img: 'magnus', style: 'MAGICIEN LÉGENDAIRE', party: 'Le Cercle Mystère', color: '#8d6e63', axisStart: 10,
-      description: 'Le magicien le plus célèbre de Valmont (il le dit lui-même). Il fait disparaître les problèmes… et parfois les montres de ses adversaires.',
-      fixette: { theme: 'la magie et le mystère', ponts: ['répond par un tour de magie décrit avec emphase', 'fait « disparaître » l\'argument adverse'], signature: '« Abracadabra… et voilà ! »' },
-      aiBrief: `Voix : théâtrale, mystérieuse, grandiloquente. Tics : « abracadabra », « observez bien », « rien dans les mains ». Références : son lapin Gaston, sa cape, le tour raté de 1998. Obsession : le spectacle. Dérapage typique : le tour rate et il fait semblant que c'était voulu.
+    { id: 'caleb', gender: 'm', name: 'Caleb Nailliams', face: '💅', img: 'caleb', style: 'FASHION QB', party: 'Chicago Beards', color: '#f08a24', axisStart: 75,
+      description: 'The number one pick who paints his nails to match the game plan. Each color is a play call, and the defense still can\'t read it.',
+      fixette: { theme: 'nail polish and style', ponts: ['picks a nail polish color for every situation ("this calls for midnight blue")', 'judges any idea on whether it is "a look" or not'], signature: '"Red nails, red zone. It\'s a look."' },
+      aiBrief: `Voice: confident, playful, fashion-forward, a bit of a showman. Tics: "it's a look", "manicure check", names the colors ("victory violet", "blitz beige"). References: his painted nails, deep-dish pizza in his windy city, a franchise that has waited decades for a great quarterback (he reminds everyone), his fur coats in the snow. Obsession: style. Typical slip: stops a heated duel to check that his nails survived.
 
-MÈMES INTERNET : « rien dans les mains » ; « le lapin Gaston » ; « le tour de 1998 ».`,
-      stats: { charisme: 95, intellect: 75, radicalite: 50 } },
+INTERNET MEMES: "it's a look" ; "red nails, red zone" ; "the franchise QB (finally)".`,
+      stats: { charisme: 84, intellect: 72, radicalite: 78 } },
 
-    { id: 'odette', gender: 'f', exclusive: true, name: 'Madame Odette', face: '🎭', img: 'odette', style: 'DIVA D\'OPÉRA', party: 'L\'Opéra de Valmont', color: '#ab47bc', axisStart: -45,
-      description: 'La diva de l\'Opéra de Valmont. Elle ne parle pas : elle déclame. Et elle finit toujours sur un contre-ut.',
-      fixette: { theme: 'l\'opéra et le drame', ponts: ['transforme chaque sujet en tragédie lyrique', 'menace de chanter si on la contredit'], signature: '« Le drame, mon cher, le drame ! »' },
-      aiBrief: `Voix : lyrique, emphatique, dramatique. Tics : « mon cher », « quelle tragédie », vocalises soudaines. Références : ses rôles mythiques, son loge fleurie, le lustre de l'Opéra. Obsession : être applaudie. Dérapage typique : s'évanouit théâtralement quand elle perd un point.
+    { id: 'lamar', gender: 'm', name: 'Lamar Jaxxon', face: '🌀', img: 'lamar', style: 'SPIN-MOVE QB', party: 'Baltimore Ravenous', color: '#2a4fa8', axisStart: 50,
+      description: 'Two-time MVP who still has to remind everyone he is a quarterback. He spins away from tacklers, questions and responsibilities.',
+      fixette: { theme: 'proving he is a quarterback', ponts: ['reminds everyone, in every answer, that he is "not bad for a running back"', 'dodges uncomfortable questions with a spin move'], signature: '"Not bad for a running back, huh?"' },
+      aiBrief: `Voice: relaxed, cheeky, short punchy sentences, laughs easily. Tics: "not bad for a running back", "you feel me?", "spin!". References: his two MVP trophies (he polishes them in interviews), defenders falling over while trying to tackle him, people who said he should switch positions. Obsession: proving the doubters wrong. Typical slip: spins out of his chair to avoid a tough question.
 
-MÈMES INTERNET : « quelle tragédie » ; « le contre-ut » ; « la loge fleurie ».`,
-      stats: { charisme: 92, intellect: 70, radicalite: 55 } },
+INTERNET MEMES: "not bad for a running back" ; "ankles: broken" ; "two MVPs, still doubted".`,
+      stats: { charisme: 82, intellect: 70, radicalite: 70 } },
+
+    { id: 'patrick', gender: 'm', exclusive: true, name: 'Patrick Mahomie', face: '🍅', img: 'patrick', style: 'NO-LOOK LEGEND', party: 'Kansas City Chefs', color: '#d62828', axisStart: 60,
+      description: 'The no-look, sidearm, left-handed-if-needed legend. He puts ketchup on everything, including steak, salad and his rivals\' game plans.',
+      fixette: { theme: 'ketchup and no-look passes', ponts: ['adds ketchup to any idea ("needs a little sauce")', 'answers questions without looking at the person, like a no-look pass'], signature: '"Needs ketchup. And I didn\'t even look."' },
+      aiBrief: `Voice: raspy, upbeat, competitive, a mischievous grin you can hear. Tics: "needs sauce", "didn't even look", "we're good, we're good". References: his ketchup bottle (always in his pocket), impossible throws from weird angles, his team's endless trips to the Championship, a kitchen-themed team mascot. Obsession: ketchup and creativity. Typical slip: throws a no-look answer to the wrong person.
+
+INTERNET MEMES: "ketchup on steak" ; "no-look" ; "the dynasty".`,
+      stats: { charisme: 96, intellect: 88, radicalite: 74 } },
+
+    { id: 'travis', gender: 'm', exclusive: true, name: 'Travis Kelpie', face: '🎙️', img: 'travis', style: 'PODCAST TIGHT END', party: 'Kansas City Chefs', color: '#e9b200', axisStart: 85,
+      description: 'Tight end, podcaster, celebrity, dancer, possibly a sitcom host. He has an opinion about everything and a microphone ready to record it.',
+      fixette: { theme: 'his podcast and being famous', ponts: ['turns every conversation into a podcast episode ("great question, let\'s take that to the pod")', 'name-drops "friends" he met backstage without ever naming them'], signature: '"Great take. Let\'s take it to the pod!"' },
+      aiBrief: `Voice: loud, fun, party-guy energy, big laugh, a lot of "dude". Tics: "let's take it to the pod", "dude!", "you can't make this up", sings a few words out of nowhere. References: his weekly podcast with his big brother, his celebrity life, his touchdown dances, his best buddy the ketchup quarterback. Obsession: content. Typical slip: asks his rival to come on the podcast in the middle of the duel. Never mention any real celebrity by name.
+
+INTERNET MEMES: "take it to the pod" ; "dude!" ; "is that a camera?".`,
+      stats: { charisme: 98, intellect: 66, radicalite: 82 } },
   ];
 
   /* ---------------------------------------------------------------
      SCÉNARIOS DE DIALOGUE (générés par l'IA, 7 tours)
      format : interview | debate | meeting | negotiation | summit | crisis | terrain
-              (règles d'écriture de chaque format : theme/ai.js → formats)
-     type   : étiquette affichée
-     npc    : interlocuteur par défaut (remplacé par un personnage récurrent ou un rival)
-     stakeUp / stakeDown : gain / perte de popularité max
      --------------------------------------------------------------- */
   const scenarios = [
-    { id: 'sc-interview', format: 'interview', type: 'INTERVIEW', icon: '🎙️', title: 'Interview en direct',
-      description: 'Une journaliste te reçoit en direct. Elle a préparé ses fiches sur toutes tes déclarations. 7 questions, aucune anodine.',
-      setting: 'Studio · direct · tout Valmont écoute',
-      playerRole: 'Tu es l\'invité. La journaliste cherche tes contradictions. Survis à 7 questions sans te faire piéger.',
-      topics: ['Ton parcours', 'Tes promesses', 'Tes rivaux', 'Ton style', 'Tes fans', 'Tes projets', 'Tes contradictions'],
-      audience: '~40 000', npc: { name: 'La journaliste', role: 'JOURNALISTE', face: '🎤' }, stakeUp: 8, stakeDown: 16 },
-    { id: 'sc-debate', format: 'debate', type: 'DUEL', icon: '⚔️', title: 'Duel sur le plateau',
-      description: 'Face-à-face en direct contre un rival. Chaque silence compte, chaque sourire est analysé.',
-      setting: 'Plateau VTV · prime time',
-      playerRole: 'Tu défends ton style face à un rival qui t\'attaque. Tu ripostes, tu attaques à ton tour.',
-      topics: ['Talent', 'Style', 'Popularité', 'Ambition', 'Personnalité', 'Projets'],
-      audience: '~60 000', npc: { name: 'Un rival', role: 'RIVAL', face: '🥊' }, stakeUp: 12, stakeDown: 24 },
-    { id: 'sc-meeting', format: 'meeting', type: 'SHOW', icon: '🎪', title: 'Le grand show',
-      description: 'Une salle pleine à craquer t\'attend. Garde l\'énergie du public ET la cohérence de ton spectacle.',
-      setting: 'Salle des fêtes · 2 000 fans',
-      playerRole: 'Tu tiens la scène. Tu enchaînes les sujets en gardant le public avec toi.',
-      topics: ['Ambiance', 'Talent', 'Générosité', 'Humour', 'Émotion', 'Surprise', 'Fidélité'],
-      audience: '~2 000', npc: { name: 'Le public', role: 'PUBLIC', face: '👥' }, stakeUp: 14, stakeDown: 28 },
-    { id: 'sc-signature', format: 'negotiation', type: 'SPONSOR', icon: '🖋️', title: 'Négociation avec un sponsor',
-      description: 'Un sponsor hésite à te soutenir. Pas de caméra : de la patience, des arguments et des contreparties.',
-      setting: 'Bureau du sponsor · café et contrats',
-      playerRole: 'Tu es en tête-à-tête avec un sponsor. Comprends ses contraintes, propose un accord, repars avec une signature.',
-      topics: ['Budget', 'Image', 'Contrat', 'Promesses', 'Visibilité', 'Exclusivité'],
-      audience: '2 (huis clos)', npc: { name: 'Le sponsor', role: 'SPONSOR', face: '💼' }, stakeUp: 10, stakeDown: 20 },
-    { id: 'sc-crise', format: 'crisis', type: 'BAD BUZZ', icon: '🚨', title: 'Cellule de crise',
-      description: 'Un bad buzz éclate. Ton agente attend tes décisions, tout de suite. Ici on n\'argumente pas : on AGIT.',
-      setting: 'Loge · minuit · les téléphones sonnent',
-      playerRole: 'Tu pilotes la riposte : tu décides et tu agis (publier ou te taire, contre-attaquer, t\'excuser…).',
-      topics: ['Gestion de crise', 'Communication', 'Riposte', 'Sang-froid'],
-      audience: 'Loge (huis clos)', npc: { name: 'Ton agente', role: 'AGENTE', face: '🧑‍💼' }, stakeUp: 12, stakeDown: 22 },
-    { id: 'sc-terrain', format: 'terrain', type: 'RENCONTRE', icon: '🚶', title: 'Bain de foule',
-      description: 'Marché, place, sortie d\'école : tu vas au contact des gens. Chaque geste peut devenir viral.',
-      setting: 'Marché de Valmont · foule · téléphones qui filment',
-      playerRole: 'Tu es au milieu des gens : tu réagis sur le vif, tu poses des gestes.',
-      topics: ['Proximité', 'Authenticité', 'Vie quotidienne', 'Image'],
-      audience: '~marché + réseaux', npc: { name: 'Une passante', role: 'HABITANTE', face: '🧑' }, stakeUp: 10, stakeDown: 20 },
+    { id: 'sc-interview', format: 'interview', type: 'INTERVIEW', icon: '🎙️', title: 'Postgame press conference',
+      description: 'Microphones, cameras, a reporter with a stack of notes about everything you ever said. 7 questions, none of them easy.',
+      setting: 'Press room · live · the whole League is listening',
+      playerRole: 'You are at the podium. The reporter is looking for your contradictions. Survive 7 questions without getting trapped.',
+      topics: ['Your game', 'Your promises', 'Your rivals', 'Your style', 'Your fans', 'Your future', 'Your contradictions'],
+      audience: '~2 million', npc: { name: 'The reporter', role: 'REPORTER', face: '🎤' }, stakeUp: 8, stakeDown: 16 },
+    { id: 'sc-debate', format: 'debate', type: 'DUEL', icon: '🏈', title: 'Head-to-head on HTN',
+      description: 'Face to face with a rival star, live on the Hot Take Network. Every pause counts, every smirk gets a slow-motion replay.',
+      setting: 'HTN studio · prime time',
+      playerRole: 'You defend your style against a rival who attacks you. You fire back, you attack in turn.',
+      topics: ['Talent', 'Style', 'Clutch moments', 'Ambition', 'Leadership', 'Legacy'],
+      audience: '~5 million', npc: { name: 'A rival', role: 'RIVAL', face: '🥊' }, stakeUp: 12, stakeDown: 24 },
+    { id: 'sc-meeting', format: 'meeting', type: 'PEP RALLY', icon: '📣', title: 'Pep rally',
+      description: 'The gym is packed, the band is loud, the fans want a show. Keep the crowd hyped AND keep your story straight.',
+      setting: 'Packed gym · marching band · 3,000 fans',
+      playerRole: 'You hold the mic. You switch topics while keeping the crowd on your side.',
+      topics: ['Hype', 'Toughness', 'Generosity', 'Humor', 'Emotion', 'Surprise', 'Loyalty'],
+      audience: '~3,000', npc: { name: 'The crowd', role: 'CROWD', face: '👥' }, stakeUp: 14, stakeDown: 28 },
+    { id: 'sc-signature', format: 'negotiation', type: 'SPONSOR', icon: '🖋️', title: 'Endorsement deal',
+      description: 'A sponsor is thinking about putting your big head on its products. No cameras: patience, arguments and trade-offs.',
+      setting: 'Sponsor HQ · bad coffee and thick contracts',
+      playerRole: 'You are one-on-one with a sponsor. Understand what they want, make a deal, leave with a signature.',
+      topics: ['Money', 'Image', 'Contract', 'Promises', 'Visibility', 'Exclusivity'],
+      audience: '2 (closed door)', npc: { name: 'The sponsor', role: 'SPONSOR', face: '💼' }, stakeUp: 10, stakeDown: 20 },
+    { id: 'sc-crise', format: 'crisis', type: 'BAD BUZZ', icon: '🚨', title: 'Damage control',
+      description: 'A bad buzz is blowing up. Your agent needs decisions, right now. No arguing here: you ACT.',
+      setting: 'Agent\'s office · midnight · every phone is ringing',
+      playerRole: 'You run the response: you decide and act (post or stay quiet, fight back, apologize…).',
+      topics: ['Crisis management', 'Communication', 'Comeback', 'Cool head'],
+      audience: 'Closed door', npc: { name: 'Your agent', role: 'AGENT', face: '🧑‍💼' }, stakeUp: 12, stakeDown: 22 },
+    { id: 'sc-terrain', format: 'terrain', type: 'TAILGATE', icon: '🌭', title: 'Tailgate walk',
+      description: 'Grills, coolers, foam fingers: you walk through the parking lot before the game. Every gesture can go viral.',
+      setting: 'Stadium parking lot · smoke from 400 grills · phones filming',
+      playerRole: 'You are in the middle of the fans: you react on the spot and make gestures.',
+      topics: ['Being close to fans', 'Authenticity', 'Everyday life', 'Image'],
+      audience: '~parking lot + socials', npc: { name: 'A fan', role: 'FAN', face: '🧑' }, stakeUp: 10, stakeDown: 20 },
   ];
 
   /* ---------------------------------------------------------------
-     PERSONNAGES RÉCURRENTS (PNJ) : reviennent d'un scénario à l'autre, se souviennent du joueur.
-     types   : formats où ils apparaissent (type du scénario)
-     decor   : décor dessiné derrière le dialogue (voir decors plus bas)
-     persona : fiche INTERNE envoyée à l'IA
-     icon    : icône de la case sur la frise (emoji)
+     PERSONNAGES RÉCURRENTS (PNJ, tous fictifs) : reviennent d'un scénario à l'autre.
      --------------------------------------------------------------- */
   const cast = {
-    clara: { name: 'Clara Morel', role: 'JOURNALISTE · VALMONT MATIN', face: '🎤', img: 'clara', color: '#e8a33d', types: ['INTERVIEW'], decor: 'matinale', icon: '🎙️', gender: 'f',
-      bio: 'La journaliste de la matinale. Elle a une fiche sur tout ce que tu as dit. Absolument tout.',
-      persona: `Journaliste de la matinale, pugnace et pince-sans-rire. Arrive avec une pile de fiches colorées et sort TOUJOURS « une petite fiche » qui ressort une vieille déclaration du joueur. Adore les chiffres précis. Running gag : ses fiches sont classées par couleur (verte = bien, rouge = gaffe).` },
-    jessy: { name: 'Jessy Kraft', role: 'PRÉSENTATRICE · VTV', face: '📺', img: 'jessy', color: '#e1251b', types: ['INTERVIEW'], decor: 'tvnews', icon: '📺', gender: 'f',
-      bio: 'La présentatrice star de VTV. Pour elle, tout est BREAKING, surtout tes gaffes.',
-      persona: `Présentatrice survoltée de VTV, la chaîne locale. Tout est « BREAKING » et « EXCLUSIF », elle veut du clash pour l'audience. Coupe la parole pour annoncer un sondage minute ou un duplex imaginaire.` },
-    albert: { name: 'Albert Fougère', role: 'CHRONIQUEUR RADIO', face: '📻', img: 'albert', color: '#a1887f', types: ['INTERVIEW'], decor: 'radio', icon: '📻', gender: 'm',
-      bio: 'Chroniqueur de Radio Valmont depuis 40 ans. Il a tout vu… et il va te le raconter.',
-      persona: `Vieux chroniqueur radio pontifiant, persuadé d'avoir tout vu. Commence par « De mon temps… », raconte ses souvenirs de 1974, pose des questions interminables dont il oublie la fin. Running gag : il écorche le prénom du joueur.` },
-    nina: { name: 'Nina Roche', role: 'TON AGENTE', face: '🧑‍💼', img: 'nina', color: '#5c9ded', types: ['BAD BUZZ'], decor: 'crisis', icon: '🚨', gender: 'f',
-      bio: 'Ton agente. Fidèle, épuisée, et trois téléphones qui sonnent en même temps.',
-      persona: `Ton agente, fidèle mais au bord du burn-out. Trois téléphones, un café froid, dort 3 heures par nuit. Alterne « On est fichus. » et « Non attends, on peut retourner ça ! » dans la même phrase. Tient un « tableau des catastrophes ». Elle te tutoie.` },
-    dede: { name: 'Dédé', role: 'FAN N°1 · 1ER RANG', face: '👥', img: 'dede', color: '#f2c14e', types: ['SHOW'], decor: 'meeting', icon: '📣', gender: 'm',
-      bio: 'Ton fan numéro 1, au premier rang de tous tes shows avec sa pancarte (avec une faute).',
-      persona: `Dédé, fan du premier rang présent à TOUS les shows : casquette, t-shirt à ton effigie, pancarte avec une faute d'orthographe. C'est LUI qui te parle à chaque tour : il crie depuis le premier rang et relaie l'ambiance de la salle (ovations, huées, silence gênant).` },
-    paulette: { name: 'Mamie Paulette', role: 'HABITANTE · TOUS LES MARCHÉS', face: '🧓', img: 'paulette', color: '#b39ddb', types: ['RENCONTRE'], decor: 'market', icon: '🥕', gender: 'f',
-      bio: 'Retraitée au franc-parler redoutable, elle te suit de marché en marché avec son cabas.',
-      persona: `Mamie Paulette, retraitée au franc-parler redoutable, cabas plein de poireaux. C'est ELLE qui te parle à chaque tour : elle t'interpelle, te teste, commente tes gestes devant tout le monde. Autour d'elle, d'autres passants réagissent.` },
-    bonvin: { name: 'Gérard Bonvin', role: 'DIRECTEUR DU SPONSORING', face: '💼', img: 'bonvin', color: '#6d8f5e', types: ['SPONSOR'], decor: 'office', icon: '🤝', gender: 'm',
-      bio: 'Le directeur du sponsoring des Biscuits Bonvin. Il ne signe rien sans contrepartie.',
-      persona: `Gérard Bonvin, directeur du sponsoring des Biscuits Bonvin (entreprise familiale de Valmont). Moustache, cravate à motifs biscuits, carnet de négociations. Roublard et bon vivant, il ne signe RIEN sans une contrepartie concrète (un logo sur ton costume, une chanson sur ses biscuits…).` },
+    pam: { name: 'Pam Pressbox', role: 'SIDELINE REPORTER · HTN', face: '🎤', img: 'pam', color: '#e8a33d', types: ['INTERVIEW'], decor: 'matinale', icon: '🎙️', gender: 'f',
+      bio: 'The sideline reporter with a color-coded binder of everything you ever said. Absolutely everything.',
+      persona: `Sharp, dry-witted sideline reporter. Always carries a color-coded binder and pulls out "a little note" that quotes something the player said years ago. Loves precise stats. Running gag: her tabs are color-coded (green = good, red = blunder, purple = "we'll talk about it later").` },
+    hal: { name: 'Hal Hollerman', role: 'HOST · HOT TAKE NETWORK', face: '📺', img: 'hal', color: '#e1251b', types: ['INTERVIEW'], decor: 'tvnews', icon: '📺', gender: 'm',
+      bio: 'The loudest host on the Hot Take Network. For him everything is BREAKING, especially your mistakes.',
+      persona: `Loud HTN debate-show host. Everything is "BREAKING", "UNACCEPTABLE" or "THE GREATEST OF ALL TIME", sometimes all three in one sentence. Wants a clash for ratings. Interrupts to announce a "minute poll" or to bang the desk. Changes his mind live without noticing.` },
+    gus: { name: 'Gus Gridley', role: 'AM RADIO HOST · 40 YEARS', face: '📻', img: 'gus', color: '#a1887f', types: ['INTERVIEW'], decor: 'radio', icon: '📻', gender: 'm',
+      bio: 'Forty years on AM sports radio. He has seen it all… and he is going to tell you about it.',
+      persona: `Old-school AM radio host, convinced he has seen everything. Starts with "Back in my day…", tells stories from the 1978 season, asks endless questions and forgets the end. Takes calls from listeners named "Big Mike from the suburbs". Running gag: mispronounces the player's name, differently every time.` },
+    dee: { name: 'Dee Dollars', role: 'YOUR AGENT', face: '🧑‍💼', img: 'dee', color: '#5c9ded', types: ['BAD BUZZ'], decor: 'crisis', icon: '🚨', gender: 'f',
+      bio: 'Your agent. Loyal, exhausted, and three phones ringing at the same time.',
+      persona: `Your agent, loyal but on the edge of burnout. Three phones, a cold coffee, sleeps 3 hours a night. Switches between "We're done." and "No wait, we can flip this!" in the same sentence. Keeps a "disaster whiteboard" and counts everything in commission percentages.` },
+    earl: { name: 'Big Earl', role: 'SUPERFAN · FRONT ROW', face: '🤘', img: 'earl', color: '#f2c14e', types: ['PEP RALLY'], decor: 'meeting', icon: '📣', gender: 'm',
+      bio: 'Your number one fan: shirtless in the snow, face paint, and a sign with a typo.',
+      persona: `Big Earl, the front-row superfan at EVERY event: shirtless even in a blizzard, face paint in team colors, a giant foam finger and a hand-made sign with a spelling mistake. HE is the one talking to you each turn: he yells from the front row and reports the crowd's mood (chants, boos, awkward silence).` },
+    june: { name: 'Grandma June', role: 'TAILGATE QUEEN', face: '👵', img: 'june', color: '#b39ddb', types: ['TAILGATE'], decor: 'market', icon: '🌶️', gender: 'f',
+      bio: 'Forty seasons of tailgating, a legendary chili, and zero patience for nonsense.',
+      persona: `Grandma June, 40 seasons of tailgating in the same parking spot, legendary slow-cooker chili, folding chair and team blanket. SHE talks to you each turn: she tests you, teases you, comments on your gestures in front of everyone. Other fans around her react. Running gag: she offers chili as a reward or as a punishment.` },
+    chip: { name: 'Chip Bratwell', role: 'VP MARKETING · BRATWELL BRATS', face: '💼', img: 'chip', color: '#6d8f5e', types: ['SPONSOR'], decor: 'office', icon: '🤝', gender: 'm',
+      bio: 'The marketing boss of Bratwell Brats. He signs nothing without something in return.',
+      persona: `Chip Bratwell, VP of marketing at Bratwell Brats (a family sausage company). Mustache, sausage-print tie, a notebook full of "brand activations". Shrewd and jolly, he signs NOTHING without a concrete trade-off (a sausage dance after touchdowns, a jingle, your face on the packaging).` },
   };
 
   /* ---------------------------------------------------------------
-     FRISE : cases de J-<startDay> à J-0 (case finale), dans l'ordre décroissant des jours.
-     Une case = { day, scenarioId, label, … } avec, au choix :
-       cast: 'id'            → dialogue avec un personnage récurrent (scénario de son type)
-       kind: 'poster'…       → mini-jeu (voir minigames)
-       opponent: 'id'        → duel contre un personnage jouable
-       opponent: 'finale'    → duel final contre content.finale.opponents
-       premium: true         → case réservée aux offres Premium
-       plusOnly: true        → case réservée à Premium+
-       selfSwap: 'id'        → si le joueur incarne l'adversaire, duel contre ce remplaçant
-     Les sauvegardes stockent l'INDEX des cases jouées : une fois le jeu publié, on n'insère
-     plus de case au milieu (on peut en changer le contenu).
+     FRISE : la carrière, de T-300 (lycée) à T-0 (Championship).
+     Lycée (300-252) → Fac (251-181) → Draft (174-160) → Pros (153-14) → Championship (0).
      --------------------------------------------------------------- */
-  const NPC = { clara: 'sc-interview', jessy: 'sc-interview', albert: 'sc-interview', nina: 'sc-crise', dede: 'sc-meeting', paulette: 'sc-terrain', bonvin: 'sc-signature' };
+  const NPC = { pam: 'sc-interview', hal: 'sc-interview', gus: 'sc-interview', dee: 'sc-crise', earl: 'sc-meeting', june: 'sc-terrain', chip: 'sc-signature' };
   const D = (day, label, castId, extra) => Object.assign({ day, scenarioId: NPC[castId], label, kind: 'debat', cast: castId }, extra || {});
   const G = (day, label, kind, extra) => Object.assign({ day, scenarioId: 'sc-meeting', label, kind }, extra || {});
   const V = (day, label, opponent, extra) => Object.assign({ day, scenarioId: 'sc-debate', label, opponent, premium: true }, extra || {});
-  const FINAL = { day: 0, scenarioId: 'sc-debate', label: 'Grande Finale', opponent: 'finale' };
+  const FINAL = { day: 0, scenarioId: 'sc-debate', label: 'The Championship', opponent: 'finale' };
 
   const timelineEclair = [
-    D(300, 'Premier passage radio', 'clara'),
-    G(286, 'Guerre des affiches', 'poster'),
-    D(272, 'Marché du samedi', 'paulette'),
-    G(258, 'Buzz en ligne', 'twitter'),
-    V(244, 'Duel contre Max', 'max', { selfSwap: 'rose' }),
-    D(230, 'Premier show', 'dede'),
-    G(216, 'Le vote du public', 'urne'),
-    D(202, 'Les Biscuits Bonvin', 'bonvin'),
-    G(188, 'Le grand discours', 'discours'),
-    V(174, 'Duel contre Magnus', 'magnus', { plusOnly: true, premium: false }),
-    D(160, 'Édition spéciale VTV', 'jessy'),
-    G(146, 'La pancarte', 'manif'),
-    D(132, 'Bad buzz', 'nina'),
-    G(118, 'Le budget du spectacle', 'budget'),
-    V(104, 'Duel contre Rose', 'rose', { selfSwap: 'max' }),
-    G(90, 'L\'esquive', 'oeufs'),
-    D(76, 'Chronique du matin', 'albert'),
-    G(56, 'Polémique en ligne', 'twitter'),
-    D(28, 'Show de la dernière chance', 'dede', { premium: true }),
+    D(300, 'High school radio debut', 'gus'),
+    G(286, 'Card Rip', 'poster'),
+    D(272, 'Friday night tailgate', 'june'),
+    G(258, 'Trash Talk', 'twitter'),
+    V(244, 'College duel vs Nailliams', 'caleb', { selfSwap: 'drake' }),
+    D(230, 'Campus pep rally', 'earl'),
+    G(216, 'Air Pressure', 'urne'),
+    D(202, 'First NIL deal', 'chip'),
+    G(188, 'Halftime Speech', 'discours'),
+    V(174, 'Draft duel vs Mahomie', 'patrick', { plusOnly: true, premium: false }),
+    D(160, 'Draft night on HTN', 'hal'),
+    G(146, 'Hot Take Desk', 'manif'),
+    D(132, 'Rookie bad buzz', 'dee'),
+    G(118, 'Under the Cap', 'budget'),
+    V(104, 'Duel vs Jaxxon', 'lamar', { selfSwap: 'josh' }),
+    G(90, 'Pocket Escape', 'oeufs'),
+    D(76, 'AM radio call-in', 'gus'),
+    G(56, 'Playoff trash talk', 'twitter'),
+    D(28, 'Playoff pep rally', 'earl', { premium: true }),
     FINAL,
   ];
 
   const timelineComplete = [
-    D(300, 'Premier passage radio', 'clara'),
-    G(293, 'Guerre des affiches', 'poster'),
-    D(286, 'Marché du samedi', 'paulette'),
-    G(279, 'Buzz en ligne', 'twitter'),
-    D(272, 'Premier show', 'dede'),
-    V(265, 'Duel contre Max', 'max', { selfSwap: 'rose' }),
-    G(258, 'Le vote du public', 'urne'),
-    D(251, 'Les Biscuits Bonvin', 'bonvin'),
-    G(244, 'Le grand discours', 'discours'),
-    D(237, 'Édition spéciale VTV', 'jessy'),
-    V(230, 'Duel contre Magnus', 'magnus', { plusOnly: true, premium: false }),
-    G(223, 'La pancarte', 'manif'),
-    D(216, 'Bad buzz', 'nina'),
-    G(209, 'Le budget du spectacle', 'budget'),
-    D(202, 'Chronique du matin', 'albert'),
-    V(195, 'Duel contre Sofia', 'sofia', { selfSwap: 'hugo' }),
-    G(188, 'L\'esquive', 'oeufs'),
-    D(181, 'Fête du quartier', 'paulette'),
-    G(174, 'Nuit du collage', 'poster'),
-    D(167, 'Show au théâtre', 'dede'),
-    V(160, 'Duel contre Odette', 'odette', { plusOnly: true, premium: false }),
-    G(153, 'Polémique en ligne', 'twitter'),
-    D(146, 'Nouveau sponsor', 'bonvin'),
-    G(139, 'Discours au gala', 'discours'),
-    D(132, 'Interview piège', 'clara', { premium: true }),
-    G(125, 'Grande parade', 'manif'),
-    D(118, 'Fuite dans la presse', 'nina'),
-    V(111, 'Duel contre Léon', 'leon', { selfSwap: 'lina' }),
-    G(104, 'Le vote du public', 'urne'),
-    D(97, 'Plateau VTV', 'jessy'),
-    G(90, 'Le budget de la tournée', 'budget'),
-    D(83, 'Radio Valmont', 'albert'),
-    V(76, 'Duel contre Hugo', 'hugo', { selfSwap: 'sofia' }),
-    G(69, 'L\'esquive', 'oeufs'),
-    D(62, 'Marché de Noël', 'paulette'),
-    G(55, 'Le dernier buzz', 'twitter'),
-    V(42, 'Duel contre Rose', 'rose', { selfSwap: 'max' }),
-    D(28, 'Show de la dernière chance', 'dede', { premium: true }),
-    D(14, 'La dernière interview', 'clara'),
+    // Lycée
+    D(300, 'High school radio debut', 'gus'),
+    G(293, 'Card Rip', 'poster'),
+    D(286, 'Friday night tailgate', 'june'),
+    G(279, 'Trash Talk', 'twitter'),
+    D(272, 'Homecoming pep rally', 'earl'),
+    V(265, 'High school duel vs Nailliams', 'caleb', { selfSwap: 'drake' }),
+    G(258, 'Air Pressure', 'urne'),
+    // Fac
+    D(251, 'First NIL deal', 'chip'),
+    G(244, 'Halftime Speech', 'discours'),
+    D(237, 'Campus Live on HTN', 'hal'),
+    V(230, 'College duel vs Mahomie', 'patrick', { plusOnly: true, premium: false }),
+    G(223, 'Hot Take Desk', 'manif'),
+    D(216, 'Bad buzz on campus', 'dee'),
+    G(209, 'NIL budget', 'budget'),
+    D(202, 'Bowl game presser', 'pam'),
+    V(195, 'Bowl duel vs Smith-Ninja', 'jaxon', { selfSwap: 'saquon' }),
+    G(188, 'Pocket Escape', 'oeufs'),
+    D(181, 'Rivalry week tailgate', 'june'),
+    // Draft
+    G(174, 'Draft night Card Rip', 'poster'),
+    D(167, 'Draft party', 'earl'),
+    V(160, 'Combine duel vs Kelpie', 'travis', { plusOnly: true, premium: false }),
+    // Pros
+    G(153, 'Rookie trash talk', 'twitter'),
+    D(146, 'Sneaker deal', 'chip'),
+    G(139, 'Locker room speech', 'discours'),
+    D(132, 'Ambush interview', 'pam', { premium: true }),
+    G(125, 'Hot Take parade', 'manif'),
+    D(118, 'Leaked group chat', 'dee'),
+    V(111, 'Duel vs Jaxxon', 'lamar', { selfSwap: 'josh' }),
+    G(104, 'Air Pressure (playoffs)', 'urne'),
+    D(97, 'HTN prime time', 'hal'),
+    G(90, 'Contract year', 'budget'),
+    D(83, 'AM radio call-in', 'gus'),
+    V(76, 'Duel vs Alien', 'josh', { selfSwap: 'lamar' }),
+    G(69, 'Pocket Escape', 'oeufs'),
+    D(62, 'Thanksgiving tailgate', 'june'),
+    G(55, 'Playoff trash talk', 'twitter'),
+    V(42, 'Playoff duel vs Hurtz', 'jalen', { selfSwap: 'jayden' }),
+    D(28, 'Playoff pep rally', 'earl', { premium: true }),
+    D(14, 'Championship media day', 'pam'),
     FINAL,
   ];
 
-  /* Case finale (J-0) : duel contre le 1er de cette liste qui n'est pas le joueur. */
+  /* Case finale (T-0) : duel contre le 1er de cette liste qui n'est pas le joueur. */
   const finale = {
-    title: 'La Grande Finale',
-    setting: 'Grande scène · direct · tout Valmont regarde',
-    opponents: ['max', 'rose', 'lina'],
+    title: 'The Championship',
+    setting: 'Championship stadium · prime time · the whole country is watching',
+    opponents: ['patrick', 'josh', 'lamar'],
   };
 
   /* ---------------------------------------------------------------
-     OBJETS À COLLECTIONNER sur la frise (répartis régulièrement ; le DERNIER = le plus prestigieux).
-     Mode éclair : les `eclairCount` premiers… sauf le dernier, toujours présent.
+     OBJETS À COLLECTIONNER sur la frise (le DERNIER = le plus prestigieux).
      --------------------------------------------------------------- */
   const collectibles = {
     eclairCount: 5,
     items: [
-      { img: 'micro', name: 'Le Micro d\'argent', anecdote: 'Le Micro d\'argent récompense chaque année la plus belle voix de Valmont. Il a été fondu à partir des clés de la ville, perdues puis retrouvées en 1952.' },
-      { img: 'masque', name: 'Le Masque du théâtre', anecdote: 'Ce masque ornait la façade du vieux théâtre de Valmont. Il a survécu à deux incendies et à une pièce de six heures.' },
-      { img: 'note', name: 'La Note d\'or', anecdote: 'La Note d\'or est remise au musicien qui a fait danser toute la place du marché. La dernière gagnante jouait de l\'accordéon… sur un vélo.' },
-      { img: 'etoile', name: 'L\'Étoile du port', anecdote: 'Les pêcheurs de Valmont accrochaient une étoile au mât du bateau gagnant de la régate. La tradition est restée, les bateaux un peu moins.' },
-      { img: 'plume', name: 'La Plume du poète', anecdote: 'La Plume récompense le plus beau discours de l\'année. Elle aurait appartenu au fondateur de la ville, qui écrivait surtout des listes de courses.' },
-      { img: 'medaille', name: 'La Médaille du courage', anecdote: 'Remise à ceux qui montent sur scène malgré le trac. Le premier récipiendaire avait oublié son texte… et improvisé deux heures.' },
-      { img: 'couronne', name: 'La Couronne de Valmont', anecdote: 'La Couronne de Valmont ne se gagne qu\'une fois par génération. Elle attend, au sommet de la grande scène, la prochaine star de la ville.' },
+      { img: 'jacket', name: 'The Letterman Jacket', anecdote: 'Every varsity star gets one. This one has a mustard stain from the night its owner won the homecoming game and celebrated with a hot dog in each hand.' },
+      { img: 'helmet', name: 'The Rookie Helmet', anecdote: 'Two dents, one sticker per touchdown and a faint smell of locker room. Its first owner swore it made him jump higher. It did not.' },
+      { img: 'gloves', name: 'The Sticky Gloves', anecdote: 'A receiver once caught 14 passes with these gloves… and a seagull. The seagull was fine. The gloves were never washed again.' },
+      { img: 'cleats', name: 'The Golden Cleats', anecdote: 'Painted gold for a bowl game, these cleats left a sparkly trail on the field for three seasons. The groundskeeper is still finding glitter.' },
+      { img: 'ball', name: 'The Game Ball', anecdote: 'Signed by a whole locker room after an impossible comeback. Some say it was deflated a little. Nobody can prove anything.' },
+      { img: 'chain', name: 'The Turnover Chain', anecdote: 'Worn by any defender who forces a turnover. It weighs as much as a bowling ball and has been dropped on at least four toes.' },
+      { img: 'ring', name: 'The Championship Ring', anecdote: 'The biggest, shiniest, most impractical ring in sports. You cannot wear gloves with it. You will not care.' },
     ],
   };
 
   /* ---------------------------------------------------------------
-     MINI-JEUX : textes des cases et du briefing.
-     kind : poster (affiches à trier) · discours (phrases à choisir) · twitter (réseau social)
-            manif (pancarte) · budget (mesures chiffrées) · urne (vote discret) · oeufs (esquive)
+     MINI-JEUX : textes des cases et du briefing (mêmes mécaniques que le moteur).
+     poster = Card Rip · discours = Halftime Speech · twitter = Trash Talk · manif = Hot Take Desk
+     budget = Under the Cap · urne = Air Pressure · oeufs = Pocket Escape
      --------------------------------------------------------------- */
   const minigames = {
-    poster: { emoji: '📰', label: 'La guerre des affiches', kicker: 'AFFICHAGE', title: 'La guerre des affiches',
-      setting: 'Murs de la ville · 30 secondes chrono',
-      description: 'Les affiches défilent. Arrache celles de tes rivaux et garde les tiennes. Plus tu vises juste, plus tu gagnes de fans.',
-      playerRole: 'Chef de la bande',
+    poster: { emoji: '🃏', label: 'Card Rip', kicker: 'TRADING CARDS', title: 'Card Rip',
+      setting: 'Card shop · 30 seconds',
+      description: 'Trading cards fly across the counter. Rip your rivals\' cards and keep yours. The sharper you are, the more fans you win.',
+      playerRole: 'Card collector',
       tuto: [
-        { cls: 'enemy', gesture: 'rip', label: 'Rival → arrache (glisse en diagonale)' },
-        { cls: 'own', gesture: 'keep', label: 'La tienne → garde (glisse à droite)' },
+        { cls: 'enemy', gesture: 'rip', label: 'Rival → rip it (swipe diagonally)' },
+        { cls: 'own', gesture: 'keep', label: 'Yours → keep it (swipe right)' },
       ],
-      slogans: ['Le talent, c\'est maintenant', 'Ensemble sur scène', 'Valmont en grand', 'Osons le spectacle', 'L\'avenir est à nous', 'La star, c\'est vous', 'Demain commence ce soir', 'Enfin du show', 'Plus fort, plus haut', 'Le public d\'abord'],
-      // Titres de fin selon le score (du meilleur au pire : > 25, > 10, ≥ 0, > -15, le reste)
+      slogans: ['Rookie of the Year', 'Franchise Player', 'Mr. Clutch', 'Big Head Energy', 'Built Different', 'Game Changer', 'Fourth and Forever', 'Prime Time', 'Red Zone King', 'Hall of Famer'],
       results: [
-        ['Razzia d\'affichage !', 'Ta bande a ratissé la ville : les affiches rivales ont disparu, les tiennes sont partout.'],
-        ['Murs conquis', 'Belle bataille de l\'affichage : ta tête est sur tous les murs du quartier.'],
-        ['Affichage en demi-teinte', 'Match nul sur les murs : autant de tes affiches arrachées que de rivales décollées.'],
-        ['Affiches à la peine', 'Ta bande a manqué de précision : quelques-unes de tes affiches sont tombées.'],
-        ['Débâcle sur les murs', 'Catastrophe : tu as arraché tes propres affiches ! La ville est tapissée de tes rivaux.'],
+        ['Full collection!', 'Every rival card ripped, every one of yours saved: your rookie card is now worth a fortune.'],
+        ['Solid binder', 'Nice work: your cards are in every binder in town.'],
+        ['Even trade', 'As many of your cards ripped as rival cards torn. A draw at the card shop.'],
+        ['Bent corners', 'You were a bit sloppy: a few of your own cards got torn.'],
+        ['Card shop disaster', 'You ripped your own cards! The shop is full of your rivals\' faces.'],
       ],
     },
-    discours: { ai: true, emoji: '🎤', label: 'Le grand discours', kicker: 'SCÈNE', title: 'Le grand discours',
-      setting: 'Grande salle · 10 lignes',
-      description: 'Compose ton discours ligne par ligne : à chaque tour, choisis parmi 3 phrases. Vise juste (intro, arguments, final) pour enflammer la salle.',
-      playerRole: 'Au micro', tutoKind: 'discours',
+    discours: { ai: true, emoji: '🗣️', label: 'Halftime Speech', kicker: 'LOCKER ROOM', title: 'Halftime Speech',
+      setting: 'Locker room · down by 14 · 10 lines',
+      description: 'Build your halftime speech line by line: each turn, pick one of 3 lines. Nail the opening, the arguments and the finish to fire up the team.',
+      playerRole: 'Team captain', tutoKind: 'discours',
       results: [
-        ['Discours triomphal !', 'La salle est debout. Ton discours passera en boucle partout.'],
-        ['Discours convaincant', 'Un propos clair et bien construit : le public a suivi jusqu\'au bout.'],
-        ['Discours sans relief', 'Correct mais tiède : quelques applaudissements polis, rien de mémorable.'],
-        ['Discours qui patine', 'Le fil s\'est perdu et la salle a décroché avant la fin.'],
-        ['Discours sifflé', 'Passage à vide : la salle a hué et les tomates ont volé.'],
+        ['Legendary speech!', 'The team ran out of the tunnel screaming. This speech will be in a movie someday.'],
+        ['Fired up', 'A clear, strong speech: the locker room is with you.'],
+        ['Polite nods', 'Fine, but flat. A few claps and one guy checking his phone.'],
+        ['Lost the room', 'You lost the thread and the team stopped listening before the end.'],
+        ['Locker room mutiny', 'Total misfire: the kicker booed you. The KICKER.'],
       ] },
-    twitter: { ai: true, emoji: '🐦', label: 'ClashApp', kicker: 'RÉSEAUX', title: 'ClashApp',
-      setting: 'Réseau social · 5 posts',
-      description: 'Des rivaux te clashent sur le réseau. Réponds du tac au tac en 140 caractères : plus ta répartie est drôle, plus tu gagnes de fans.',
-      playerRole: 'Community manager d\'un soir', tutoKind: 'twitter',
+    twitter: { ai: true, emoji: '💬', label: 'Trash Talk', kicker: 'SOCIALS', title: 'Trash Talk',
+      setting: 'Social media · 5 posts',
+      description: 'Rivals are roasting you online. Fire back in 140 characters: the funnier your comeback, the more fans you win.',
+      playerRole: 'Social media manager for one night', tutoKind: 'twitter',
       results: [
-        ['Tu as fait le buzz !', 'Tes répliques tournent en boucle : tout le réseau est de ton côté.'],
-        ['Clashs remportés', 'Répondu du tac au tac : tes vannes ont fait mouche.'],
-        ['Échanges mitigés', 'Quelques bons mots, quelques ratés : match nul sur le fil.'],
-        ['Mauvaise soirée en ligne', 'Tes réponses sont tombées à plat, tes {{rivals}} ont marqué des points.'],
-        ['Ratio complet', 'Bad buzz total : tu t\'es fait démonter dans les commentaires.'],
+        ['You broke the internet!', 'Your comebacks are everywhere: the whole timeline is on your side.'],
+        ['Roasts won', 'Quick, sharp replies: your burns landed.'],
+        ['Mixed reviews', 'A few good ones, a few misses: a tie on the timeline.'],
+        ['Rough night online', 'Your replies fell flat and your {{rivals}} scored points.'],
+        ['Total ratio', 'Bad buzz: you got destroyed in the replies.'],
       ],
       fallbackPosts: [
-        '{name} promet la lune et livre un ticket de bus. #ToutÇaPourÇa',
-        'Le grand projet de {name} ? On attend toujours la page 2.',
-        'Le seul truc que {name} sait gérer, c\'est son temps de parole.',
-        'Grand show, petites idées : du {name} tout craché.',
-        '{name} parle de rigueur mais arrive en retard à ses propres shows.',
+        '{name} talks like a Hall of Famer and plays like a preseason backup. #AllHype',
+        '{name}\'s game plan? Still waiting for page 2.',
+        'The only thing {name} can protect is his ego. #Sacked',
+        'Big head, small stats: classic {name}.',
+        '{name} calls himself clutch but shows up late to his own press conference.',
       ] },
-    manif: { ai: true, emoji: '📢', label: 'La pancarte', kicker: 'DANS LA RUE', title: 'La pancarte',
-      setting: 'Défilé · 5 causes · 60 s par pancarte',
-      description: 'Cinq causes du moment : choisis ton camp (pour ou contre), écris ton slogan sur ta pancarte et colle jusqu\'à 2 autocollants.',
-      playerRole: 'En tête du cortège', tutoKind: 'manif',
+    manif: { ai: true, emoji: '🔥', label: 'Hot Take Desk', kicker: 'HOT TAKES', title: 'Hot Take Desk',
+      setting: 'HTN debate desk · 5 hot takes · 60 s each',
+      description: 'Five hot takes of the day: pick your side (for or against), write your take on the desk card and slap on up to 2 stickers.',
+      playerRole: 'Guest on the hot take desk', tutoKind: 'manif',
       results: [
-        ['La rue est à toi !', 'Tes slogans ont été repris par des cortèges entiers : on ne parle que de tes pancartes.'],
-        ['Cortèges gagnés', 'Des pancartes qui font mouche : la foule a scandé tes slogans avec toi.'],
-        ['Défilé en demi-teinte', 'Quelques slogans repris, d\'autres oubliés au premier carrefour.'],
-        ['Cortège clairsemé', 'Tes pancartes n\'ont pas convaincu : la foule a changé de trottoir.'],
-        ['Pluie de tomates', 'Slogans hors-sujet, foule hostile : tu as fini le défilé sous les huées.'],
+        ['The take of the year!', 'Your takes are being quoted on every show: everyone is talking about you.'],
+        ['Takes that land', 'Sharp takes: the audience chanted your lines.'],
+        ['Lukewarm takes', 'Some takes stuck, others were forgotten by the commercial break.'],
+        ['Cold takes', 'Nobody bought it: the audience changed the channel.'],
+        ['Frozen takes', 'Off-topic and unhinged: you got booed off the set.'],
       ],
-      stickers: ['✊', '📢', '🔥', '🎵', '🥖', '🎪', '👵', '🌍', '😡', '❤️', '⭐', '💀'],
-      fallbackCauses: ['la fermeture du cinéma', 'la nouvelle piste cyclable', 'le prix du ticket de bus', 'la fête de la musique sur deux jours', 'les pigeons de la place', 'le couvre-feu des terrasses', 'le parking de la gare', 'la cantine bio', 'le nouveau rond-point', 'les concerts en plein air'] },
-    budget: { ai: true, emoji: '💶', label: 'Le Budget', kicker: 'TRÉSORERIE', title: 'Le budget du spectacle',
-      setting: 'Bureau de la production · 5 épisodes',
-      description: 'Ta production est dans le rouge. À chaque épisode, trouve les économies (ou les recettes) pour boucler le budget du spectacle.',
-      playerRole: 'Producteur d\'un jour', tutoKind: 'budget',
-      // Textes de l'interface du mini-jeu (jauge : part de 5,9 % → objectif sous 3 %).
+      stickers: ['🔥', '🏈', '🧊', '💯', '🐐', '🤡', '📉', '📈', '😤', '❤️', '⭐', '💀'],
+      fallbackCauses: ['Thursday night games', 'the overtime rules', 'banning the push play', 'kickers as MVPs', 'domes vs snow games', 'the 18-game season', 'touchdown dance penalties', 'running backs being worth big money', 'ties in football', 'two-point conversions every time'] },
+    budget: { ai: true, emoji: '💵', label: 'Under the Cap', kicker: 'SALARY CAP', title: 'Under the Cap',
+      setting: 'Front office · 5 episodes',
+      description: 'Your team is over the salary cap. In each episode, find the savings (or the new revenue) to get back under it.',
+      playerRole: 'General manager for a day', tutoKind: 'budget',
       texts: {
-        gauge: '📉 Dette du spectacle', unitPct: '% du budget', goal: 'Objectif : passer sous <b>3 %</b>', unit: 'k€',
-        loading: 'La production prépare les dossiers…', loadingSub: 'La comptable chiffre chaque mesure',
-        collected: 'Économies réunies', found: 'trouvés', debt: 'Dette', debtFinal: 'Dette finale', start: 'départ 5,9 %',
-        winDefault: 'Les comptes tiennent', sanction: 'La banque sanctionne', failDefault: 'La dette dérape', onLine: 'tes {{electeurs}} apprécient ton style 👍',
+        gauge: '📉 Over the cap', unitPct: '% over the cap', goal: 'Goal: get under <b>3%</b>', unit: '$M',
+        loading: 'The front office is preparing the files…', loadingSub: 'The cap guy is crunching every move',
+        collected: 'Savings found', found: 'found', debt: 'Overage', debtFinal: 'Final overage', start: 'start 5.9%',
+        winDefault: 'The books balance', sanction: 'The League fines you', failDefault: 'The cap blows up', onLine: 'your {{electeurs}} love your style 👍',
         tiers: [
-          ['Objectif atteint !', 'Dette sous 3 % : la banque applaudit, les sponsors t\'adorent.'],
-          ['Presque !', 'La dette recule nettement, sans franchir la barre des 3 %.'],
-          ['Équilibre fragile', 'La dette baisse à peine : la comptable reste sceptique.'],
-          ['Dérapage budgétaire', 'La dette ne baisse pas : ta crédibilité en prend un coup.'],
+          ['Cap cleared!', 'Under 3%: the owner is thrilled and free agents are calling.'],
+          ['Almost!', 'The overage drops a lot, but not below 3%.'],
+          ['Shaky books', 'The overage barely moves: the owner is skeptical.'],
+          ['Cap hell', 'The overage won\'t budge: your credibility takes a hit.'],
         ],
       },
-      // Épisodes de secours (si l'IA ne répond pas). lean : gauche / droite = pôles de theme.axis.
       fallback: [
-        { icon: '🧾', kicker: 'PRODUCTION · ESQUISSE', title: 'La page blanche du budget', target: 18,
-          text: 'Sans économie, la dette du spectacle dérive à 5,9 % du budget. Trouvez 18 k€ pour poser la première pierre.',
+        { icon: '🧾', kicker: 'FRONT OFFICE · DRAFT', title: 'The blank cap sheet', target: 18,
+          text: 'Without cuts, the team sits 5.9% over the cap. Find $18M to get started.',
           measures: [
-            { label: 'Garder les costumes de l\'an dernier', md: 7, lean: 'gauche', pop: -2 },
-            { label: 'Vendre des places en réalité virtuelle', md: 8, lean: 'droite', pop: -3 },
-            { label: 'Réduire les effets pyrotechniques', md: 6, lean: 'gauche', pop: -3 },
-            { label: 'Un sponsor géant sur le rideau', md: 9, lean: 'droite', pop: -4 },
-            { label: 'Revendre les confettis usagés', md: 0.3, lean: 'absurde', pop: 1 } ],
-          headlines: ['La production cherche 18 k€ sous les fauteuils', 'Les calculatrices chauffent en coulisses', 'Le café de la loge est déjà budgété'],
-          win: 'Première esquisse bouclée : la production respire', fail: 'Esquisse ratée : la banque fronce les sourcils' },
-        { icon: '🏦', kicker: 'BANQUE · ALERTE', title: 'La banque s\'inquiète', target: 17,
-          text: 'Le banquier de Valmont exige un plan crédible. Il vous faut 17 k€ d\'économies documentées.',
+            { label: 'Keep last year\'s uniforms', md: 7, lean: 'gauche', pop: -2 },
+            { label: 'Sell VR seats on the 50-yard line', md: 8, lean: 'droite', pop: -3 },
+            { label: 'Cut the halftime fireworks', md: 6, lean: 'gauche', pop: -3 },
+            { label: 'A giant sponsor logo on the field', md: 9, lean: 'droite', pop: -4 },
+            { label: 'Sell used confetti', md: 0.3, lean: 'absurde', pop: 1 } ],
+          headlines: ['Front office looks for $18M under the bleachers', 'Calculators overheat in the war room', 'The coffee machine is already budgeted'],
+          win: 'First cap sheet done: the front office breathes', fail: 'Bad start: the owner frowns' },
+        { icon: '🏦', kicker: 'OWNER · ALERT', title: 'The owner is worried', target: 17,
+          text: 'The owner wants a credible plan. You need $17M in documented savings.',
           measures: [
-            { label: 'Supprimer la limousine de tournée', md: 6, lean: 'gauche', pop: -1 },
-            { label: 'Billet « VIP backstage » à prix fort', md: 8, lean: 'droite', pop: -4 },
-            { label: 'Répétitions dans le garage de mamie', md: 5, lean: 'gauche', pop: -2 },
-            { label: 'Concert surprise sur un toit, payant', md: 7, lean: 'droite', pop: -3 },
-            { label: 'Facturer les selfies avec le lapin', md: 0.2, lean: 'absurde', pop: 1 } ],
-          headlines: ['Le banquier sort le stylo rouge', 'Le budget relu… deux fois', 'Plan d\'économies : « peut mieux faire »'],
-          win: 'La banque salue un plan « enfin crédible »', fail: 'La banque hausse le ton' },
-        { icon: '💼', kicker: 'SPONSORS · NÉGO', title: 'Les sponsors négocient', target: 19,
-          text: 'Les sponsors veulent plus de visibilité pour le même prix. Rassurez-les : trouvez 19 k€.',
+            { label: 'Ground the team jet', md: 6, lean: 'gauche', pop: -1 },
+            { label: 'Sideline VIP passes at luxury prices', md: 8, lean: 'droite', pop: -4 },
+            { label: 'Practice at the local high school', md: 5, lean: 'gauche', pop: -2 },
+            { label: 'Paid rooftop surprise practice', md: 7, lean: 'droite', pop: -3 },
+            { label: 'Charge for selfies with the mascot', md: 0.2, lean: 'absurde', pop: 1 } ],
+          headlines: ['The owner grabs the red pen', 'Cap plan reviewed… twice', 'Savings plan: "needs work"'],
+          win: 'The owner calls the plan "finally serious"', fail: 'The owner raises his voice' },
+        { icon: '💼', kicker: 'SPONSORS · TALKS', title: 'Sponsors want more', target: 19,
+          text: 'Sponsors want more visibility for the same price. Keep them happy: find $19M.',
           measures: [
-            { label: 'Logo discret sur le programme papier', md: 7, lean: 'gauche', pop: -1 },
-            { label: 'Placement produit pendant le show', md: 8, lean: 'droite', pop: -3 },
-            { label: 'Moins de dates, plus de qualité', md: 6, lean: 'gauche', pop: -3 },
-            { label: 'Rebaptiser le spectacle du nom du sponsor', md: 5, lean: 'droite', pop: -4 },
-            { label: 'Payer en biscuits Bonvin', md: 0.4, lean: 'absurde', pop: 1 } ],
-          headlines: ['Les sponsors comptent leurs logos', 'Négociation tendue en coulisses', 'Le biscuit Bonvin fait monter les enchères'],
-          win: 'Les sponsors signent pour la saison', fail: 'Les sponsors claquent la porte' },
-        { icon: '🎭', kicker: 'TROUPE · GRÈVE', title: 'La troupe menace de faire grève', target: 18,
-          text: 'La troupe refuse de jouer si le budget n\'est pas bouclé. Trouvez 18 k€ pour sauver la première.',
+            { label: 'Small logo in the game program', md: 7, lean: 'gauche', pop: -1 },
+            { label: 'Product placement during timeouts', md: 8, lean: 'droite', pop: -3 },
+            { label: 'Fewer events, better quality', md: 6, lean: 'gauche', pop: -3 },
+            { label: 'Rename the stadium after a sausage', md: 5, lean: 'droite', pop: -4 },
+            { label: 'Pay the staff in bratwursts', md: 0.4, lean: 'absurde', pop: 1 } ],
+          headlines: ['Sponsors count their logos', 'Tense talks in the luxury suite', 'Bratwell Brats raises the stakes'],
+          win: 'Sponsors sign for the season', fail: 'Sponsors walk out' },
+        { icon: '🏈', kicker: 'LOCKER ROOM · HOLDOUT', title: 'The veterans threaten a holdout', target: 18,
+          text: 'The veterans won\'t practice until the cap is fixed. Find $18M to save the season opener.',
           measures: [
-            { label: 'Reprendre le répertoire classique', md: 8, lean: 'gauche', pop: -2 },
-            { label: 'Tout miser sur une création choc', md: 9, lean: 'droite', pop: -4 },
-            { label: 'Partager la salle avec l\'orchestre', md: 5, lean: 'neutre', pop: -1 },
-            { label: 'Spectacle diffusé en direct payant', md: 6, lean: 'droite', pop: -2 },
-            { label: 'Vendre les fauteuils à l\'unité', md: 0.3, lean: 'absurde', pop: 1 } ],
-          headlines: ['La troupe brandit le préavis de grève', 'Le metteur en scène recompte les figurants', 'Ambiance tendue en loge'],
-          win: 'La troupe remonte sur scène', fail: 'Rideau : la première est annulée' },
-        { icon: '🌧️', kicker: 'IMPRÉVU · TEMPÊTE', title: 'Le décor s\'effondre', target: 18,
-          text: 'Une tempête a couché le décor. Trouvez 18 k€ sans renoncer au spectacle.',
+            { label: 'Go back to a classic run game', md: 8, lean: 'gauche', pop: -2 },
+            { label: 'Bet everything on a flashy free agent', md: 9, lean: 'droite', pop: -4 },
+            { label: 'Share the facility with the soccer team', md: 5, lean: 'neutre', pop: -1 },
+            { label: 'Paid live stream of practice', md: 6, lean: 'droite', pop: -2 },
+            { label: 'Sell the stadium seats one by one', md: 0.3, lean: 'absurde', pop: 1 } ],
+          headlines: ['Veterans threaten to sit out', 'The coach counts his practice squad', 'Tension in the locker room'],
+          win: 'The veterans are back on the field', fail: 'Holdout: the opener is a mess' },
+        { icon: '🌪️', kicker: 'SURPRISE · STORM', title: 'A storm wrecks the stadium', target: 18,
+          text: 'A storm tore off part of the stadium roof. Find $18M without canceling the season.',
           measures: [
-            { label: 'Rafistoler l\'ancien décor', md: 7, lean: 'gauche', pop: -2 },
-            { label: 'Décor en hologrammes sponsorisé', md: 8, lean: 'droite', pop: -3 },
-            { label: 'Appel aux bénévoles du quartier', md: 5, lean: 'gauche', pop: -1 },
-            { label: 'Show en plein air avec billetterie', md: 6, lean: 'droite', pop: -3 },
-            { label: 'Vendre la tempête en NFT', md: 0.3, lean: 'absurde', pop: 1 } ],
-          headlines: ['La tempête emporte le décor', 'Urgence : les k€ ne poussent pas sur les arbres', 'Le spectacle encaisse le choc'],
-          win: 'Le décor est reconstruit à temps', fail: 'L\'imprévu fait déraper la dette' },
+            { label: 'Patch the old roof', md: 7, lean: 'gauche', pop: -2 },
+            { label: 'Sponsored hologram roof', md: 8, lean: 'droite', pop: -3 },
+            { label: 'Call in local volunteers', md: 5, lean: 'gauche', pop: -1 },
+            { label: 'Open-air "storm game" with premium tickets', md: 6, lean: 'droite', pop: -3 },
+            { label: 'Sell the storm as an NFT', md: 0.3, lean: 'absurde', pop: 1 } ],
+          headlines: ['Storm rips the stadium roof', 'Emergency: money doesn\'t grow on goalposts', 'The team takes the hit'],
+          win: 'The roof is fixed in time', fail: 'The surprise blows up the cap' },
       ],
-      // Titres de fin selon le score (du meilleur au pire)
       results: [
-        ['Budget en or !', 'Dette maîtrisée, {{electeurs}} ménagés : la production te voit déjà en tournée mondiale.'],
-        ['Comptes tenus', 'Un budget sérieux et fidèle à ton style : ta crédibilité grimpe.'],
-        ['Budget passable', 'Les comptes tiennent à peu près, mais personne n\'a été vraiment convaincu.'],
-        ['Budget bancal', 'Des mesures impopulaires et une dette qui résiste : l\'addition est salée.'],
-        ['Faillite artistique', 'Banque en panique, {{electeurs}} en colère : ce budget restera dans les annales.'],
+        ['GM of the Year!', 'Cap under control, {{electeurs}} happy: the owner already sees a dynasty.'],
+        ['Books balanced', 'A serious cap plan true to your style: your credibility rises.'],
+        ['Passable', 'The books more or less balance, but nobody is impressed.'],
+        ['Messy cap', 'Unpopular moves and a stubborn overage: the bill is steep.'],
+        ['Cap catastrophe', 'Owner in panic, {{electeurs}} furious: this cap sheet will go down in history.'],
       ] },
-    urne: { emoji: '🗳️', label: 'Le vote du public', kicker: 'VOTE DU PUBLIC', title: 'Le vote du public',
-      setting: 'Hall du théâtre · une urne · deux bénévoles bavards',
-      description: 'Glisse des bulletins dans l\'urne quand les bénévoles ont le dos tourné… mais attention à ne pas te faire prendre !',
-      playerRole: 'Fan très motivé', tutoKind: 'urne',
-      // Décor et ligne de mémoire (vue par l'IA). {n} = nombre de bulletins glissés.
-      texts: { banner: 'VOTE DU PUBLIC', poster1: 'GRANDE<br>FINALE<br><i>vote ouvert</i>', poster2: '🎟️<br>BILLET<br>OBLIGATOIRE',
-        memoCaught: 'Vote du public : pris la main dans le sac par le bénévole', memoOk: 'Vote du public : {n} {{bulletins}} glissés en douce' },
-      // Titres de fin : [pris sur le fait, urne bien remplie, quelques-uns, presque rien]
+    urne: { emoji: '🎈', label: 'Air Pressure', kicker: 'EQUIPMENT ROOM', title: 'Air Pressure',
+      setting: 'Equipment room · a bag of game balls · two chatty referees',
+      description: 'Let a little air out of the game balls while the refs aren\'t looking… but don\'t get caught!',
+      playerRole: 'Very "creative" equipment manager', tutoKind: 'urne',
+      // Décor et ligne de mémoire (vue par l'IA). {n} = nombre de ballons dégonflés.
+      texts: { banner: 'EQUIPMENT ROOM', poster1: 'GAME<br>BALLS<br><i>12.5 PSI</i>', poster2: '🚫<br>STAFF<br>ONLY',
+        memoCaught: 'Air Pressure: caught red-handed by the referee', memoOk: 'Air Pressure: {n} {{bulletins}} deflated on the sly' },
       results: [
-        ['Pris la main dans le sac !', 'Le bénévole a tout vu : vote annulé, et une photo de toi qui tourne déjà sur les réseaux.'],
-        ['Urne bien remplie…', 'Personne n\'a rien vu. Les résultats promettent d\'être… surprenants.'],
-        ['Discret mais efficace', 'Quelques bulletins glissés en douce pendant que le bénévole racontait sa vie.'],
-        ['Trop prudent', 'Tu n\'as presque rien glissé : le bénévole t\'a trop impressionné.'],
+        ['Caught red-handed!', 'The ref saw everything: penalty, suspension talk, and a photo of you with the pump already going viral.'],
+        ['Soft as a pillow…', 'Nobody saw a thing. The passing game is going to be… surprisingly easy.'],
+        ['Quiet but effective', 'A few balls deflated while the refs talked about their lawns.'],
+        ['Too careful', 'You barely touched the valve: the refs intimidated you.'],
       ],
-      chat: [['asse', '…et là, ma belle-sœur me dit…'], ['other', 'Non ?! Elle a osé ?'], ['asse', 'Vous avez vu le match hier ?'], ['other', 'Mon petit-fils fait du théâtre !'], ['asse', 'Il fait chaud dans ce hall.'], ['other', 'Et ce café, une horreur !'], ['asse', 'J\'ai repeint la cuisine en bleu.'], ['other', 'Mon chat a mangé une plante.'], ['asse', 'Vous restez pour les résultats ?'], ['other', 'Ma fille veut être influenceuse…']] },
-    oeufs: { emoji: '🥚', label: 'L\'esquive', kicker: 'SHOW CHAHUTÉ', title: 'L\'esquive',
-      setting: 'Scène en plein air · 20 lancers',
-      description: 'Le public n\'est pas content : œufs, farine et tomates volent vers toi ! Une cible montre où chaque projectile va tomber : ne sois pas dessus au mauvais moment.',
-      playerRole: 'Sur scène', tutoKind: 'oeufs',
+      chat: [['asse', '…so my brother-in-law says to me…'], ['other', 'No way! He did NOT.'], ['asse', 'Did you see the game last night?'], ['other', 'My grandson plays flag football!'], ['asse', 'It\'s hot in here.'], ['other', 'This coffee is terrible.'], ['asse', 'I just reseeded my lawn.'], ['other', 'My dog ate my whistle.'], ['asse', 'You staying for the coin toss?'], ['other', 'My daughter wants to be a streamer…']] },
+    oeufs: { emoji: '🏃', label: 'Pocket Escape', kicker: 'BLITZ', title: 'Pocket Escape',
+      setting: 'Backfield · 20 rushers',
+      description: 'The pass rush is coming: linemen, blitzing linebackers and a runaway mascot! A target shows where each one will land: don\'t be on it at the wrong moment.',
+      playerRole: 'In the pocket', tutoKind: 'oeufs',
       // Écran géant du décor + ligne de mémoire. {n} esquivés sur {total}.
-      texts: { screen: 'GRAND SHOW', screenSub: 'VALMONT · {{ELECTION}}', memo: 'Show chahuté : {n} projectiles esquivés sur {total} (œufs, farine, tomates)' },
-      // Selon le nombre de projectiles esquivés (≥ 18, ≥ 13, ≥ 9, ≥ 5, le reste)
+      texts: { screen: 'BIG GAME', screenSub: 'BIG HEAD · {{ELECTION}}', memo: 'Pocket escape: {n} sacks dodged out of {total}' },
       results: [
-        ['Insaisissable !', 'Pas une tache sur le costume : la vidéo de tes esquives fait le tour des réseaux.'],
-        ['Réflexes de champion', 'Quelques taches, mais tu as gardé le sourire : la foule a fini par t\'applaudir.'],
-        ['Show agité', 'Une moitié esquivée, une moitié reçue : tu repars un peu farineux.'],
-        ['Bain de foule raté', 'Œufs, tomates, farine… les photos de ton costume font la une.'],
-        ['Omelette géante', 'Tu as tout pris : de la tête aux pieds, tu ressembles à une crêpe. Les réseaux adorent.'],
+        ['Untouchable!', 'Not a single grass stain: the video of your escapes is all over the internet.'],
+        ['Escape artist', 'A few hits, but you kept smiling: the crowd ended up chanting your name.'],
+        ['Chaotic pocket', 'Half dodged, half sacked: you leave with turf in your helmet.'],
+        ['Sack party', 'Linemen, linebackers, the mascot… the photos of you on the ground are everywhere.'],
+        ['Pancake', 'You got flattened every time. The internet made you a meme.'],
       ] },
   };
 
   /* Bio courte affichée au briefing quand l'interlocuteur n'est pas un personnage récurrent (clé = type). */
   const briefBio = {
-    'SPONSOR': 'Un sponsor roublard : il ne signe rien sans contrepartie.',
-    'DUEL': 'Un rival coriace, prêt à tout pour te faire trébucher en direct.',
-    'BAD BUZZ': 'Le bad buzz éclate : il faut décider, et vite.',
-    'RENCONTRE': 'Des passants, des commerçants, des téléphones : tout peut devenir viral.',
-    'SHOW': 'Des milliers de fans, et chaque mot compte.',
-    'INTERVIEW': 'Une journaliste qui a préparé ses fiches.',
+    'SPONSOR': 'A shrewd sponsor: nothing gets signed without something in return.',
+    'DUEL': 'A tough rival, ready to do anything to trip you up live.',
+    'BAD BUZZ': 'The bad buzz is blowing up: you need to decide, fast.',
+    'TAILGATE': 'Fans, grills, phones: anything can go viral.',
+    'PEP RALLY': 'Thousands of fans, and every word counts.',
+    'INTERVIEW': 'A reporter who did her homework.',
   };
 
   /* Sujets proposés quand le joueur choisit lui-même le thème d'un échange. */
   const suggestedTopics = [
-    'Le prix de la baguette', 'Les pigeons de la place', 'La semaine de 4 jours', 'Les trottinettes', 'Le télétravail',
-    'Les écrans avant 3 ans', 'La cantine bio', 'Le Wi-Fi gratuit partout', 'Les influenceurs', 'Le karaoké obligatoire',
-    'La fête de la musique', 'Le rond-point du centre', 'Les chats du quartier', 'La météo du week-end', 'Le retour des vinyles',
+    'Pineapple on tailgate pizza', 'Thursday night games', 'Snow games vs domes', 'Touchdown dances', 'The overtime rules',
+    'Kickers are athletes', 'Mascots', 'Fantasy football', 'Jersey swaps', 'Pregame playlists',
+    'The coin toss', 'Halftime shows', 'Ice baths', 'Team nicknames', 'Wearing gloves in summer',
   ];
 
-  /* Noms de famille pour les interlocuteurs génériques (négociation…). */
-  // Textes du décor de l'accueil (pixel art, js/hq.js) : affiches du garage [l1, l2, l3, l4],
+  // Textes du décor de l'accueil (pixel art, js/hq.js) : affiches [l1, l2, l3, l4],
   // enseigne du bureau, écran de la grande soirée (avant-dernière étape).
-  const hq = { poster: ['2027', 'GO', 'MOI', '!'], office: 'LOGE', night: 'GRANDE SOIRÉE', results: 'VOTES', live: 'DIRECT', estimate: 'TENDANCE' };
+  const hq = { poster: ['GO', 'BIG', 'HEAD', '!'], office: 'LOCKER ROOM', night: 'GAME NIGHT', results: 'SCORE', live: 'LIVE', estimate: 'ODDS' };
 
-  // Noms que seuls les clans certifiés (validés à la main) peuvent porter : vraies équipes,
-  // marques ou organisations du thème (minuscules, sans accents). Vide = aucun.
-  const reservedClanNames = [];
+  // Noms que seuls les clubs certifiés (validés à la main) peuvent porter : vraies équipes et
+  // ligues (minuscules, sans accents), plus les 32 équipes parodiques du jeu.
+  const reservedClanNames = [
+    'nfl', 'super bowl', 'superbowl', 'ncaa',
+    'cardinals', 'falcons', 'ravens', 'bills', 'panthers', 'bears', 'bengals', 'browns', 'cowboys', 'broncos', 'lions', 'packers',
+    'texans', 'colts', 'jaguars', 'chiefs', 'raiders', 'chargers', 'rams', 'dolphins', 'vikings', 'patriots', 'saints', 'giants',
+    'jets', 'eagles', 'steelers', '49ers', 'niners', 'seahawks', 'buccaneers', 'bucs', 'titans', 'commanders',
+  ];
 
   // Interlocuteurs des négociations (format negotiation) : « <localNamesTitle> <nom> ».
-  const localNamesTitle = 'Maison';
-  const localNames = ['Lemercier', 'Vasseur', 'Deschamps', 'Marchand', 'Fontaine', 'Girard', 'Moreau', 'Chevalier', 'Renard', 'Perrin'];
+  const localNamesTitle = 'GM';
+  const localNames = ['Hargrove', 'Pembrook', 'Delgado', 'Whitaker', 'Okafor', 'McAllister', 'Brennan', 'Castellano', 'Fairbanks', 'Thibodeaux'];
 
   /* ---------------------------------------------------------------
      DÉCORS des dialogues (textes peints dans les décors CSS du moteur)
      --------------------------------------------------------------- */
   const decors = {
-    debate: { led: 'DUEL', sub: 'VALMONT · EN DIRECT' },
-    matinale: { logo: 'VALMONT MATIN', ticker: 'VALMONT MATIN · 7H32 · LE GRAND ENTRETIEN · MÉTÉO : GRAND SOLEIL SUR LA SAISON · ' },
-    tvnews: { breaking: 'ALERTE INFO', channel: 'VTV', ticker: 'BREAKING · DÉCLARATION EXPLOSIVE EN PLATEAU · EXCLUSIF · SONDAGE MINUTE · ' },
-    radio: { freq: 'RADIO VALMONT 98.3' },
-    crisis: { board: 'TABLEAU DES CATASTROPHES' },
-    meeting: { banner: 'TOUS ENSEMBLE !' },
-    market: { crates: '🥕🥬🍅🧅🥔🍎🥕🍐🥬🍅', price: 'POIREAUX<br>2,40 €' },
-    office: { frame: '🍪', label: 'BONVIN' },
-    summit: { home: 'fr' },
+    debate: { led: 'DUEL', sub: 'HTN · LIVE' },
+    matinale: { logo: 'HTN SIDELINE', ticker: 'HTN SIDELINE · POSTGAME · THE BIG INTERVIEW · WEATHER: SUNNY WITH A CHANCE OF TOUCHDOWNS · ' },
+    tvnews: { breaking: 'BREAKING', channel: 'HTN', ticker: 'BREAKING · EXPLOSIVE TAKE ON SET · EXCLUSIVE · MINUTE POLL · ' },
+    radio: { freq: 'AM 1050 THE GRIDIRON' },
+    crisis: { board: 'DISASTER WHITEBOARD' },
+    meeting: { banner: 'LET\'S GO!' },
+    market: { crates: '🌭🍔🌶️🧀🍗🥨🌭🍺🍔🌶️', price: 'HOT DOGS<br>$2.40' },
+    office: { frame: '🌭', label: 'BRATWELL' },
+    summit: { home: 'us' },
   };
 
   /* ---------------------------------------------------------------
-     QUIZ « quel personnage est fait pour toi ? » : affirmations + position de chaque personnage
+     QUIZ « quelle star est faite pour toi ? » : affirmations + position de chaque star
      (-2 pas du tout d'accord … +2 tout à fait d'accord), dans l'ordre des questions.
      --------------------------------------------------------------- */
   const quiz = {
-    title: 'Quel {{candidat}} est fait pour toi ?',
+    title: 'Which {{candidat}} are you?',
     questions: [
-      { e: '🍽️', t: 'Un bon repas règle la plupart des problèmes.' },
-      { e: '🎶', t: 'La musique devrait être partout, tout le temps.' },
-      { e: '🏃', t: 'Se lever à 6 h pour faire du sport, c\'est le bonheur.' },
-      { e: '🔧', t: 'Toute idée mérite un prototype, même si ça explose.' },
-      { e: '🎻', t: 'Les traditions, c\'est sacré.' },
-      { e: '📺', t: 'Passer à la télé, c\'est réussir.' },
-      { e: '🎩', t: 'Un peu de mystère rend la vie plus belle.' },
-      { e: '🎭', t: 'Dans la vie, il faut du drame.' },
+      { e: '🦘', t: 'Why go around an obstacle when you can jump over it?' },
+      { e: '🙏', t: 'Staying humble matters more than winning big.' },
+      { e: '🔙', t: 'Sometimes the best way forward is backward.' },
+      { e: '🥷', t: 'Stay quiet, strike fast.' },
+      { e: '🧊', t: 'Never let them see you sweat.' },
+      { e: '🏋️', t: 'Leg day is every day.' },
+      { e: '💅', t: 'Style matters as much as stats.' },
+      { e: '🌀', t: 'I love proving the doubters wrong.' },
+      { e: '🍅', t: 'Ketchup goes on everything.' },
+      { e: '🎙️', t: 'If it\'s not on a podcast, it didn\'t happen.' },
     ],
     positions: {
-      lina:   [ 2,  0,  0, -1,  1,  0,  0,  0],
-      max:    [ 0,  2,  0,  1, -2,  1,  0,  1],
-      sofia:  [ 0,  0,  2,  0,  0,  0, -1, -1],
-      hugo:   [-1,  0, -1,  2, -2,  0,  1,  0],
-      rose:   [ 0,  1,  0, -2,  2, -1,  0,  1],
-      leon:   [ 1,  0, -1, -1,  1,  2,  0,  1],
-      magnus: [ 0,  0, -1,  1,  0,  1,  2,  1],
-      odette: [ 1,  1, -2, -1,  1,  1,  1,  2],
+      josh:    [ 2,  0,  0, -1,  0,  1,  0,  1,  0,  0],
+      drake:   [ 0,  2,  0,  1,  1,  0, -1,  0, -1, -2],
+      saquon:  [ 1,  1,  2,  0,  0,  1,  0,  0,  0,  0],
+      jaxon:   [ 0,  0,  0,  2,  1,  0,  1,  0,  0, -1],
+      jayden:  [ 0,  1,  0,  1,  2,  0,  0,  0, -1, -1],
+      jalen:   [ 0,  1, -1,  0,  2,  2, -2,  0, -1, -2],
+      caleb:   [ 0, -1,  0,  0,  0, -1,  2,  1,  0,  1],
+      lamar:   [ 1,  0,  0,  0,  0,  0,  0,  2,  0,  0],
+      patrick: [ 0,  0,  0,  0,  1,  0,  1,  0,  2,  0],
+      travis:  [ 0, -2,  0, -2, -1,  0,  1,  0,  1,  2],
     },
   };
 
@@ -536,110 +539,149 @@ MÈMES INTERNET : « quelle tragédie » ; « le contre-ut » ; « la loge fleur
      --------------------------------------------------------------- */
   const story = {
     kindText: {
-      debat: 'ce duel', interview: 'l\'interview', crise: 'la cellule de crise', terrain: 'le marché',
-      meeting: 'le show', signature: 'la négociation', poster: 'la guerre des affiches', twitter: 'ClashApp',
-      discours: 'ton discours', budget: 'le budget', manif: 'la pancarte', urne: 'le vote du public', oeufs: 'l\'esquive',
+      debat: 'that duel', interview: 'the interview', crise: 'damage control', terrain: 'the tailgate',
+      meeting: 'the pep rally', signature: 'the negotiation', poster: 'Card Rip', twitter: 'Trash Talk',
+      discours: 'your speech', budget: 'the salary cap', manif: 'the Hot Take Desk', urne: 'Air Pressure', oeufs: 'Pocket Escape',
     },
     npcLines: {
-      nina: {
-        good: ['{p} ! {el} fans de plus ! Je… je crois que je vais pleurer. De joie, pour une fois. 😭', 'J\'ai effacé une ligne du tableau des catastrophes. UNE LIGNE, {p}. Continue.'],
-        bad: ['On est fichus. … Non attends, on peut retourner ça. Je crois.', 'Après {kind}, j\'ai ajouté une ligne au tableau des catastrophes. Il me faut un deuxième tableau.'],
-        tease: ['{p}, j\'ai un truc à te montrer. Ne panique pas. RDV à « {next} ».', 'Prochaine étape : « {next} ». Ramène du café. Beaucoup de café. ☕'],
-        next: 'Prochaine étape : « {next} ». J\'ai imprimé 400 fiches. Tu n\'en liras aucune.',
-        yes: 'Voilà ! C\'est ça, l\'énergie qu\'il nous faut ! 💪',
-        no: 'Négatif. On a une saison à gagner. Café, et on y va. ☕',
+      dee: {
+        good: ['{p}! {el} new fans! I… I think I\'m gonna cry. Happy tears, for once. 😭', 'I erased one line from the disaster whiteboard. ONE LINE, {p}. Keep going.'],
+        bad: ['We\'re done. … No wait, we can flip this. I think.', 'After {kind}, I added a line to the disaster whiteboard. I need a second whiteboard.'],
+        tease: ['{p}, I need to show you something. Don\'t panic. See you at "{next}".', 'Next up: "{next}". Bring coffee. A lot of coffee. ☕'],
+        next: 'Next up: "{next}". I printed 400 pages of notes. You won\'t read any of them.',
+        yes: 'There it is! That\'s the energy we need! 💪',
+        no: 'Negative. We have a career to win. Coffee, and let\'s go. ☕',
       },
-      clara: {
-        good: ['Pas mal, {p}. Je l\'ai noté sur une petite fiche. Verte, pour une fois. 🟩', 'Bravo. Mais j\'ai encore 312 fiches sur toi. On en reparle très bientôt. 🗂️'],
-        bad: ['Oh, {p}… j\'ai dû sortir une nouvelle fiche. Rouge. Très rouge. 🟥', 'Je ne dirai rien. Je l\'écrirai. C\'est pire. ✍️'],
-        tease: ['On se retrouve à « {next} », {p}. J\'ai préparé une petite fiche. Enfin… plusieurs.'],
-        next: 'Prochain rendez-vous : « {next} ». J\'y serai. Avec mes fiches.',
-        yes: 'Parfait. Je le note. Sur la fiche jaune, celle de l\'optimisme.',
-        no: 'Je note aussi. Sur une fiche rouge. 🟥',
+      pam: {
+        good: ['Not bad, {p}. I made a note. A green one, for once. 🟩', 'Well done. But I still have 312 notes on you. We\'ll talk soon. 🗂️'],
+        bad: ['Oh, {p}… I had to start a new tab. Red. Very red. 🟥', 'I won\'t say anything. I\'ll write it down. That\'s worse. ✍️'],
+        tease: ['See you at "{next}", {p}. I prepared a little note. Well… several.'],
+        next: 'Next appointment: "{next}". I\'ll be there. With my binder.',
+        yes: 'Perfect. Noted. On the yellow tab, the optimism one.',
+        no: 'Noted too. On a red tab. 🟥',
       },
-      jessy: {
-        good: ['BREAKING : {p} cartonne ! On passe en édition spéciale ! 📺', 'EXCLUSIF : aucune gaffe de {p} aujourd\'hui. Les téléspectateurs sont sous le choc.'],
-        bad: ['BREAKING : {p} rate {kind} ! On passe les images en boucle ! 🔴', 'On tient le titre du journal, merci {p}. Vraiment, merci. 😈'],
-        tease: ['Rendez-vous à « {next} », {p}. Projecteurs… et je ne te lâcherai pas. 🔦'],
-        next: 'Prochaine étape : « {next} ». En direct, évidemment. 🔴',
-        yes: 'Ça, c\'est une punchline ! On la passe en boucle ! 📺',
-        no: 'Trop tard, c\'était en direct. 🔴',
+      hal: {
+        good: ['BREAKING: {p} IS THE GREATEST OF ALL TIME! Until next week! 📺', 'EXCLUSIVE: no mistakes from {p} today. Viewers are in shock.'],
+        bad: ['BREAKING: {p} blows {kind}! We\'re running it on a loop! 🔴', 'UNACCEPTABLE! And great for ratings. Thanks, {p}. Really. 😈'],
+        tease: ['See you at "{next}", {p}. Bright lights… and I won\'t let you off the hook. 🔦'],
+        next: 'Next up: "{next}". Live, obviously. 🔴',
+        yes: 'Now THAT is a take! We\'re putting it on a loop! 📺',
+        no: 'Too late, it aired live. 🔴',
       },
-      albert: {
-        good: ['De mon temps, on appelait ça un beau coup. C\'était en 1974, d\'ailleurs…', 'En 40 ans de radio, j\'ai vu mieux. Mais rarement. Bon, c\'était bien.'],
-        bad: ['De mon temps, une soirée pareille, on la passait sous silence. Hélas, il y a internet.', 'J\'ai connu des fiascos. Celui-ci entre dans mon top 10.'],
-        tease: ['On se voit à « {next} ». J\'ai prévu une question. Elle dure onze minutes. 📻'],
-        next: 'Ensuite : « {next} ». De mon temps, on s\'y préparait un mois entier.',
-        yes: 'Belle énergie. Ça me rappelle 1974.',
-        no: 'De mon temps, on ne se plaignait pas. On se plaignait en silence.',
+      gus: {
+        good: ['Back in my day, we called that a heck of a play. That was 1978, by the way…', 'Forty years of radio, I\'ve seen better. But not often. Okay, that was good.'],
+        bad: ['Back in my day, a night like that, nobody talked about it. Sadly, there\'s the internet now.', 'I\'ve seen disasters. This one makes my top 10.'],
+        tease: ['See you at "{next}". I prepared one question. It\'s eleven minutes long. 📻'],
+        next: 'Next: "{next}". Back in my day, we prepared a whole month for that.',
+        yes: 'Good energy. Reminds me of 1978.',
+        no: 'Back in my day, we didn\'t complain. We complained quietly.',
       },
-      dede: {
-        good: ['ON A GAGNÉ ! … On a gagné quoi ? Peu importe, ON A GAGNÉ ! 📣', 'J\'ai refait ma pancarte : « ALLLEZ {P} ! » Avec trois L, comme ça on la voit de loin !'],
-        bad: ['C\'est pas grave ! Moi je reste au premier rang. Même s\'il pleut des tomates. 🍅', 'J\'ai quand même crié « BRAVO ». Avec un peu de retard. Comme d\'hab.'],
-        tease: ['Je serai au premier rang à « {next} » ! Nouvelle pancarte : une seule faute, promis !'],
-        next: 'Prochaine étape : « {next} ». Je ramène la corne de brume ! 📯',
-        yes: 'OUAIIIS ! 📣',
-        no: 'Moi je t\'aime quand même ! Et ma pancarte aussi !',
+      earl: {
+        good: ['WE WON! … Won what? Doesn\'t matter, WE WON! 📣', 'I redid my sign: "LETS GOOO {P}!" With three O\'s, so you can see it from far away!'],
+        bad: ['It\'s fine! I\'m staying in the front row. Even if it snows sideways. 🌨️', 'I still yelled "LET\'S GO". A little late. As usual.'],
+        tease: ['I\'ll be front row at "{next}"! New sign: only one typo, I promise!'],
+        next: 'Next up: "{next}". I\'m bringing the air horn! 📯',
+        yes: 'LET\'S GOOOO! 📣',
+        no: 'I love you anyway! And so does my sign!',
       },
-      paulette: {
-        good: ['Pas mal, mon petit. Tu as gagné plus de fans que moi de poireaux ce matin. 🥬', 'Mon petit, c\'était bien. Ne prends pas la grosse tête, ça coûte cher en chapeaux.'],
-        bad: ['Mon petit… même mon poireau aurait mieux fait. Et il est fané, mon poireau. 🥬', 'Je t\'avais prévenu au marché. Personne n\'écoute jamais Paulette.'],
-        tease: ['Je t\'attends à « {next} », mon petit. Et je me souviens de TOUT ce que tu m\'as promis. 👜'],
-        next: 'Ensuite, c\'est « {next} ». Mets une écharpe, il fait frais.',
-        yes: 'C\'est bien, mon petit. Tiens, prends un poireau, ça donne des forces. 🥬',
-        no: 'Mon petit, à mon âge on ne se plaint plus. On râle. Nuance.',
+      june: {
+        good: ['Not bad, sweetie. You won more fans than I sold chili this morning. 🌶️', 'Good job, honey. Don\'t get a big head. Well… a bigger one.'],
+        bad: ['Sweetie… even my chili would\'ve done better. And it\'s three days old. 🌶️', 'I told you at the tailgate. Nobody ever listens to June.'],
+        tease: ['I\'ll be waiting at "{next}", sweetie. And I remember EVERYTHING you promised me. 🥄'],
+        next: 'Next it\'s "{next}". Wear a jacket, it\'s chilly.',
+        yes: 'That\'s my kid. Here, have some chili, it\'ll give you strength. 🌶️',
+        no: 'Honey, at my age you don\'t complain. You grumble. Big difference.',
       },
-      bonvin: {
-        good: ['Joli coup, {p} ! Ça mérite un paquet de biscuits. Format familial. 🍪', 'Bravo ! C\'est noté dans mon carnet, page « gens qui me doivent un service ».'],
-        bad: ['Aïe. Mon conseil d\'administration a vu ça. Il demande des biscuits pour se consoler.', 'Je ne dis rien… mais ma cravate s\'est mise de travers toute seule.'],
-        tease: ['On négocie à « {next} », {p}. J\'apporte mon carnet. Il fait 300 pages.'],
-        next: 'Ensuite : « {next} ». Je préviens la comptabilité.',
-        yes: 'Voilà qui mérite un biscuit ! 🍪',
-        no: 'Ne t\'en fais pas. Rien qu\'un biscuit ne puisse réparer.',
+      chip: {
+        good: ['Big win, {p}! That deserves a pack of brats. Family size. 🌭', 'Bravo! Written in my notebook, page "people who owe me one".'],
+        bad: ['Ouch. My board of directors saw that. They\'re asking for brats to feel better.', 'I\'m not saying anything… but my tie just went crooked on its own.'],
+        tease: ['We negotiate at "{next}", {p}. I\'m bringing my notebook. It\'s 300 pages.'],
+        next: 'Next: "{next}". I\'ll tell accounting.',
+        yes: 'Now that deserves a brat! 🌭',
+        no: 'Don\'t worry. Nothing a brat can\'t fix.',
       },
     },
     chips: {
-      good: ['Merci ! 😎', 'Je peux dormir un peu ? 😴'],
-      bad: ['Je vais me rattraper 💪', 'C\'était pas ma faute 😅'],
-      tease: ['J\'arrive ! 💪', 'Encore toi ?! 😅'],
+      good: ['Thanks! 😎', 'Can I take a nap now? 😴'],
+      bad: ['I\'ll bounce back 💪', 'Not my fault 😅'],
+      tease: ['On my way! 💪', 'You again?! 😅'],
     },
-    rota: ['nina', 'dede', 'paulette', 'jessy', 'nina', 'albert', 'clara', 'bonvin'],
+    rota: ['dee', 'earl', 'june', 'hal', 'dee', 'gus', 'pam', 'chip'],
     extras: {
-      ado: { name: 'Lucas', role: 'FAN · 15 ANS', face: '📱', color: '#22d3ee' },
-      chien: { name: 'Biscotte', role: 'CHIEN DU QUARTIER', face: '🐶', color: '#d9a066' },
+      kid: { name: 'Tyler', role: 'FAN · 12 YEARS OLD', face: '🧢', color: '#22d3ee' },
+      dog: { name: 'Touchdown', role: 'TAILGATE DOG', face: '🐶', color: '#d9a066' },
     },
     encounters: [
-      { who: 'dede', text: 'Dédé court vers toi, essoufflé : « J\'ai fait 200 flyers ! … Bon, ton nom a deux fautes. On les distribue quand même ? »',
-        choices: [{ label: 'On distribue ! 📄', pop: 2, reply: 'Les gens les gardent comme objets de collection ! 🤩' }, { label: 'On les recycle ♻️', pop: 1, reply: 'Bon… j\'en referai 200. Ce soir. Sans faute. Peut-être.' }] },
-      { who: 'paulette', text: 'Mamie Paulette t\'arrête devant la boulangerie : « Mon petit, tu me portes mon cabas jusqu\'à l\'arrêt de bus ? »',
-        choices: [{ label: 'Bien sûr ! 👜', pop: 2, reply: 'Tu vois, quand tu veux. Je le raconterai à tout le marché.' }, { label: 'Je suis en retard… ⏱️', pop: -1, reply: 'En retard ? Je le note dans mon carnet. Page rouge.' }] },
-      { who: 'ado', text: '« Wesh, c\'est toi dans le jeu ?! Un selfie pour mon compte ? »',
-        choices: [{ label: 'Selfie grimace 🤪', pop: 2, reply: '« TROP BIEN ! Déjà 3 000 vues ! »' }, { label: 'Selfie très sérieux 🧐', pop: 1, reply: '« Mouais… on dirait une photo de passeport. »' }] },
-      { who: 'chien', text: 'Un chien te suit depuis dix minutes. Il a l\'air de vouloir rejoindre ton équipe. 🐶',
-        choices: [{ label: 'Il devient mascotte ! 🐾', pop: 2, reply: 'Les photos avec Biscotte font un carton !' }, { label: 'Je le ramène chez lui 🏠', pop: 1, reply: 'Sa maîtresse est ravie. Elle parle de toi à tout l\'immeuble.' }] },
-      { who: 'nina', text: 'Nina t\'appelle : « Une influenceuse veut un live avec toi. 2 millions d\'abonnés. Mais c\'est un live cuisine. »',
-        choices: [{ label: 'Je cuisine en live 🍳', pop: 2, reply: 'Ta crêpe est ratée, mais le live explose ! 🔥' }, { label: 'Pas le temps ⏱️', pop: 0, reply: '« Dommage. Elle a invité ton rival. Il a raté une omelette. »' }] },
+      { who: 'earl', text: 'Big Earl runs up, out of breath: "I printed 200 posters! … Okay, your name has two typos. Should we hand them out anyway?"',
+        choices: [{ label: 'Hand them out! 📄', pop: 2, reply: 'People are keeping them as collector\'s items! 🤩' }, { label: 'Recycle them ♻️', pop: 1, reply: 'Fine… I\'ll make 200 more. Tonight. No typos. Probably.' }] },
+      { who: 'june', text: 'Grandma June stops you by her grill: "Sweetie, can you carry my slow cooker to the truck?"',
+        choices: [{ label: 'Of course! 🍲', pop: 2, reply: 'See, when you want to. I\'m telling the whole parking lot.' }, { label: 'I\'m late… ⏱️', pop: -1, reply: 'Late? I\'m writing that down. Red page.' }] },
+      { who: 'kid', text: '"No way, it\'s you from the game! Can I get a selfie for my account?"',
+        choices: [{ label: 'Silly-face selfie 🤪', pop: 2, reply: '"SO COOL! Already 3,000 views!"' }, { label: 'Very serious selfie 🧐', pop: 1, reply: '"Hmm… looks like a passport photo."' }] },
+      { who: 'dog', text: 'A dog in a tiny jersey has been following you for ten minutes. He clearly wants to join your team. 🐶',
+        choices: [{ label: 'He\'s our mascot now! 🐾', pop: 2, reply: 'The photos with Touchdown are a huge hit!' }, { label: 'I take him back home 🏠', pop: 1, reply: 'His owner is thrilled. She\'s telling her whole street about you.' }] },
+      { who: 'dee', text: 'Dee calls: "A streamer wants to do a live with you. 2 million followers. But it\'s a cooking stream."',
+        choices: [{ label: 'I\'ll cook live 🍳', pop: 2, reply: 'Your pancake is a disaster, but the stream explodes! 🔥' }, { label: 'No time ⏱️', pop: 0, reply: '"Too bad. She invited your rival. He burned the eggs."' }] },
     ],
-    papers: ['LE VALMONTAIS', 'LA GAZETTE DES COULISSES', 'L\'ÉCHO DE LA SCÈNE', 'VALMONT MATIN'],
+    papers: ['THE GRIDIRON GAZETTE', 'HTN DAILY', 'THE END ZONE TIMES', 'SIDELINE POST'],
     headlines: {
-      debat: { good: ['{NAME} DOMINE {OPP} EN DIRECT', 'DUEL : {OPP} K.-O. FACE À {NAME}'], bad: ['{OPP} MET {NAME} EN DIFFICULTÉ', 'SOIRÉE COMPLIQUÉE POUR {NAME}'] },
-      interview: { good: ['L\'INTERVIEW QUI FAIT DÉCOLLER {NAME}'], bad: ['PIÈGE EN DIRECT POUR {NAME}'] },
-      crise: { good: ['BAD BUZZ ÉVITÉ : LE SANG-FROID DE {NAME}'], bad: ['LA LOGE DE {NAME} EN PLEINE TEMPÊTE'] },
-      terrain: { good: ['BAIN DE FOULE RÉUSSI POUR {NAME}'], bad: ['MARCHÉ HOULEUX POUR {NAME}'] },
-      meeting: { good: ['LA SALLE SCANDE LE NOM DE {NAME}'], bad: ['SHOW EN DEMI-TEINTE POUR {NAME}'] },
-      signature: { good: ['LES BISCUITS BONVIN MISENT SUR {NAME}'], bad: ['LES SPONSORS BOUDENT {NAME}'] },
-      poster: { good: ['{NAME} REMPORTE LA GUERRE DES AFFICHES'], bad: ['AFFICHES ARRACHÉES : {NAME} À LA PEINE'] },
-      twitter: { good: ['{NAME} FAIT LE BUZZ SUR CLASHAPP'], bad: ['BAD BUZZ POUR {NAME} SUR CLASHAPP'] },
-      discours: { good: ['UN DISCOURS QUI FAIT DATE POUR {NAME}'], bad: ['DISCOURS SIFFLÉ POUR {NAME}'] },
-      budget: { good: ['LE BUDGET DE {NAME} TOMBE JUSTE'], bad: ['LE BUDGET DE {NAME} DANS LE ROUGE'] },
-      manif: { good: ['LA RUE REPREND LES SLOGANS DE {NAME}'], bad: ['PANCARTE RATÉE POUR {NAME}'] },
-      urne: { good: ['VOTE DU PUBLIC : {NAME} AU SOMMET'], bad: ['{NAME} PRIS LA MAIN DANS L\'URNE'] },
-      oeufs: { good: ['{NAME} ESQUIVE TOUT, MÊME LES ŒUFS'], bad: ['{NAME} FINIT EN OMELETTE'] },
+      debat: { good: ['{NAME} DOMINATES {OPP} LIVE', 'DUEL: {OPP} KNOCKED OUT BY {NAME}'], bad: ['{OPP} PUTS {NAME} ON THE ROPES', 'ROUGH NIGHT FOR {NAME}'] },
+      interview: { good: ['THE INTERVIEW THAT LAUNCHED {NAME}'], bad: ['LIVE TRAP FOR {NAME}'] },
+      crise: { good: ['BAD BUZZ AVOIDED: {NAME} KEEPS COOL'], bad: ['{NAME}\'S CAMP IN FULL MELTDOWN'] },
+      terrain: { good: ['TAILGATE TRIUMPH FOR {NAME}'], bad: ['ROUGH TAILGATE FOR {NAME}'] },
+      meeting: { good: ['THE CROWD CHANTS {NAME}\'S NAME'], bad: ['FLAT PEP RALLY FOR {NAME}'] },
+      signature: { good: ['BRATWELL BRATS BET ON {NAME}'], bad: ['SPONSORS SNUB {NAME}'] },
+      poster: { good: ['{NAME} WINS THE CARD WARS'], bad: ['CARDS RIPPED: {NAME} STRUGGLES'] },
+      twitter: { good: ['{NAME} BREAKS THE INTERNET'], bad: ['{NAME} RATIOED ONLINE'] },
+      discours: { good: ['A HALFTIME SPEECH FOR THE AGES BY {NAME}'], bad: ['{NAME} LOSES THE LOCKER ROOM'] },
+      budget: { good: ['{NAME} GETS UNDER THE CAP'], bad: ['{NAME}\'S CAP IN THE RED'] },
+      manif: { good: ['{NAME}\'S HOT TAKES EVERYWHERE'], bad: ['COLD TAKES FROM {NAME}'] },
+      urne: { good: ['AIR PRESSURE: {NAME} GETS AWAY WITH IT'], bad: ['{NAME} CAUGHT WITH THE PUMP'] },
+      oeufs: { good: ['{NAME} ESCAPES EVERY SACK'], bad: ['{NAME} PANCAKED ALL GAME'] },
     },
   };
 
+  /* ---------------------------------------------------------------
+     ÉQUIPES PARODIQUES (32) — propres à Big Head Football : carte des États (phase 6),
+     choix du club favori. id stable, state = code de l'État du stade.
+     --------------------------------------------------------------- */
+  const teams = [
+    { id: 'buf', name: 'Buffalo Wings', state: 'NY', colors: ['#2f6fd6', '#d62828'] },
+    { id: 'mia', name: 'Miami Dolfuns', state: 'FL', colors: ['#00a3ad', '#f58220'] },
+    { id: 'ne', name: 'New England Patriarchs', state: 'MA', colors: ['#0b2a5b', '#c0392b'] },
+    { id: 'nyj', name: 'New York Jetlags', state: 'NJ', colors: ['#1b6b45', '#ffffff'] },
+    { id: 'bal', name: 'Baltimore Ravenous', state: 'MD', colors: ['#4b3f9e', '#111111'] },
+    { id: 'cin', name: 'Cincinnati Bungles', state: 'OH', colors: ['#f26b1d', '#111111'] },
+    { id: 'cle', name: 'Cleveland Brownies', state: 'OH', colors: ['#5a3825', '#f26b1d'] },
+    { id: 'pit', name: 'Pittsburgh Steelworkers', state: 'PA', colors: ['#ffb612', '#111111'] },
+    { id: 'hou', name: 'Houston Taxans', state: 'TX', colors: ['#0b2545', '#c8102e'] },
+    { id: 'ind', name: 'Indianapolis Coltish', state: 'IN', colors: ['#003a8c', '#ffffff'] },
+    { id: 'jax', name: 'Jacksonville Jagwires', state: 'FL', colors: ['#006778', '#d7a22a'] },
+    { id: 'ten', name: 'Tennessee Titanics', state: 'TN', colors: ['#4b92db', '#0c2340'] },
+    { id: 'den', name: 'Denver Bronchos', state: 'CO', colors: ['#fb4f14', '#002244'] },
+    { id: 'kc', name: 'Kansas City Chefs', state: 'MO', colors: ['#d62828', '#ffb81c'] },
+    { id: 'lv', name: 'Las Vegas Waiters', state: 'NV', colors: ['#a5acaf', '#111111'] },
+    { id: 'lac', name: 'Los Angeles Rechargers', state: 'CA', colors: ['#0080c6', '#ffc20e'] },
+    { id: 'dal', name: 'Dallas Cowbells', state: 'TX', colors: ['#041e42', '#869397'] },
+    { id: 'nyg', name: 'New York Gigantics', state: 'NJ', colors: ['#0b2265', '#a71930'] },
+    { id: 'phi', name: 'Philly Beagles', state: 'PA', colors: ['#1b8a5a', '#a5acaf'] },
+    { id: 'was', name: 'Washington Commuters', state: 'MD', colors: ['#8b1e3f', '#ffb612'] },
+    { id: 'chi', name: 'Chicago Beards', state: 'IL', colors: ['#0b162a', '#f08a24'] },
+    { id: 'det', name: 'Detroit Lyin\'s', state: 'MI', colors: ['#0076b6', '#b0b7bc'] },
+    { id: 'gb', name: 'Green Bay Snackers', state: 'WI', colors: ['#203731', '#ffb612'] },
+    { id: 'min', name: 'Minnesota Vikinks', state: 'MN', colors: ['#4f2683', '#ffc62f'] },
+    { id: 'atl', name: 'Atlanta Falcones', state: 'GA', colors: ['#a71930', '#111111'] },
+    { id: 'car', name: 'Carolina Panters', state: 'NC', colors: ['#0085ca', '#101820'] },
+    { id: 'no', name: 'New Orleans Saunters', state: 'LA', colors: ['#d3bc8d', '#101820'] },
+    { id: 'tb', name: 'Tampa Bay Buck-a-Beers', state: 'FL', colors: ['#d50a0a', '#34302b'] },
+    { id: 'ari', name: 'Arizona Cardigans', state: 'AZ', colors: ['#97233f', '#ffb612'] },
+    { id: 'lar', name: 'Los Angeles Jams', state: 'CA', colors: ['#003594', '#ffd100'] },
+    { id: 'sf', name: 'San Francisco Forty-Winers', state: 'CA', colors: ['#aa0000', '#b3995d'] },
+    { id: 'sea', name: 'Seattle Sea Squawks', state: 'WA', colors: ['#2ec4b6', '#002244'] },
+  ];
+
   return {
-    characters, scenarios, cast, finale, collectibles, minigames, briefBio, suggestedTopics, localNames, localNamesTitle, hq, reservedClanNames, decors, quiz, story,
+    characters, scenarios, cast, finale, collectibles, minigames, briefBio, suggestedTopics, localNames, localNamesTitle, hq, reservedClanNames, decors, quiz, story, teams,
     timelines: { complete: timelineComplete, eclair: timelineEclair },
   };
 });

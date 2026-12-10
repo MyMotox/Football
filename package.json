@@ -1,7 +1,7 @@
 {
-  "name": "valmont",
+  "name": "bigheadfootball",
   "version": "0.2.0",
-  "description": "Deviens la star de Valmont",
+  "description": "From Friday nights to the Championship",
   "private": true,
   "scripts": {
     "start": "node server.js",

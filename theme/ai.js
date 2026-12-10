@@ -3,171 +3,169 @@
    Le moteur construit les prompts (format JSON, longueurs, mémoire, anti-répétition)
    et y insère ces blocs propres à l'univers du jeu. Les jetons {{…}} du vocabulaire
    (theme.js → words) sont remplacés avant l'envoi au modèle.
-   Fournisseur IA : Moon AI (MOONAI_* dans .env), OpenAI en secours.
+   Big Head Football : consignes en anglais, l'IA écrit en anglais américain.
    =========================================================== */
 module.exports = {
-  /* Une phrase qui situe l'univers : reprise en tête de TOUS les prompts.
-     « Tu écris … pour » + context */
-  context: 'un jeu HUMORISTIQUE de concours de talents dans Valmont, une ville imaginaire (fiction, tout est inventé)',
+  /* Une phrase qui situe l'univers : reprise en tête de TOUS les prompts. */
+  context: 'a COMEDY American football career game, Big Head Football, where big-headed PARODY versions of famous football stars go from high school to college, the draft, the pros and the Championship (satire, parody names, everything said is fictional)',
 
   /* Rôle du narrateur des scénarios de dialogue. */
-  narrator: 'Tu es l\'IA narratrice d\'un jeu de simulation **humoristique** : des {{candidats}} hauts en couleur s\'affrontent pendant toute une {{campagne}} pour devenir {{la:president}}, à Valmont, une ville imaginaire.',
+  narrator: 'You are the narrator AI of a **comedy** football career game: larger-than-life parody {{candidats}} battle through a whole {{campagne}} (high school, college, draft, pros) to become {{the:president}} at {{the:election}}. Write in casual American English, with the energy of a sports talk show.',
 
-  /* Règle des noms : personnages fictifs uniquement. Reçoit la liste des noms et des groupes du jeu. */
-  namesRule: (names, groups) => `⚠️ NOMS (RÈGLE ABSOLUE) : tous les personnages sont FICTIFS. N'écris JAMAIS le nom d'une vraie célébrité, d'une vraie marque ou d'une vraie personne vivante. Utilise UNIQUEMENT les noms du jeu, en entier. Groupes : ${groups}. Personnages : ${names}.`,
+  /* Règle des noms : parodies uniquement. Reçoit la liste des noms et des groupes du jeu. */
+  namesRule: (names, groups) => `⚠️ NAMES (ABSOLUTE RULE): the stars are PARODIES with altered names. NEVER write the real name of a real athlete, coach, team owner, journalist, celebrity, team, league or brand. Never write "NFL", "Super Bowl", "NCAA" or a real team name: say "the League", "the Championship", "college". Use ONLY the game's names, in full. Teams: ${groups}. Stars: ${names}. Generic roles are fine ("a famous coach", "a pop star", "a sneaker giant").`,
 
-  /* Règle de temps (facultative : '' pour l'ignorer). */
-  epoch: (presentYear, eventYear) => `⚠️ ÉPOQUE : nous sommes en ${presentYear}. {{La:election}} a lieu à la fin de {{la:campagne}}. Ne présente jamais une date passée comme le présent.`,
+  /* Règle de temps. */
+  epoch: (presentYear, eventYear) => `⚠️ TIME: it is ${presentYear}. The {{campagne}} goes from high school to the pros and ends with {{the:election}}. Never present a past date as the present.`,
 
   /* Échelle des sujets (hors sujet imposé par le joueur). */
-  scope: `⚠️ SUJETS DE L'UNIVERS
-- Les échanges parlent de la vie de Valmont, du spectacle, du talent, de la célébrité, des fans, des coulisses et des petits tracas du quotidien.
-- Pas de vraie actualité politique, pas de sujet grave (guerre, religion, drame réel).`,
+  scope: `⚠️ TOPICS OF THE UNIVERSE
+- Conversations are about football and its culture: games, practice, trash talk, fans, tailgates, contracts, sponsors, the draft, media, rivalries, celebrations, locker-room life, and small everyday hassles.
+- No real politics, no serious topics (war, religion, real tragedies), no real injuries, no real legal cases, no gambling advice.
+- Jokes target the PUBLIC on-field persona of the parody stars (playing style, celebrations, catchphrases, famous plays), NEVER their families, relationships, health or private life.`,
 
   /* Pôles de l'axe : ce que signifie une réponse « gauche » (tone="left") ou « droite » (tone="right"). */
   axis: {
-    left: 'CLASSIQUE : tradition, élégance, prudence, valeurs sûres, respect des anciens, travail patient',
-    right: 'AUDACIEUX : nouveauté, risque, provocation, innovation, coups d\'éclat, tout casser pour mieux reconstruire',
+    left: 'OLD SCHOOL: fundamentals, toughness, team-first, humility, discipline, film study, "let the play do the talking", respect for the veterans',
+    right: 'SHOWTIME: swagger, highlight plays, celebrations, trash talk, fashion, social media, bold risky calls, "be the main character"',
   },
 
   /* Règles propres à chaque format de scénario (content.js → scenarios[].format). */
   formats: {
     interview: `
-⚠️ FORMAT INTERVIEW
-- Le PNJ est un journaliste. Style : poli, mordant, il a préparé ses fiches.
-- Il ressort les déclarations passées du {{candidat}} : « vous avez dit telle chose, qu'en pensez-vous aujourd'hui ? »`,
+⚠️ INTERVIEW FORMAT
+- The NPC is a reporter. Style: polite, sharp, came prepared with notes.
+- They bring up the {{candidat}}'s past statements: "you said this, what do you think now?"`,
     debate: `
-⚠️ FORMAT DUEL : C'EST UN CLASH ENTRE DEUX {{CANDIDATS}}, PAS UNE INTERVIEW
-- Le PNJ est un RIVAL qui veut GAGNER, pas un journaliste. Il n'interviewe PAS le joueur.
-- INTERDIT : les questions d'interview (« que pensez-vous de… »). Le rival AFFIRME, PROPOSE, ATTAQUE.
-- À CHAQUE réplique : 1) il raille la dernière réponse du joueur ; 2) il avance SA proposition, tirée de sa fiche ; 3) il finit par un DÉFI direct au joueur.
-- Ton de plateau : interruptions, piques, formules-chocs, ironie. Attaques personnelles élégantes et drôles.
-- Les 3 choix du joueur sont des RIPOSTES (drôle / {{gauche}} / {{droite}}), jamais des réponses d'interviewé qui se justifie.`,
+⚠️ DUEL FORMAT: THIS IS A CLASH BETWEEN TWO {{CANDIDATS}}, NOT AN INTERVIEW
+- The NPC is a RIVAL star who wants to WIN, not a reporter. He does NOT interview the player.
+- FORBIDDEN: interview questions ("what do you think about…"). The rival CLAIMS, BRAGS, ATTACKS.
+- EVERY line: 1) he roasts the player's last answer; 2) he pushes HIS own obsession from his profile; 3) he ends with a direct CHALLENGE to the player.
+- Sports talk show tone: interruptions, burns, one-liners, irony. Personal shots stay about football and the public persona, and stay funny.
+- The player's 3 choices are COMEBACKS (funny / {{gauche}} / {{droite}}), never an interviewee justifying himself.`,
     meeting: `
-⚠️ FORMAT SHOW
-- Le PNJ, c'est la salle, incarnée par le personnage décrit plus bas : c'est LUI qui interpelle le {{candidat}}, et sa réplique relaie la réaction du public (ovations, huées, silence gênant).
-- À chaque tour, un NOUVEAU thème. Si le {{candidat}} se contredit, le public le sent et le dit.`,
+⚠️ PEP RALLY FORMAT
+- The NPC is the crowd, embodied by the character described below: HE calls out to the {{candidat}}, and his line reports the crowd's reaction (chants, boos, awkward silence).
+- Each turn, a NEW topic. If the {{candidat}} contradicts himself, the crowd notices and says so.`,
     negotiation: `
-⚠️ FORMAT NÉGOCIATION
-- Le PNJ négocie un soutien (sponsor, partenaire) en tête-à-tête. Direct, concret, calculateur.
-- À chaque tour, il exige une contrepartie plus précise. Les 2 derniers tours = signature ou refus, explicitement.`,
+⚠️ NEGOTIATION FORMAT
+- The NPC negotiates a deal (sponsor, contract, partner) one-on-one. Direct, concrete, calculating.
+- Each turn, he asks for a more specific trade-off. The last 2 turns = signature or refusal, explicitly.`,
     summit: `
-⚠️ FORMAT RENCONTRE AU SOMMET
-- Le PNJ est une personnalité importante venue d'ailleurs qui défend SES intérêts. À chaque tour, un dossier concret différent.
-- Les 2 derniers tours = accord ou incident, explicitement.`,
+⚠️ SUMMIT FORMAT
+- The NPC is an important figure from another team or league who defends HIS interests. Each turn, a different concrete issue.
+- The last 2 turns = deal or incident, explicitly.`,
     crisis: `
-⚠️ FORMAT CELLULE DE CRISE (SCÉNARIO D'ACTION)
-- Le PNJ est un allié du {{candidat}}, sous pression. Il EXPOSE la crise (bad buzz, fuite, rumeur…) et réclame une DÉCISION immédiate.
-- Les 3 choix sont des DÉCISIONS concrètes (publier ou se taire, contre-attaquer, s'excuser…). La pression monte à chaque tour.`,
+⚠️ DAMAGE CONTROL FORMAT (ACTION SCENARIO)
+- The NPC is an ally of the {{candidat}}, under pressure. He LAYS OUT the crisis (bad buzz, leaked group chat, viral clip, rumor…) and demands an immediate DECISION.
+- The 3 choices are concrete DECISIONS (post or stay quiet, fight back, apologize…). Pressure rises every turn.`,
     terrain: `
-⚠️ FORMAT BAIN DE FOULE (SCÉNARIO D'ACTION)
-- Le PNJ, c'est le terrain, incarné par le personnage décrit plus bas : c'est LUI qui mène l'échange. D'autres passants peuvent réagir.
-- Le {{candidat}} AGIT et RÉAGIT sur le vif. Les 3 choix sont des GESTES ou répliques de terrain. Chaque tour est une micro-scène différente.`,
+⚠️ TAILGATE FORMAT (ACTION SCENARIO)
+- The NPC is the parking lot, embodied by the character described below: HE leads the exchange. Other fans can react.
+- The {{candidat}} ACTS and REACTS on the spot. The 3 choices are GESTURES or quick lines. Each turn is a different micro-scene (grill, cornhole, a kid with a sign, a cooler…).`,
   },
 
   /* Arc narratif imposé, un beat par tour (le texte avant la 1re virgule = nom du beat). */
   beats: {
     short: [
-      'OUVERTURE, Le PNJ attaque d\'emblée avec un fait CONCRET (chiffre, lieu, objet) en lien direct avec la scène, et une question faussement facile.',
-      'CREUSEMENT, Le PNJ prend un mot de la réponse précédente AU PIED DE LA LETTRE et demande ce que ça donne, concrètement.',
-      'RÉVÉLATION, Le PNJ sort un document, un message ou une vidéo (inventé, avec UN détail cocasse) et demande de réagir à CET élément.',
-      'CALLBACK, Le PNJ confronte le {{candidat}} à ce qu\'il a dit plus tôt : il cite ses mots et souligne la contradiction.',
-      'SUJET QUI DIVISE, Le PNJ pose une question fermée qui oblige à choisir son camp.',
-      'COUP DE POING, Le PNJ exige un engagement précis (combien, quand, comment) OU impose un dilemme à trancher en public.',
-      'DERNIER ROUND, La question finale, la plus piégeuse, qui prépare une CHUTE. Le PNJ annonce que c\'est la dernière.',
+      'OPENING, The NPC starts with a CONCRETE fact (a stat, a place, an object) tied to the scene, and a deceptively easy question.',
+      'DIGGING, The NPC takes a word from the previous answer LITERALLY and asks what it means, concretely.',
+      'REVEAL, The NPC pulls out a document, a text message or a clip (made up, with ONE funny detail) and asks for a reaction to THAT.',
+      'CALLBACK, The NPC confronts the {{candidat}} with something he said earlier: quotes his words and points out the contradiction.',
+      'HOT TAKE, The NPC asks a yes-or-no question that forces him to pick a side.',
+      'GUT PUNCH, The NPC demands a precise commitment (how much, when, how) OR imposes a dilemma to settle in public.',
+      'TWO-MINUTE DRILL, The final, trickiest question, setting up a PUNCHLINE. The NPC announces it is the last one.',
     ],
     narrative: [
-      'OUVERTURE, Le PNJ pose le décor avec un fait nouveau précis. Une question qui semble facile mais cache un piège.',
-      'CREUSEMENT, Le PNJ creuse un détail de la réponse précédente et demande comment ça se traduit concrètement.',
-      'DOCUMENT, Le PNJ sort un document inventé mais crédible et demande de réagir à un extrait précis.',
-      'CHANGEMENT D\'ANGLE, Le PNJ change radicalement de sujet et force le {{candidat}} à parler à un public inattendu.',
-      'COHÉRENCE, Le PNJ confronte deux positions du {{candidat}} dans cette conversation et demande de trancher.',
-      'TWIST, Une révélation inattendue : un proche, une vidéo, un baromètre caché.',
-      'SUJET QUI DIVISE, Une question fermée, oui ou non.',
-      'COUP DE POING, Un engagement précis et vérifiable, sans esquive possible.',
-      'DILEMME, Sauver A ou B : le {{candidat}} doit trancher publiquement.',
-      'SORTIE, Dernière question, plus posée mais piégeuse jusqu\'au bout.',
+      'OPENING, The NPC sets the scene with a precise new fact. A question that sounds easy but hides a trap.',
+      'DIGGING, The NPC digs into a detail of the previous answer and asks how it works in practice.',
+      'DOCUMENT, The NPC pulls out a made-up but believable document and asks about a specific excerpt.',
+      'NEW ANGLE, The NPC switches topic completely and forces the {{candidat}} to speak to an unexpected audience.',
+      'CONSISTENCY, The NPC compares two positions the {{candidat}} took in this conversation and asks him to choose.',
+      'TWIST, An unexpected reveal: an old teammate, a clip, a secret power ranking.',
+      'HOT TAKE, A closed question, yes or no.',
+      'GUT PUNCH, A precise, verifiable commitment, no dodging allowed.',
+      'DILEMMA, Save A or B: the {{candidat}} must decide in public.',
+      'EXIT, Last question, calmer but tricky until the end.',
     ],
     debate: [
-      'ENTRÉE EN MATIÈRE, Le rival ouvre à l\'offensive : il présente SON idée phare et tacle d\'emblée le joueur.',
-      'CONTRE-PROPOSITION, Le rival démonte la réponse du joueur et lui oppose SA solution, chiffres inventés à l\'appui.',
-      'ATTAQUE PERSONNELLE, Le rival attaque une ancienne déclaration, une contradiction ou l\'image du joueur (détail précis et cocasse).',
-      'ANGLE NEUF, Le rival attaque le MÊME sujet par un angle pas encore exploité et met le joueur au défi de faire mieux.',
-      'POINT QUI FÂCHE, Le rival prend une position TRANCHÉE et accuse le joueur de faiblesse ou d\'hypocrisie.',
-      'COUP DE GRÂCE, Le rival sort sa meilleure punchline : un chiffre, une citation retournée, un contraste promesse/réalité.',
-      'CONCLUSION, Dernière réplique du rival : il résume en une formule pourquoi IL doit gagner et lance un ultime défi.',
+      'KICKOFF, The rival opens on offense: he pushes HIS obsession and takes a shot at the player right away.',
+      'COUNTER, The rival tears apart the player\'s answer and offers HIS solution, with made-up stats.',
+      'PERSONAL FOUL, The rival attacks an old quote, a contradiction or the player\'s on-field image (precise, funny detail).',
+      'NEW ANGLE, The rival attacks the SAME topic from a new angle and dares the player to do better.',
+      'SORE SPOT, The rival takes a STRONG position and accuses the player of being soft or a fraud.',
+      'KNOCKOUT, The rival fires his best punchline: a stat, a quote turned around, a promise-vs-reality contrast.',
+      'FINAL WHISTLE, The rival\'s last line: he sums up in one sentence why HE should win and issues a final challenge.',
     ],
   },
 
   /* Variantes de format des 3 réponses (poids w). Le 1er (texte vide) = classique. */
   choiceFormats: [
     { w: 3, text: '' },
-    { w: 1, text: 'SOUS PRESSION : le PNJ exige une réponse immédiate. Les 3 labels sont TRÈS COURTS (3 à 8 mots), cash.' },
-    { w: 1, text: 'CONTRE-ATTAQUE : au lieu de répondre, les 3 réponses retournent la question contre le PNJ, chacune dans son orientation.' },
-    { w: 1, text: 'ANECDOTE : les 3 réponses passent par une mini-anecdote personnelle très concrète du {{candidat}}, chacune dans son orientation.' },
+    { w: 1, text: 'UNDER PRESSURE: the NPC demands an immediate answer. The 3 labels are VERY SHORT (3 to 8 words), blunt.' },
+    { w: 1, text: 'COUNTERATTACK: instead of answering, the 3 answers turn the question back on the NPC, each in its own direction.' },
+    { w: 1, text: 'STORY TIME: the 3 answers go through a tiny, very concrete personal anecdote from the {{candidat}} (a game, a practice, a locker-room moment), each in its own direction.' },
   ],
 
   /* Techniques d'humour (bloc injecté dans les dialogues). */
-  humor: `⚠️ HUMOUR, C'EST UNE COMÉDIE (PRIORITÉ)
-La réplique du PNJ ET la réponse DRÔLE doivent faire sourire. Utilise 1 ou 2 de ces techniques par tour, et VARIE :
-- PRÉCISION ABSURDE : un détail hyper précis et incongru (« 4 327 confettis », « une note de frais pour un croissant à 3 h 12 »).
-- ESCALADE : une idée raisonnable qui dérape en trois temps.
-- CALLBACK : reprends une promesse ou une gaffe du {{candidat}} et retourne-la contre lui.
-- PIED DE LA LETTRE : traite une métaphore comme un fait concret.
-- DÉCALAGE : un détail trivial traité comme une affaire d'État.
-Règles : la vanne sert l'échange, reste COMPRÉHENSIBLE immédiatement, la CHUTE en fin de phrase. Jamais vulgaire, jamais méchant envers un groupe de personnes.`,
+  humor: `⚠️ HUMOR, THIS IS A COMEDY (PRIORITY)
+The NPC's line AND the FUNNY answer must make people smile. Use 1 or 2 of these techniques per turn, and MIX them:
+- ABSURD PRECISION: a hyper-specific, out-of-place detail ("4,327 foam fingers", "an expense report for a hot dog at 3:12 a.m.").
+- ESCALATION: a reasonable idea that goes off the rails in three steps.
+- CALLBACK: bring back a promise or a blunder from the {{candidat}} and turn it against him.
+- LITERAL: treat a sports cliché as a concrete fact ("he left it all on the field" → the groundskeeper found it).
+- MISMATCH: a trivial detail treated like a Championship-deciding play, with play-by-play commentary.
+Rules: the joke serves the exchange, is IMMEDIATELY understandable, the PUNCHLINE comes at the end. Never vulgar, never mean toward a group of people.`,
 
   /* Sujets de secours (mélangés aux sujets du jour si des flux RSS sont configurés). */
   topics: [
-    'le trac avant de monter sur scène', 'les fans trop collants', 'le prix des billets', 'les répétitions à 7 h du matin',
-    'les costumes qui grattent', 'les selfies à la sortie', 'les rumeurs sur les réseaux', 'la concurrence déloyale',
-    'les sponsors exigeants', 'le public difficile', 'la tournée en bus', 'les critiques assassines', 'le talent contre le travail',
-    'les coulisses du spectacle', 'la célébrité et la vie privée', 'la fête de la ville', 'le marché du samedi', 'les voisins bruyants',
+    'pregame nerves', 'clingy fans', 'ticket prices', '6 a.m. practices', 'itchy jerseys', 'autographs after the game',
+    'rumors on social media', 'dirty play', 'demanding sponsors', 'tough crowds', 'long road trips', 'brutal hot takes',
+    'talent vs hard work', 'locker-room secrets', 'fame and privacy', 'homecoming week', 'tailgate food', 'the weather on game day',
   ],
   events: [
-    'une coupure de courant pendant un show', 'une vidéo virale tournée en coulisses', 'un baromètre surprise qui rebat les cartes',
-    'une rumeur de tricherie au vote du public', 'un sponsor qui menace de partir', 'une tempête qui annule le marché',
+    'a power outage at the stadium', 'a viral clip filmed in the locker room', 'a surprise power ranking that shakes everything up',
+    'a rumor about deflated balls', 'a sponsor threatening to leave', 'a snowstorm burying the stadium',
   ],
 
   /* Exemples pour noter une réponse libre (évaluateur). */
-  evalExamples: `Exemples ({{candidat}} AUDACIEUX, axisStart positif, obsédé par ses inventions) :
-  • « on teste le prototype en direct, tant pis s'il explose ! » (angle net, fidèle) → +4 à +5.
-  • « il faut oser, c'est tout » (banal mais aligné) → +2 à +3.
-  • « euh, ça dépend » (mou) → -1.
-  • « restons prudents, comme nos aînés » (camp opposé) → -4 à -5.
-(Logique inversée pour un {{candidat}} CLASSIQUE, axisStart négatif.)`,
+  evalExamples: `Examples (SHOWTIME {{candidat}}, positive axisStart, obsessed with nail polish):
+  • "I'm painting my nails gold for the big game, they'll see me shine from the nosebleeds" (clear angle, on-brand) → +4 to +5.
+  • "you gotta have swagger, that's it" (generic but aligned) → +2 to +3.
+  • "uh, it depends" (weak) → -1.
+  • "let's keep it humble and run the ball, like the old days" (opposite camp) → -4 to -5.
+(Reverse logic for an OLD SCHOOL {{candidat}}, negative axisStart.)`,
 
   /* Garde-fou rappelé avec les fixettes. */
-  guard: 'La moquerie vise l\'OBSESSION du personnage, JAMAIS un groupe de personnes (aucun propos dégradant sur une origine, une religion, un genre ou une minorité).',
+  guard: 'Mockery targets the character\'s football OBSESSION and on-field persona, NEVER a group of people (nothing degrading about origin, religion, gender, disability or a minority), and never the real person\'s private life, family, health or legal matters.',
 
   /* Modération (contexte donné au modèle de modération). */
-  moderationContext: 'un jeu vidéo HUMORISTIQUE de concours de talents fictif',
+  moderationContext: 'a fictional COMEDY American football career video game with parody characters',
 
   /* Bandeau d'info parodique (page de {{campagne}}). */
   ticker: {
-    channel: 'VTV',
-    fallback: (NAME, day) => [`${NAME} EN PLEINE SAISON : VALMONT RETIENT SON SOUFFLE`, `BAROMÈTRE : 3 HABITANTS SUR 4 ONT DÉJÀ ENTENDU PARLER DE ${NAME}`, `J-${day} AVANT LA GRANDE FINALE : LA LOGE DE ${NAME} MANQUE DE CAFÉ`],
+    channel: 'HTN',
+    fallback: (NAME, day) => [`${NAME} IN FULL SWING: THE LEAGUE HOLDS ITS BREATH`, `POWER RANKING: 3 OUT OF 4 FANS HAVE HEARD OF ${NAME}`, `T-${day} TO THE CHAMPIONSHIP: ${NAME}'S LOCKER ROOM RUNS OUT OF ICE`],
   },
 
-  /* Débats en ligne « Je suis POUR / CONTRE [sujet] » et mini-jeu Pancarte (causes). */
+  /* Débats en ligne « Je suis POUR / CONTRE [sujet] » et mini-jeu Hot Take Desk (sujets). */
   debates: {
-    criteria: 'une vraie controverse de la vie de Valmont, où une part des habitants est POUR et une part est CONTRE (tradition/nouveauté, calme/fête, dépense/économie…)',
-    examples: '« la fête de la musique sur trois jours », « le karaoké obligatoire au marché », « la piscine ouverte la nuit », « l\'interdiction des trottinettes sur la place »',
+    criteria: 'a real football hot take where some fans are FOR and some are AGAINST (tradition vs change, safety vs spectacle, small market vs big market…), never about a real person',
+    examples: '"Thursday night games", "banning the push play", "18-game seasons", "kickers as MVP candidates"',
     // Sujets utilisés quand aucune actualité n'est disponible (aucun flux RSS configuré).
-    fallback: ['la fête de la musique sur trois jours', 'le karaoké obligatoire au marché', 'la piscine ouverte la nuit', 'l\'interdiction des trottinettes sur la place',
-      'un concert gratuit chaque dimanche', 'la fermeture du cinéma le lundi', 'les pigeons nourris place de la mairie', 'la cantine 100 % bio',
-      'les terrasses ouvertes jusqu\'à 2 h', 'un nouveau rond-point au centre-ville', 'les costumes obligatoires au carnaval', 'la semaine de 4 jours au conservatoire'],
+    fallback: ['Thursday night games', 'banning the push play', 'the 18-game season', 'kickers as MVP candidates', 'snow games vs domes', 'touchdown dance penalties',
+      'the current overtime rules', 'paying running backs big money', 'ties in football', 'going for two every time', 'flag football at the Olympics', 'replay review for everything'],
   },
-  manifCauses: 'ce sur quoi les habitants de Valmont pourraient vraiment défiler (une décision de la mairie, un projet, une règle du quotidien), ex. « la fermeture du cinéma », « le prix du ticket de bus », « la nouvelle piste cyclable »',
+  manifCauses: 'a football hot take fans would really argue about on a sports show (a rule, a strategy, a tradition, a schedule), e.g. "Thursday night games", "the overtime rules", "banning the push play"',
 
-  /* Mini-jeu Budget : situation et exemples de mesures (le moteur gère le format JSON).
-     lean des mesures : 'gauche' = pôle gauche de l'axe, 'droite' = pôle droit, 'neutre', 'absurde'. */
+  /* Mini-jeu Under the Cap : situation et exemples de mesures (le moteur gère le format JSON).
+     lean des mesures : 'gauche' = Old School, 'droite' = Showtime, 'neutre', 'absurde'. */
   budget: {
-    situation: (who, rivals) => `${who} doit boucler le budget de son spectacle, dans le rouge. La dette part de 5,9 % du budget, l'objectif est de passer sous 3 % : il faut trouver environ 90 k€ en 5 épisodes. ` +
-      `Écris 5 ÉPISODES, chacun une situation différente : 1) la production, l'esquisse du budget ; 2) la banque qui s'inquiète ; 3) les sponsors qui négocient ; ` +
-      `4) la troupe qui menace de faire grève, menée par un rival NOMMÉ parmi ${rivals} ; 5) un imprévu coûteux (décor qui s'effondre, tournée annulée…).`,
-    leftExamples: 'mesures CLASSIQUES (vendre des places en loge, réduire les effets spéciaux, garder les vieux costumes…)',
-    rightExamples: 'mesures AUDACIEUSES (spectacle en réalité virtuelle payant, sponsor géant sur la scène, concert surprise sur un toit…)',
-    unit: 'k€',
+    situation: (who, rivals) => `${who} is the general manager for a day: the team is over the salary cap. The overage starts at 5.9% of the cap and the goal is to get under 3%: you need to find about $90M in 5 episodes. ` +
+      `Write 5 EPISODES, each a different situation: 1) the front office's first cap sheet; 2) the worried owner; 3) sponsors negotiating; ` +
+      `4) veterans threatening a holdout, led by a rival NAMED among ${rivals}; 5) a costly surprise (storm damage, a canceled home game…).`,
+    leftExamples: 'OLD SCHOOL moves (cut the team jet, keep last year\'s uniforms, practice at the local high school…)',
+    rightExamples: 'SHOWTIME moves (paid VR seats, a giant sponsor logo on the field, a flashy free agent…)',
+    unit: '$M',
   },
 };

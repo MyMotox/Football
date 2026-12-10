@@ -1,18 +1,18 @@
 {
-  "appId": "com.example.valmont",
-  "appName": "Valmont",
+  "appId": "com.penguinstudio.bigheadfootball",
+  "appName": "Big Head FB",
   "webDir": "www",
   "bundledWebRuntime": false,
-  "backgroundColor": "#0b1024",
+  "backgroundColor": "#0a1220",
   "server": {
-    "url": "https://valmont.example.com",
+    "url": "https://bigheadfootball.com",
     "cleartext": false,
     "errorPath": "offline.html"
   },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 10000,
-      "backgroundColor": "#0b1024",
+      "backgroundColor": "#0a1220",
       "launchAutoHide": true
     },
     "SocialLogin": {
