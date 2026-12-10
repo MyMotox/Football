@@ -122,3 +122,4 @@
 .mg-oeufs .mgo-podium-body i { display: none; }
 .mg-oeufs .mgo-podium-body span { margin: 0; color: #fff; white-space: nowrap; }
 .mg-oeufs .mgo-beams i { background: linear-gradient(180deg, rgba(255,247,214,.35), rgba(255,247,214,0)); }
+.notif-optin-list li:empty { display: none; }

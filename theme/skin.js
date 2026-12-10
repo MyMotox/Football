@@ -377,12 +377,157 @@
   /* ---------------------------------------------------------------
      FRISE : la campagne devient une route américaine vers le stade
      --------------------------------------------------------------- */
-  const timeline = { colors: {
-    grassA: '#4fa33f', grassB: '#489a3a', grassLine: '#3f8f35', tuft: '#3c8232', tuftHi: '#6cbf55',
-    laneMark: '#ffffff',
-    roofRed: '#b22234', roofRedDk: '#7e1824', roofBlue: '#3c3b6e', roofBlueDk: '#2a2950',
-    wheat: '#e2c45a', wheatDk: '#c9aa40',
-  } };
+  // Pixels logiques (1 = 3 px écran). (x, y) = pointe avant au sol ; k = outils du moteur (js/tlscenery.js).
+  const pick = (r, list) => list[Math.floor(r() * list.length) % list.length];
+  function ellipse(k, cx, cy, rx, ry, col) {
+    for (let dy = -Math.floor(ry); dy <= Math.floor(ry); dy++) {
+      const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry))));
+      k.px(cx - w, cy + dy, w * 2 + 1, 1, col);
+    }
+  }
+  // Terrain de football en perspective isométrique : u = longueur, v = largeur.
+  function gridiron(k, cx, cy, U, V, ez) {
+    const dot = (u, v, col) => k.px(Math.round(cx + u - v), Math.round(cy + (u + v) / 2), 1, 1, col);
+    for (let u = -U; u <= U; u += 0.25) for (let v = -V; v <= V; v += 0.25)
+      dot(u, v, Math.abs(u) > U - ez ? (u < 0 ? '#b22234' : '#3c3b6e') : '#56b84b');
+    const g = U - ez, lines = g >= 12 ? [-g, -g / 2, 0, g / 2, g] : [-g, 0, g];
+    lines.forEach((u0) => { for (let v = -V; v <= V; v += 0.25) dot(u0, v, '#f4f6f8'); });
+    for (let u = -U; u <= U; u += 0.25) { dot(u, -V, '#f4f6f8'); dot(u, V, '#f4f6f8'); }
+  }
+  function goalpost(k, x, y, hgt) {
+    k.px(x, y - 3, 1, 3, '#e8b923'); k.px(x - 2, y - 3, 5, 1, '#ffd23f');
+    k.px(x - 2, y - 3 - hgt, 1, hgt, '#ffd23f'); k.px(x + 2, y - 3 - hgt, 1, hgt, '#ffd23f');
+  }
+  function lightPole(k, x, y, hgt) {
+    k.px(x, y - hgt, 1, hgt, '#59606c'); k.px(x - 2, y - hgt - 3, 5, 3, '#2b303a');
+    k.px(x - 1, y - hgt - 2, 3, 1, '#fff6c2'); k.px(x - 2, y - hgt - 3, 5, 1, '#fffbe0');
+  }
+  function hipRoof(k, x, y, hw, col, dk) {
+    k.diamond(x, y, hw + 1, dk); k.diamond(x - 1, y - 1, hw - 1, col); k.diamond(x - 1, y - 2, Math.max(1, hw - 3), col);
+    k.px(x - 1, y - 3, 2, 1, dk);
+  }
+  const SIDING = [['#eef0f2', '#c3c8d0'], ['#bcd3ea', '#90aac6'], ['#f1e2a6', '#cbb978'], ['#cfe0c6', '#a5bb9b'], ['#e9d6c4', '#c2a98f']];
+  const ROOFS = [['#5d6470', '#41464f'], ['#6b4b3a', '#4b3327'], ['#3f4b5e', '#2c3443']];
+
+  // Campagne américaine : maisons à bardage, granges, silos, château d'eau, pick-up, poteaux de but.
+  function village(k, x, y, r) {
+    const t = r();
+    if (t < 0.36 || (t >= 0.82 && t < 0.9)) {          // maison à bardage + porche blanc
+      const [L, R] = pick(r, SIDING), [rf, rd] = pick(r, ROOFS), wallH = 5;
+      k.shadow(x + 2, y + 1, 7);
+      k.isoBox(x, y, 6, wallH, L, R);
+      k.isoBand(x, y, 6, 1, '#ffffff', '#dfe3e8');
+      k.px(x - 3, y - 3, 1, 2, '#5a3a24'); k.px(x - 5, y - 3, 1, 1, r() < 0.3 ? k.C.winLit : k.C.win); k.px(x + 3, y - 2, 1, 1, r() < 0.3 ? k.C.winLit : k.C.win);
+      hipRoof(k, x, y - wallH, 6, rf, rd);
+    } else if (t < 0.52) {                             // grange rouge à toit gris, porte blanche en X
+      const wallH = 6;
+      k.shadow(x + 2, y + 1, 7);
+      k.isoBox(x, y, 6, wallH, '#b8322b', '#8e241f');
+      k.isoBand(x, y, 6, wallH - 1, '#f4f1ea', '#d8d3c8');
+      k.px(x - 4, y - 4, 3, 3, '#f4f1ea'); k.px(x - 3, y - 3, 1, 1, '#b8322b');
+      hipRoof(k, x, y - wallH, 6, '#6e737c', '#4a4e56');
+    } else if (t < 0.57) {                             // silo
+      k.shadow(x + 1, y + 1, 4);
+      for (let dx = -3; dx <= 3; dx++) k.px(x + dx, y - 13 + Math.round(Math.abs(dx) / 2), 1, 13, dx < 0 ? '#d9dde2' : dx === 0 ? '#c4c9d0' : '#9ea5ae');
+      for (let b = 3; b < 13; b += 4) k.px(x - 3, y - b, 7, 1, '#868d97');
+      k.stamp(x, y - 13, 3, '#b9c0c8'); k.px(x - 2, y - 15, 2, 1, '#e6e9ed');
+    } else if (t < 0.66) {                             // château d'eau
+      k.shadow(x + 1, y + 1, 4);
+      k.px(x - 3, y - 8, 1, 8, '#6d7480'); k.px(x + 3, y - 8, 1, 8, '#6d7480'); k.px(x, y - 8, 1, 9, '#59606c');
+      k.px(x - 3, y - 5, 7, 1, '#6d7480');
+      k.stamp(x, y - 11, 4, '#9cc3e6'); k.px(x - 4, y - 11, 9, 1, '#b22234'); k.px(x - 2, y - 13, 2, 1, '#d4e6f6');
+      k.px(x - 1, y - 16, 3, 1, '#6d7480'); k.px(x, y - 17, 1, 1, '#59606c');
+    } else if (t < 0.82) {                             // pick-up
+      const [L, R] = pick(r, [['#c0392b', '#8e2a1f'], ['#2f62d8', '#1d3f99'], ['#e9ecef', '#b7bec7'], ['#3a3f47', '#262a30']]);
+      k.shadow(x + 1, y + 1, 5);
+      k.isoBox(x, y, 5, 2, L, R);
+      k.isoBox(x - 2, y - 1, 2, 3, L, R); k.px(x - 3, y - 4, 2, 1, '#9fd0f0');
+      k.px(x - 4, y, 1, 1, '#1b1d22'); k.px(x + 3, y + 1, 1, 1, '#1b1d22');
+    } else {                                           // carré de pelouse et poteaux de but
+      k.diamond(x, y - 1, 7, '#69c158'); k.diamond(x, y - 1, 5, '#5cb44c');
+      k.px(x - 5, y - 1, 11, 1, '#f4f6f8');
+      goalpost(k, x, y, 7);
+    }
+  }
+
+  // Centre-ville américain : immeubles en brique à château d'eau sur le toit, boutiques à enseigne.
+  function building(k, x, y, r, u) {
+    const t = r();
+    if (t < 0.3) {
+      const wallH = 9 + Math.floor(r() * 5 + u * 3), [L, R] = pick(r, [['#a8513a', '#7d3a29'], ['#9a4a3c', '#6f342a'], ['#b9805a', '#8d5f40']]);
+      return { h: wallH + 8, draw: () => {
+        k.shadow(x + 2, y + 1, 7);
+        k.isoBox(x, y, 6, wallH, L, R);
+        k.isoWindows(x, y, 6, wallH, r, '#2c3444', k.C.winLit, 2, 3);
+        k.isoBand(x, y, 6, wallH - 1, '#d9cfc2', '#b3a898');
+        k.diamond(x, y - wallH, 6, '#5d5853');
+        k.px(x + 1, y - wallH - 5, 1, 4, '#4a3324'); k.px(x + 4, y - wallH - 5, 1, 4, '#4a3324');
+        k.px(x + 1, y - wallH - 8, 4, 4, '#8a5a35'); k.px(x + 1, y - wallH - 8, 1, 4, '#a8724a'); k.px(x + 2, y - wallH - 9, 2, 1, '#6b4429');
+      } };
+    }
+    if (t < 0.48) {
+      const wallH = 5, aw = pick(r, ['#b22234', '#1f4fa8', '#f5b301', '#1b7a43']);
+      return { h: wallH + 4, draw: () => {
+        k.shadow(x + 2, y + 1, 7);
+        k.isoBox(x, y, 6, wallH, '#e7e2d8', '#bfb8ab');
+        k.isoBand(x, y, 6, 2, '#9fd0f0', '#7fb2d4');
+        k.isoBand(x, y, 6, 3, aw, aw);
+        k.isoBand(x, y, 6, wallH, '#3b3f47', '#2b2e35');
+        k.diamond(x, y - wallH, 6, '#77716a');
+        k.px(x - 4, y - wallH - 3, 5, 2, aw); k.px(x - 3, y - wallH - 2, 3, 1, '#fff6c2');
+      } };
+    }
+    return null;
+  }
+
+  // Les stades de la carrière : lycée (vendredi soir), fac, pros.
+  function hsField(k, x, y) {
+    const cx = x, cy = y - 8;
+    for (let u = -10.5; u <= 10.5; u += 0.5) for (let v = -5; v <= 5; v += 0.5) k.px(Math.round(cx + u - v), Math.round(cy + (u + v) / 2), 1, 1, '#b5563a');
+    gridiron(k, cx, cy, 9, 3.5, 1.8);
+    for (let t = 0; t < 3; t++) for (let u = -6; u <= 6; u += 0.5) {         // gradins en alu, côté du fond
+      const v = -6 - t;
+      k.px(Math.round(cx + u - v), Math.round(cy + (u + v) / 2) - t * 2, 1, 3, t % 2 ? '#8e95a0' : '#c9ced6');
+    }
+    goalpost(k, Math.round(cx - 9), Math.round(cy - 4.5), 5);
+    goalpost(k, Math.round(cx + 9), Math.round(cy + 4.5), 5);
+    lightPole(k, Math.round(cx - 3), Math.round(cy - 13), 11);
+    lightPole(k, Math.round(cx + 13), Math.round(cy - 5), 11);
+  }
+  function bowl(k, x, y, o) {
+    const { rx, ry, H, seatA, seatB, wallL, wallR, poles, board } = o;
+    const cy = y - ry - 1, top = cy - H;
+    ellipse(k, x + 3, cy + 1, rx + 1, ry + 1, 'rgba(20,50,20,.35)');
+    if (poles) { lightPole(k, Math.round(x - rx * 0.72), Math.round(top - ry * 0.62), H + 8); lightPole(k, Math.round(x + rx * 0.72), Math.round(top - ry * 0.62), H + 8); }
+    if (board) { k.px(x - 5, top - ry - 9, 11, 7, '#1d2433'); k.px(x - 4, top - ry - 8, 9, 5, '#2f8fe0'); k.px(x - 3, top - ry - 7, 3, 1, '#ffffff'); k.px(x + 1, top - ry - 7, 2, 1, '#ffd23f'); k.px(x, top - ry - 2, 1, 4, '#59606c'); }
+    for (let dx = -rx; dx <= rx; dx++) {
+      const e = Math.round(ry * Math.sqrt(Math.max(0, 1 - (dx * dx) / (rx * rx))));
+      k.px(x + dx, top + e, 1, H, dx < 0 ? wallL : wallR);
+      if (((dx + rx) % 3) === 1) k.px(x + dx, top + e + 2, 1, H - 3, dx < 0 ? '#8d939d' : '#6d737d');
+    }
+    ellipse(k, x, top, rx, ry, '#d8dce2');
+    ellipse(k, x, top, rx - 1, ry - 0.5, seatA);
+    ellipse(k, x, top + 1, Math.round(rx * 0.8), ry * 0.8, '#cfd3d9');
+    ellipse(k, x, top + 1, Math.round(rx * 0.8) - 1, ry * 0.8 - 0.5, seatB);
+    ellipse(k, x, top + 2, Math.round(rx * 0.6), ry * 0.6, '#3f8f35');
+    gridiron(k, x, top + 2, Math.round(rx * 0.36), Math.max(2, Math.round(ry * 0.32)), 1.5);
+    if (poles) { lightPole(k, Math.round(x - rx * 0.86), Math.round(top + ry * 0.5), H + 6); lightPole(k, Math.round(x + rx * 0.86), Math.round(top + ry * 0.5), H + 6); }
+  }
+
+  const timeline = {
+    colors: {
+      grassA: '#4fa33f', grassB: '#489a3a', grassLine: '#3f8f35', tuft: '#3c8232', tuftHi: '#6cbf55',
+      laneMark: '#ffffff',
+      roofRed: '#b22234', roofRedDk: '#7e1824', roofBlue: '#3c3b6e', roofBlueDk: '#2a2950',
+      wheat: '#e2c45a', wheatDk: '#c9aa40',
+    },
+    village, building,
+    landmarks: [
+      { at: 0.08, w: 36, h: 30, draw: (k, x, y) => hsField(k, x, y) },
+      { at: 0.5, w: 46, h: 34, draw: (k, x, y) => bowl(k, x, y, { rx: 21, ry: 10, H: 6, seatA: '#d4782a', seatB: '#f1ece2', wallL: '#c2b8a6', wallR: '#9c927f', poles: true }) },
+      { at: 0.94, w: 56, h: 46, draw: (k, x, y) => bowl(k, x, y, { rx: 26, ry: 13, H: 9, seatA: '#3c3b6e', seatB: '#b22234', wallL: '#aeb4be', wallR: '#848b96', poles: true, board: true }) },
+    ],
+  };
 
   /* ---------------------------------------------------------------
      MINI-JEUX

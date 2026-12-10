@@ -261,6 +261,8 @@
       ". Fais gagner ton favori !": ". Help your team win!",
       "{{Les:bulletins}} servent à <strong>voter sur la carte de France</strong> 🗺️ et à <strong>colorer les départements</strong> pour faire <strong>gagner {{ton:candidat}} favori</strong>&nbsp;!": "{{Bulletins}} are used to <strong>rally fans on the map</strong> 🗺️ and <strong>paint the states</strong> in <strong>your team’s colors</strong>!",
       "<span>🗺️</span><span><strong>Ton département</strong> : sois prévenu·e si {{ton:candidat}} s'y fait détrôner.</span>": "<span>🏈</span><span><strong>Duels</strong>: get notified when someone takes on your challenge.</span>",
+      "<span>🎤</span><span><strong>{{Debats}} multijoueur programmés</strong> : sois prévenu·e juste avant que ça commence.</span>": "",
+      "Les votes de": "The footballs of",
     },
   };
 });

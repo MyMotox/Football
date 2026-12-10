@@ -680,8 +680,71 @@ INTERNET MEMES: "take it to the pod" ; "dude!" ; "is that a camera?".`,
     { id: 'sea', name: 'Seattle Sea Squawks', state: 'WA', colors: ['#2ec4b6', '#002244'] },
   ];
 
+
+  // Barre du bas : casque (Duel), ballon (Carrière), mégaphone (The Square) ; Carte et Multi gardent ceux du moteur.
+  const navbar = {
+    palette: { F: '#8a4a24', f: '#5c2e14', h: '#b8743e', T: '#aab3c5' },
+    icons: {
+      debat: [
+        '................',
+        '....KKKKKK......',
+        '..KKLLBBBBKK....',
+        '.KLLBBWBBBBBK...',
+        '.KLBBBWBBBBBBK..',
+        'KLBBBBWBBBBBBK..',
+        'KBBBBBBWBBBKKKK.',
+        'KBBBBBBBBBKTTTTK',
+        'KBBBKKBBBKTKKTK.',
+        'KBBBKKBBBKTTTTK.',
+        'KbBBBBBBBbKTKTK.',
+        '.KbbBBBbbbKTTTTK',
+        '..KKbbbbKK.KKKK.',
+        '....KKKK........',
+        '...zzzzzzzzzz...',
+        '................',
+      ],
+      campagne: [
+        '................',
+        '................',
+        '................',
+        '.....KKKKKK.....',
+        '...KKhhhFFFKK...',
+        '..KhhFWWWWWFfK..',
+        '.KhFFFWFWFWFffK.',
+        'KhFFFFFFFFFFFffK',
+        'KFFFFFFFFFFFfffK',
+        '.KFFFFFFFFFfffK.',
+        '..KfFFFFFFfffK..',
+        '...KKffffffKK...',
+        '.....KKKKKK.....',
+        '....zzzzzzzz....',
+        '................',
+        '................',
+      ],
+      place: [
+        '................',
+        '...........KK...',
+        '.........KKRK...',
+        '.......KKRRRK.W.',
+        '..KKKKKRRRRRK...',
+        '..KWWWKRRRRRK.WW',
+        'KKKWWWKRRRRRK...',
+        'KwKWWWKRRRRRK.WW',
+        'KKKWWWKRRRRRK...',
+        '..KKKKKrrrrrK.W.',
+        '....KK.KKrrrK...',
+        '....KK...KKrK...',
+        '....KK.....KK...',
+        '...zzzz.........',
+        '................',
+        '................',
+      ],
+    },
+  };
+
   return {
     characters, scenarios, cast, finale, collectibles, minigames, briefBio, suggestedTopics, localNames, localNamesTitle, hq, reservedClanNames, decors, quiz, story, teams,
     timelines: { complete: timelineComplete, eclair: timelineEclair },
+    navbar,
   };
 });
