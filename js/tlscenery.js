@@ -785,7 +785,7 @@ window.TLScenery = (() => {
     //    du côté de la route où ils tiennent, sans jamais couvrir la route, une case ni un libellé.
     if (!opts.rural && pts.length > 1) (SK.landmarks || []).forEach((lm) => {
       const w = lm.w || 30, h = lm.h || 20, yAt = yStart + Math.max(0, Math.min(1, lm.at || 0)) * (yEnd - yStart);
-      const xs = [W * 0.18, W * 0.82, W * 0.1, W * 0.9, w / 2 - 6, W - w / 2 + 6];
+      const xs = [W * 0.8, W * 0.88, W - w / 2 + 6, W * 0.2, W * 0.12, w / 2 - 6];   // à droite d'abord : la colonne de boutons est à gauche
       for (const dy of [0, 10, -10, 20, -20, 32, -32, 46, -46, 60, -60]) {
         const yb = yAt + dy;
         const cx = xs.find(x => clearOf(x - w / 2, yb - h, x + w / 2, yb + 2) && clearOf(x - w / 2, yb - h, x + w / 2, yb + 2, hardRoad));
