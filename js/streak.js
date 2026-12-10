@@ -43,7 +43,7 @@ window.GameStreak = (() => {
     if (fab) {
       fab.classList.toggle('ds-off', !(state && state.doneToday));   // gris tant qu'on n'a pas joué aujourd'hui
       fab.classList.toggle('ds-risk', !!(state && state.atRisk && n > 0));
-      fab.setAttribute('aria-label', `Série : ${n} ${plural(n, 'jour', 'jours')}`);
+      fab.setAttribute('aria-label', plural(n, L("Série : {0} jour", [n]), L("Série : {0} jours", [n])));
     }
     try { window.GameNotifications?.scheduleStreakReminder?.(state); } catch (_) {}
   }
@@ -78,7 +78,7 @@ window.GameStreak = (() => {
       fb.disabled = full;
       fb.querySelector('.btn-label').textContent = full ? L("Gels au maximum") : L("Acheter un gel · {0} 🗳️", [s.freezeCost]);
     }
-    const best = $('#sk-best'); if (best) best.textContent = `Record : ${s.best} ${plural(s.best, 'jour', 'jours')}`;
+    const best = $('#sk-best'); if (best) best.textContent = plural(s.best, L("Record : {0} jour", [s.best]), L("Record : {0} jours", [s.best]));
     const pb = $('#sk-play-btn'); if (pb) pb.hidden = !!s.doneToday;   // déjà joué aujourd'hui : rien à faire
   }
   async function open() {

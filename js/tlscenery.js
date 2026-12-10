@@ -778,6 +778,23 @@ window.TLScenery = (() => {
 
     const items = [];
     const place = (x0, y0, x1, y1, item, edgeOK) => { if (!free(x0, y0, x1, y1, edgeOK)) return false; mark(x0, y0, x1, y1); items.push(item); return true; };
+    // Décor du thème (theme/skin.js → GAME_SKIN.timeline) : outils de dessin en unités logiques
+    const SK = (window.GAME_SKIN && window.GAME_SKIN.timeline) || {};
+    const kit = { px, diamond, stamp, shadow, isoBox, isoBand, isoWindows, pine, oak, C, W, H };
+    // 0) grands repères du thème, posés une fois chacun à une étape de la frise (at : 0 = 1re case, 1 = dernière),
+    //    du côté de la route où ils tiennent, sans jamais couvrir la route, une case ni un libellé.
+    if (!opts.rural && pts.length > 1) (SK.landmarks || []).forEach((lm) => {
+      const w = lm.w || 30, h = lm.h || 20, yAt = yStart + Math.max(0, Math.min(1, lm.at || 0)) * (yEnd - yStart);
+      const xs = [W * 0.18, W * 0.82, W * 0.1, W * 0.9, w / 2 - 6, W - w / 2 + 6];
+      for (const dy of [0, 10, -10, 20, -20, 32, -32, 46, -46, 60, -60]) {
+        const yb = yAt + dy;
+        const cx = xs.find(x => clearOf(x - w / 2, yb - h, x + w / 2, yb + 2) && clearOf(x - w / 2, yb - h, x + w / 2, yb + 2, hardRoad));
+        if (cx === undefined) continue;
+        markHard(cx - w / 2, yb - h, cx + w / 2, yb + 2);
+        items.push({ y: yb, f: () => lm.draw(kit, cx, yb, r) });
+        return;
+      }
+    });
     // 1) grandes pièces (montagnes, lacs, champs) : disparaissent avec l'urbanisation
     for (let y = 8; y < H; y += 14) {
       for (let x = 6; x < W; x += 16) {
@@ -827,7 +844,7 @@ window.TLScenery = (() => {
         // immeubles moyens (haussmanniens) partout, y compris en bord de route (ils peuvent
         // masquer un peu la chaussée derrière eux, comme une vraie rue) ; jamais une case.
         let f = null;
-        const bld = pickBuilding(x, y, r, u);
+        const bld = (SK.building && SK.building(kit, x, y, r, u)) || pickBuilding(x, y, r, u);   // le thème peut fournir ses bâtiments ({ h, draw })
         if (clearOf(x - 7, y - bld.h, x + 7, y + 3)) f = bld.draw;
         else { const low = pickBuilding(x, y, r, 0); if (low.h <= 16 && clearOf(x - 7, y - low.h, x + 7, y + 3)) f = low.draw; }
         if (!f && u > 0.3 && clearOf(x - 7, y - 8, x + 7, y + 3)) f = () => tower(x, y, r, u, 3 + Math.floor(r() * 2));
@@ -842,7 +859,7 @@ window.TLScenery = (() => {
       for (let x = 4; x < W; x += 8) {
         const jx = x + (r() - 0.5) * 3, jy = y + (r() - 0.5) * 2;
         if (urbanAt(jy) > 0.02) continue;
-        if (biomeAt(jy) === 'village' && r() < 0.4) place(jx - 6, jy - 13, jx + 6, jy + 3, { y: jy, f: () => house(jx, jy, r, false, false) });
+        if (biomeAt(jy) === 'village' && r() < 0.4) place(jx - 6, jy - 13, jx + 6, jy + 3, { y: jy, f: SK.village ? () => SK.village(kit, jx, jy, r) : () => house(jx, jy, r, false, false) });
       }
     }
     // 3) arbres : forêts à la campagne, quelques arbres d'alignement en ville
