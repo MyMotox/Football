@@ -48,7 +48,7 @@ window.Clans = (() => {
   }
   const photoHTML = (src, cls) => src ? `<img class="${cls}" src="${esc(src)}" alt="" />` : `<span class="${cls} clan-ph-empty">🏛️</span>`;
   const capTxt = (n, cap) => cap == null ? L("{0} membres · ∞", [fmt(n)]) : fmt(n) + '/' + cap;
-  const cert = (on) => on ? '<span class="clan-cert" title="{{Clan}} certifié">✔</span>' : '';
+  const cert = (on) => on ? L("<span class=\"clan-cert\" title=\"{{Clan}} certifié\">✔</span>") : '';
 
   // Sans parti
   function hubHTML() {

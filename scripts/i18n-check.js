@@ -103,7 +103,9 @@ const missing = [...keys.keys()].filter(k => !Object.prototype.hasOwnProperty.ca
 const PROPER = new Set([((THEME_FILE.publisher || {}).tradeName || '') + ' · 2026']);
 // Texte fait d'un seul jeton avec déterminant français ({{le:debat}}) : à traduire aussi.
 const FR_DET_TOKEN = /\{\{(le|la|les|un|une|ton|ta|tes|du|de|des|au|aux|ce|cette|son|sa|ses|mon|ma|mes):/i;
-const missingReal = missing.filter(k => !PROPER.has(k) && (FR_DET_TOKEN.test(k) || /[a-zà-ÿ]{2}/i.test(k.replace(/<[^>]*>/g, '').replace(/\{\{[^}]*\}\}/g, '').replace(/\{\d+\}/g, ''))));
+// Texte visible : contenu hors balises + attributs traduits (placeholder, title… : sinon un <textarea placeholder="…"> passerait inaperçu).
+const visibleText = (k) => k.replace(/<[^>]*>/g, (tag) => ' ' + [...tag.matchAll(/\b(?:placeholder|title|aria-label|alt|data-tip)="([^"]*)"/g)].map(m => m[1]).join(' ') + ' ');
+const missingReal = missing.filter(k => !PROPER.has(k) && (FR_DET_TOKEN.test(k) || /[a-zà-ÿ]{2}/i.test(visibleText(k).replace(/\{\{[^}]*\}\}/g, '').replace(/\{\d+\}/g, ''))));
 
 console.log(`Textes du moteur : ${keys.size} · traduits (${LOCALE}) : ${keys.size - missing.length} · manquants : ${missingReal.length}`);
 if (missingReal.length && !OUT) missingReal.slice(0, 50).forEach(k => console.log('  ✗ ' + JSON.stringify(k).slice(0, 150) + '   (' + keys.get(k) + ')'));

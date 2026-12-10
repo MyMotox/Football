@@ -880,7 +880,7 @@ window.MP = (() => {
     const tx = /^🎙️ \(message vocal\)$/.test(t.text) ? '' : `<span class="mp-turn-txt mp-vtxt">${esc(t.text)}</span>`;
     return `<div class="mp-turn mp-turn-voice${mine}"><span class="mp-turn-who">${esc(who || '')}</span>
       <div class="mp-voice" data-vi="${i}" data-dur="${t.voice.dur || 0}">
-        <button type="button" class="mp-vplay" data-mp="vplay" data-i="${i}" aria-label="Écouter le vocal">${PLAY_SVG}</button>
+        <button type="button" class="mp-vplay" data-mp="vplay" data-i="${i}" aria-label="${L("Écouter le vocal")}">${PLAY_SVG}</button>
         <span class="mp-vwave">${bars}</span><span class="mp-vdur">${fmtDur(t.voice.dur)}</span>
       </div>${tx}</div>`;
   }

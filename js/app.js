@@ -3322,7 +3322,7 @@
     const draft = keep ? dlg._customDraft.text : '';
     const wrap = document.createElement('div');
     wrap.className = 'cc-wrap'; wrap.style.height = h + 'px';
-    wrap.innerHTML = '<textarea id="cc-text" class="cc-text" maxlength="500" placeholder="Tape ta réplique : une phrase ou deux, en restant en personnage…" aria-label="Ta réponse"></textarea>' +
+    wrap.innerHTML = L("<textarea id=\"cc-text\" class=\"cc-text\" maxlength=\"500\" placeholder=\"Tape ta réplique : une phrase ou deux, en restant en personnage…\" aria-label=\"Ta réponse\"></textarea>") +
       '<span class="cc-count"><span id="cc-count">0</span>/500</span>';
     const actions = document.createElement('div');
     actions.className = 'cc-actions';
