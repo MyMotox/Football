@@ -2576,6 +2576,11 @@
     const duelRounds = usesThemeDuel(activeNodeIndex, sc) && Number(window.GAME_DUEL.rounds) > 0 ? Number(window.GAME_DUEL.rounds) : 0;
     const turnsEl = $('#brief-turns'); if (turnsEl) turnsEl.textContent = duelRounds || scenarioTurns();
     if (moon && duelRounds) moon.hidden = true;   // pas de dialogue IA dans le duel
+    // Textes du briefing propres au duel (GAME_DUEL.brief(sc) → { description, playerRole })
+    let duelBrief = null;
+    try { duelBrief = usesThemeDuel(activeNodeIndex, sc) && typeof window.GAME_DUEL.brief === 'function' ? window.GAME_DUEL.brief(sc) : null; } catch (_) {}
+    if (duelBrief && duelBrief.description) $('#brief-desc').textContent = duelBrief.description;
+    if (duelBrief && duelBrief.playerRole) $('#brief-role').textContent = duelBrief.playerRole;
     $('#brief-npc').textContent = sc.npc.name + ' · ' + sc.npc.role;
     $('#brief-audience').textContent = sc.audience || '…';
     renderBriefNpcHero(sc);
