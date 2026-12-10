@@ -140,6 +140,8 @@ Rules: the joke serves the exchange, is IMMEDIATELY understandable, the PUNCHLIN
   guard: 'Mockery targets the character\'s football OBSESSION and on-field persona, NEVER a group of people (nothing degrading about origin, religion, gender, disability or a minority), and never the real person\'s private life, family, health or legal matters.',
 
   /* Modération (contexte donné au modèle de modération). */
+  // Mini-jeu Discours (Halftime Speech) : cadre qui remplace « grand discours devant le public ».
+  speech: 'This is a HALFTIME SPEECH in the locker room: the star fires up teammates (and the coaches) before the second half, sometimes with the home crowd in mind. Lines talk about the game, the team, the fans, the comeback. NEVER voting, elections, campaigns, laws or government. The "blunder" is a funny sports gaffe that CHANGES every time (an absurd trick play, a weird superstition, mixing up the playbook, praising the wrong team, a ridiculous diet tip, bragging about a useless stat…): never the same joke twice in a speech, no touchdown-count promises, never a political promise.',
   moderationContext: 'a fictional COMEDY American football career video game with parody characters',
 
   /* Bandeau d'info parodique (page de {{campagne}}). */
