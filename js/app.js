@@ -1232,7 +1232,7 @@
     const opp = nodeOpponent(node);
     if (node.selfSwap && opp && opp !== node.opponent) {
       const c = candidates.find(x => normalizeId(x.id) === normalizeId(opp));
-      if (c) return '{{Debat}} ' + c.name.split(' ').slice(-1)[0];
+      if (c) return L('{{Debat}} {0}', [c.name.split(' ').slice(-1)[0]]);
     }
     return node.label;
   }
@@ -1561,7 +1561,7 @@
 
       const label = document.createElement('span');
       label.className = 'tl-day-label';
-      label.textContent = `J-${node.day} · ${MINIGAME_LABEL[mgKind] || nodeLabel(node)}`;
+      label.textContent = `${W('{{jour}}')}${node.day} · ${MINIGAME_LABEL[mgKind] || nodeLabel(node)}`;
       wrap.appendChild(label);
 
       bubble.addEventListener('click', () => onNodeClick(idx, status));
@@ -2576,12 +2576,12 @@
     const mg = miniGameKindFor(nodeIdx);
     const mb = (mg !== 'debat') ? MINIGAME_BRIEF[mg] : null;
     if (mb) {
-      fillBriefMinigame(mb, 'J-' + node.day);
+      fillBriefMinigame(mb, W('{{jour}}') + node.day);
       if (mg === 'budget') prefetchBudget().catch(() => {});   // l'IA prépare les épisodes pendant la lecture
       showScreen('briefing');
       return;
     }
-    fillBriefScenario(sc, 'J-' + node.day);
+    fillBriefScenario(sc, W('{{jour}}') + node.day);
     showScreen('briefing');
   }
 
