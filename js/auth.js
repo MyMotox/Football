@@ -244,6 +244,8 @@ window.Auth = (() => {
   }
   // Partis politiques (clans)
   async function clan(method, path, body) { return jsonRequest(method, '/api/clan/' + path, body); }
+  // Routes propres au jeu (theme/server/index.js) : Auth.theme('POST', 'duel/new', {…})
+  async function theme(method, path, body) { return jsonRequest(method, '/api/theme/' + path, body); }
   async function setPseudo(pseudo) { return jsonRequest('POST', '/api/chiffrage/pseudo', { pseudo }); }
   // TikTok Ads : le visiteur part du site vers l'App Store / Google Play (une fois par appareil).
   // sendBeacon : l'envoi survit au changement de page vers le store.
@@ -284,6 +286,6 @@ window.Auth = (() => {
 
   return { setHomeDep, pushRegister, savePrefs, ticker, paywallView, resetPassword, signup, login, logout, me, markOnboarded, checkCandidate, donationStats, getMap, vote, rewardBallots, dailyClaim, questsClaim, mandateState, mandateCase, mandateGame, mandateDecide, mandatePlay, callStatus, callStart, callEnd, callLine, callJudge, mandateReset, mandateClear, notifBonus, instagramBonus, tiktokBonus, referral, boardList, boardPost, boardVote, boardDelete, sendSuggestion, slotsInfo, slotSwitch, slotCreate, loadSave, pushSave, deleteSave, leaderboard, myRank, candidatePopularity, electorsTotal, popularity, newsTopics, announcementsList, ideasCount, markPersonalSeen, deleteAccount, getToken,
            checkoutInfo, createCheckout, createBallotCheckout, verifyCheckout, appleLogin, googleConfig, googleLogin, verifyIap,
-           clan, setPseudo, trackStoreRedirect, mpCreate, mpVoice, mpVoiceGet, mpBot, debateTopics, mpBotTurn, mpLobby, mpEvent, mpJoin, mpOpinion, mpOpinionSkip, mpOpinionPass, mpMatch, mpAnswer, mpEnd, mpCancel, mpJudge, mpLeaderboard, mpHistory, mpLog,
+           clan, theme, setPseudo, trackStoreRedirect, mpCreate, mpVoice, mpVoiceGet, mpBot, debateTopics, mpBotTurn, mpLobby, mpEvent, mpJoin, mpOpinion, mpOpinionSkip, mpOpinionPass, mpMatch, mpAnswer, mpEnd, mpCancel, mpJudge, mpLeaderboard, mpHistory, mpLog,
            getAntiBotToken };
 })();

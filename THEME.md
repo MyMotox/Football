@@ -402,7 +402,8 @@ Le moteur appelle `window.GAME_DUEL` s'il existe :
 | `hub(el)` | remplace le contenu de l'onglet {{Debats}} de la page Multijoueur (`el` = `#mp-view-debats`, rendu à chaque ouverture de l'onglet). Garder un élément `#mp-trophies` pour la puce des trophées. |
 | `history()` | bouton 📜 de la page Multijoueur. |
 
-Outils du moteur : `GameUI` (`showScreen`, `toast`, `getUser`, `askAbort`, `rewardBurst`…), `GameState`, `L()`, `W()`, `I18N`.
+Outils du moteur : `GameUI` (`showScreen`, `toast`, `getUser`, `askAbort`, `rewardBurst`…), `GameState`, `L()`, `W()`, `I18N`,
+`Auth.theme(méthode, chemin, corps)` (appel authentifié à `/api/theme/<chemin>`).
 
 **Serveur** : `theme/server/index.js` (jamais publié : bloqué sur le site et hors de l'appli native)
 exporte `module.exports = (deps) => ({ handle(req, res, url) })`, monté sur `/api/theme/*` ;
