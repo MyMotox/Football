@@ -262,6 +262,10 @@
       "{{Les:bulletins}} servent à <strong>voter sur la carte de France</strong> 🗺️ et à <strong>colorer les départements</strong> pour faire <strong>gagner {{ton:candidat}} favori</strong>&nbsp;!": "{{Bulletins}} are used to <strong>rally fans on the map</strong> 🗺️ and <strong>paint the states</strong> in <strong>your team’s colors</strong>!",
       "<span>🗺️</span><span><strong>Ton département</strong> : sois prévenu·e si {{ton:candidat}} s'y fait détrôner.</span>": "<span>🏈</span><span><strong>Duels</strong>: get notified when someone takes on your challenge.</span>",
       "<span>🎤</span><span><strong>{{Debats}} multijoueur programmés</strong> : sois prévenu·e juste avant que ça commence.</span>": "",
+      "<strong>Map</strong>: the home region you <em>optionally</em> pick and the {{candidat}} you support there": "<strong>Fan Map</strong>: the team you support and the footballs you send to each state",
+      "Notify you when your pick loses first place in your region and show weekly results. Never visible to other players; you can leave it blank": "Color the states and show the weekly results. Only team and state totals are shown to other players",
+      "<strong>Carte de France</strong> : le département d'origine que vous indiquez <em>facultativement</em> et {{le:candidat}} que vous y soutenez": "<strong>Carte des fans</strong> : l'équipe que vous soutenez et les footballs que vous envoyez dans chaque État",
+      "Vous prévenir si votre {{candidat}} perd la première place dans votre département et afficher son résultat de la semaine. Jamais visible par les autres joueurs ; vous pouvez ne rien indiquer": "Colorer les États et afficher les résultats de la semaine. Seuls les totaux par équipe et par État sont visibles par les autres joueurs",
       "Les votes de": "The footballs of",
     },
   };
