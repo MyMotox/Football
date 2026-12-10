@@ -1,0 +1,468 @@
+/* ===========================================================
+   BIG HEAD FOOTBALL — DUEL DE LANCER (navigateur)
+   Remplace les face-à-face du moteur (GAME_DUEL, voir THEME.md « Code du jeu ») :
+   - play(ctx) : duel de la frise / finale contre une star rivale (jouée par l'ordinateur) ;
+   - hub(el)   : onglet Duels de la page Multijoueur (défis asynchrones entre joueurs).
+   Règles et physique : theme/duel-core.js (les mêmes que le serveur).
+
+   Le lancer : on tire vers l'arrière n'importe où sur le terrain (comme une fronde),
+   la ligne pointillée montre où tomberait le ballon SANS vent ; il faut compenser le vent
+   et anticiper la course du receveur. 5 lancers, cibles et vent identiques pour les deux joueurs.
+   =========================================================== */
+(function () {
+  'use strict';
+  const DC = window.DuelCore;
+  if (!DC) return;
+  const TC = window.THEME_CONTENT || {};
+  const DT = Object.assign({
+    title: 'Throwing Duel', you: 'YOU', throwN: 'Throw {n}/{total}',
+    hint: 'Pull back to aim · release to throw', windLbl: 'Wind', yds: 'yds', mph: 'mph', run: 'Route',
+    hits: ['PERFECT!', 'CAUGHT!', 'TIPPED', 'CLOSE'], miss: 'INCOMPLETE',
+    final: 'FINAL', win: 'YOU WIN!', lose: 'YOU LOSE', tie: 'TIE GAME', next: 'See the result →', done: 'Continue →',
+    noRival: 'Your score is posted. Who can beat it?',
+    results: {
+      win: ['Duel won!', 'You outthrew {rival}, {my} to {opp}. The highlight is already on every screen.'],
+      tie: ['Dead even', '{my} to {opp}: nobody blinked. The fans want a rematch.'],
+      lose: ['Duel lost', '{rival} outthrew you, {opp} to {my}. The slow-motion replay is brutal.'],
+    },
+    memo: 'Throwing duel vs {rival}: {my} to {opp} ({res})',
+    brief: {
+      description: 'A throwing duel against {rival}, live on the Hot Take Network. Same 5 throws for both of you: same targets, same wind. Best total wins the fans.',
+      playerRole: 'Pull back like a slingshot to aim, release to throw. Hit the receiver in stride: the closer to the center, the more points.',
+    },
+    hub: {}, // textes de l'onglet Duels (voir plus bas)
+  }, TC.duel || {});
+  const HT = Object.assign({
+    intro: 'Throw a challenge, then anyone can take it: same targets, same wind. Best score wins 🏆.',
+    create: '🏈 Throw a challenge', practice: '🤖 Practice', house: 'Daily challenges', open: 'Open challenges', mine: 'My challenges',
+    refresh: '↻ Refresh', empty: 'No open challenges right now. Throw the first one!', none: 'No challenges yet.',
+    take: 'Take it', played: 'Played', waiting: 'Waiting for a rival…', won: 'Won', lost: 'Lost', tied: 'Tie',
+    reward: '+{n} 🏆', signIn: 'Sign in to play duels.', posted: 'Challenge posted! You’ll be notified when someone takes it.',
+    winToast: 'You won! +{n} 🏆', loseToast: 'Lost this one. Try another!', tieToast: 'Tie! No trophies this time.',
+    by: 'by {p}', ago: { m: '{n} min ago', h: '{n} h ago', d: '{n} d ago', now: 'just now' },
+    how: 'Same 5 throws for both players: targets, wind and routes. Pull back like a slingshot to aim, the dotted line shows where the ball lands without wind. Win a player challenge: +100 🏆 (they count for your club). Daily challenges: +25 🏆.',
+  }, DT.hub || {});
+  const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v) ? v[k] : m);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const UI = () => window.GameUI || {};
+  const haptic = (k) => { try { window.GameHaptics && window.GameHaptics[k] && window.GameHaptics[k](); } catch (_) {} };
+  const portrait = (c) => c ? (c.photo || (c.img ? 'theme/assets/portraits/' + c.img + '0.png' : '')) : '';
+  const lastName = (n) => { const w = String(n || '').trim().split(/\s+/); return (w.length > 1 ? w.slice(1).join(' ') : w[0] || '').toUpperCase(); };
+
+  /* ---------------------------------------------------------------
+     LE JEU
+     --------------------------------------------------------------- */
+  let G = null;   // partie en cours
+
+  function ensureDom() {
+    let el = document.getElementById('duel-game');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'duel-game'; el.className = 'mg-duel'; el.hidden = true;
+    el.innerHTML =
+      '<div class="dl-top"><button class="mg-quit" type="button" aria-label="Quit">‹</button>' +
+        '<div class="dl-brand">🏈 <span class="dl-title"></span></div><div class="dl-round"></div></div>' +
+      '<div class="dl-board"><div class="dl-side me"><i class="dl-ava"></i><b class="dl-name"></b><span class="dl-pts">0</span></div>' +
+        '<div class="dl-vs">VS</div><div class="dl-side op"><span class="dl-pts">0</span><b class="dl-name"></b><i class="dl-ava"></i></div></div>' +
+      '<div class="dl-stage"><canvas class="dl-cv"></canvas>' +
+        '<div class="dl-pills"><span class="dl-pill dl-wind"></span><span class="dl-pill dl-dist"></span></div>' +
+        '<div class="dl-pop" hidden></div><div class="dl-hint"></div><div class="dl-end" hidden></div></div>';
+    (document.getElementById('app') || document.body).appendChild(el);
+    el.querySelector('.mg-quit').addEventListener('click', () => { if (G && G.onQuit) G.onQuit(); });
+    const cv = el.querySelector('.dl-cv');
+    cv.addEventListener('pointerdown', onDown);
+    cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('pointerup', onUp);
+    cv.addEventListener('pointercancel', () => { if (G) { G.drag = null; draw(); } });
+    window.addEventListener('resize', () => { if (G && !G.el.hidden) { resize(); draw(); } });
+    return el;
+  }
+
+  // Projection : caméra derrière le quarterback (yards → pixels)
+  const Z0 = 18;
+  function proj(x, y, h) {
+    const s = Z0 / (Z0 + Math.max(-Z0 + 1, y));
+    return { x: G.cx + x * G.ppy * s, y: G.hY + (G.bY - G.hY) * s - (h || 0) * G.ppy * s * .9, s };
+  }
+  function resize() {
+    const cv = G.cv, r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    G.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    G.W = r.width; G.H = r.height; G.cx = G.W / 2; G.hY = G.H * .02; G.bY = G.H * .9; G.ppy = G.W / 17;
+    G.fY = proj(0, 68).y;   // bout du terrain visible : les tribunes commencent là
+  }
+
+  function open(opts) {
+    stop();
+    const el = ensureDom();
+    return new Promise((resolve) => {
+      G = {
+        el, cv: el.querySelector('.dl-cv'), opts, resolve, seed: opts.seed, rounds: DC.rounds(opts.seed),
+        rivalInputs: opts.rivalInputs || null, i: 0, inputs: [], my: 0, opp: 0, phase: 'aim', drag: null, anim: null, marks: [],
+        onQuit: opts.onQuit || (() => finish(null)),
+      };
+      G.ctx = G.cv.getContext('2d');
+      el.querySelector('.dl-title').textContent = opts.title || DT.title;
+      const me = el.querySelector('.dl-side.me'), op = el.querySelector('.dl-side.op');
+      me.querySelector('.dl-name').textContent = DT.you;
+      setAva(me.querySelector('.dl-ava'), opts.player);
+      op.querySelector('.dl-name').textContent = opts.rival ? lastName(opts.rival.name) : '?';
+      setAva(op.querySelector('.dl-ava'), opts.rival);
+      op.style.visibility = opts.rival ? '' : 'hidden';
+      el.querySelector('.dl-vs').style.visibility = opts.rival ? '' : 'hidden';
+      el.querySelector('.dl-end').hidden = true; el.querySelector('.dl-pop').hidden = true;
+      el.querySelector('.dl-hint').textContent = DT.hint;
+      el.style.setProperty('--me', (opts.player && opts.player.color) || '#ff6a2b');
+      el.style.setProperty('--op', (opts.rival && opts.rival.color) || '#e5484d');
+      el.hidden = false;
+      requestAnimationFrame(() => { if (!G) return; resize(); startRound(); });
+    });
+  }
+  function setAva(box, c) {
+    const src = portrait(c);
+    box.innerHTML = src ? '<img alt="" src="' + esc(src) + '">' : '<span>' + esc((c && c.face) || '🏈') + '</span>';
+    box.style.setProperty('--c', (c && c.color) || '#4a6fd6');
+  }
+  function stop() {
+    if (!G) return;
+    if (G.anim) cancelAnimationFrame(G.anim);
+    clearTimeout(G.wait);
+    G.el.hidden = true; G = null;
+  }
+  function finish(summary) {
+    const g = G; if (!g) return;
+    stop();
+    g.resolve(summary);
+  }
+
+  function startRound() {
+    const r = G.rounds[G.i];
+    G.phase = 'aim'; G.drag = null; G.ball = null; G.ghost = null; G.t = 0;
+    G.el.querySelector('.dl-round').textContent = fill(DT.throwN, { n: G.i + 1, total: DC.THROWS });
+    const w = r.wind;
+    G.el.querySelector('.dl-wind').innerHTML = '💨 ' + (w > 0 ? '→ ' : w < 0 ? '← ' : '') + Math.abs(w) + ' <small>' + DT.mph + '</small>';
+    G.el.querySelector('.dl-dist').innerHTML = '🎯 ' + Math.round(r.dist) + ' <small>' + DT.yds + '</small>';
+    G.el.querySelector('.dl-hint').classList.remove('off');
+    draw();
+  }
+
+  // ---------- visée à la fronde ----------
+  function aimFrom(d) {
+    const dx = d.x - d.x0, dy = d.y - d.y0;
+    const p = Math.max(0, Math.min(1, dy / (G.H * .42)));
+    const a = Math.max(-DC.MAX_ANGLE, Math.min(DC.MAX_ANGLE, -dx / (G.W * .5) * DC.MAX_ANGLE));
+    return { a, p };
+  }
+  function pt(e) { const r = G.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function onDown(e) {
+    if (!G || G.phase !== 'aim') return;
+    const q = pt(e); G.drag = { x0: q.x, y0: q.y, x: q.x, y: q.y };
+    try { G.cv.setPointerCapture(e.pointerId); } catch (_) {}
+    G.el.querySelector('.dl-hint').classList.add('off');
+    draw();
+  }
+  function onMove(e) {
+    if (!G || !G.drag) return;
+    const q = pt(e); G.drag.x = q.x; G.drag.y = q.y;
+    const k = aimFrom(G.drag), step = Math.round(k.p * 20);
+    if (step !== G.lastStep) { G.lastStep = step; haptic('tick'); }
+    draw();
+  }
+  function onUp() {
+    if (!G || !G.drag) return;
+    const inp = aimFrom(G.drag); G.drag = null;
+    if (inp.p < 0.04) { draw(); return; }          // simple tape : on ne lance pas
+    haptic('light');
+    const input = { a: Math.round(inp.a * 100) / 100, p: Math.round(inp.p * 1000) / 1000 };
+    G.inputs.push(input);
+    throwBall(input, 'me', () => {
+      if (G.rivalInputs) throwBall(G.rivalInputs[G.i], 'op', nextRound, true);
+      else G.wait = setTimeout(nextRound, 650);
+    });
+  }
+  function nextRound() {
+    if (!G) return;
+    G.i++;
+    if (G.i >= DC.THROWS) return endGame();
+    G.wait = setTimeout(() => { if (G) { G.marks = []; startRound(); } }, 700);
+  }
+
+  // ---------- vol du ballon ----------
+  function throwBall(input, who, done, quick) {
+    const r = G.rounds[G.i], f = DC.flight(r, input), res = DC.throwResult(r, input);
+    G.phase = 'fly';
+    const dur = Math.max(700, f.t * (quick ? 520 : 760)), t0 = performance.now();
+    const apex = 2 + f.range * .22;
+    const step = (now) => {
+      if (!G) return;
+      const u = Math.min(1, (now - t0) / dur);
+      G.t = f.t * u;
+      // trajectoire courbée par le vent (dérive en u²)
+      const x = Math.tan(f.a * Math.PI / 180) * f.range * u + f.windDrift * u * u;
+      G.ball = { x, y: f.range * u, h: 4 * apex * u * (1 - u), who };
+      draw();
+      if (u < 1) { G.anim = requestAnimationFrame(step); return; }
+      G.ball = null; G.marks.push({ x: res.x, y: res.y, who, pts: res.pts });
+      if (who === 'me') { G.my += res.pts; bump('.dl-side.me', G.my); } else { G.opp += res.pts; bump('.dl-side.op', G.opp); }
+      popText(res.pts, who);
+      if (who === 'me') haptic(res.pts >= 70 ? 'success' : (res.pts ? 'medium' : 'error'));
+      draw();
+      G.wait = setTimeout(done, who === 'me' ? 900 : 800);
+    };
+    G.anim = requestAnimationFrame(step);
+  }
+  function bump(sel, v) { const n = G.el.querySelector(sel + ' .dl-pts'); n.textContent = v; n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }
+  function popText(pts, who) {
+    const p = G.el.querySelector('.dl-pop');
+    const i = DC.RING_PTS.indexOf(pts);
+    const name = who === 'me' ? '' : lastName(G.opts.rival && G.opts.rival.name) + ' · ';
+    p.textContent = name + (i >= 0 ? DT.hits[i] + ' +' + pts : DT.miss);
+    p.className = 'dl-pop ' + who + (pts >= 70 ? ' big' : (pts ? '' : ' miss'));
+    p.hidden = false;
+  }
+
+  // ---------- fin ----------
+  function endGame() {
+    G.phase = 'end';
+    const rival = !!G.opts.rival && !!G.rivalInputs;
+    const res = !rival ? null : (G.my > G.opp ? 'win' : (G.my === G.opp ? 'tie' : 'lose'));
+    const box = G.el.querySelector('.dl-end');
+    box.innerHTML = '<div class="dl-end-k">' + DT.final + '</div>' +
+      '<div class="dl-end-sc"><b>' + G.my + '</b>' + (rival ? '<i>–</i><b class="op">' + G.opp + '</b>' : '') + '</div>' +
+      '<div class="dl-end-t ' + (res || '') + '">' + (res ? DT[res] : esc(DT.noRival)) + '</div>' +
+      '<button type="button" class="mgm-next dl-next">' + (G.opts.nextLabel || DT.next) + '</button>';
+    box.hidden = false;
+    G.el.querySelector('.dl-pop').hidden = true;
+    if (res === 'win') haptic('success'); else if (res === 'lose') haptic('error');
+    box.querySelector('.dl-next').addEventListener('click', () => {
+      haptic('light');
+      finish({ inputs: G.inputs.slice(), my: G.my, opp: rival ? G.opp : null, result: res });
+    });
+  }
+
+  /* ---------- dessin du terrain ---------- */
+  function draw() {
+    if (!G || !G.ctx) return;
+    const c = G.ctx, W = G.W, H = G.H, r = G.rounds[Math.min(G.i, DC.THROWS - 1)];
+    c.clearRect(0, 0, W, H);
+    // ciel de nuit + tribunes
+    const fY = G.fY, sky = fY * .3;
+    let g = c.createLinearGradient(0, 0, 0, sky);
+    g.addColorStop(0, '#060a1c'); g.addColorStop(1, '#1b2550'); c.fillStyle = g; c.fillRect(0, 0, W, sky + 2);
+    c.fillStyle = '#20263a'; c.fillRect(0, sky, W, fY - sky);
+    const rr = DC.rng('crowd');
+    for (let y = sky + 2; y < fY - 6; y += 5) for (let x = (Math.round(y) % 2) * 3; x < W; x += 6) { c.fillStyle = ['#f4f6fb', '#e5484d', '#ffd23f', '#3b82f6', '#ff6a2b', '#2a2f40'][(rr() * 6) | 0]; c.globalAlpha = .55; c.fillRect(x, y, 4, 3); }
+    c.globalAlpha = 1;
+    c.fillStyle = '#ff6a2b'; c.fillRect(0, fY - 5, W, 5);
+    [W * .08, W * .92].forEach((x) => { const lg = c.createRadialGradient(x, sky * .5, 2, x, sky * .5, 46); lg.addColorStop(0, 'rgba(255,247,214,.85)'); lg.addColorStop(1, 'rgba(255,247,214,0)'); c.fillStyle = lg; c.fillRect(x - 50, 0, 100, sky * 1.2); });
+    // pelouse
+    c.fillStyle = '#2f7d3b'; c.fillRect(0, fY, W, H - fY);
+    for (let y = 0; y < 68; y += 10) { const a = proj(0, y), b = proj(0, Math.min(68, y + 5)); c.fillStyle = '#358a42'; c.fillRect(0, b.y, W, a.y - b.y); }
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.fillStyle = 'rgba(255,255,255,.7)';
+    for (let y = 0; y <= 65; y += 5) {
+      const a = proj(-40, y), b = proj(40, y);
+      c.lineWidth = y % 10 === 0 ? 2 : 1; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+      if (y % 10 === 0 && y > 0) { const n = proj(-8.5, y), s = n.s; c.font = '800 ' + Math.max(8, 16 * s * 1.6) + 'px Inter, sans-serif'; c.textAlign = 'center'; c.fillText(String(y), n.x, n.y - 3 * s); const m = proj(8.5, y); c.fillText(String(y), m.x, m.y - 3 * s); }
+    }
+    // cibles + receveur
+    if (G.phase !== 'end') {
+      const tg = DC.targetAt(r, G.t || 0);
+      const cols = ['#ffd23f', '#ff6a2b', '#e5484d', 'rgba(255,255,255,.55)'];
+      for (let k = DC.RINGS.length - 1; k >= 0; k--) {
+        const p = proj(tg.x, tg.y), rx = DC.RINGS[k] * G.ppy * p.s, ry = rx * .42;
+        c.beginPath(); c.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+        c.fillStyle = k === 0 ? 'rgba(255,210,63,.55)' : 'rgba(10,18,32,.25)'; c.fill();
+        c.lineWidth = 2; c.strokeStyle = cols[k]; c.stroke();
+      }
+      // course du receveur (flèche : 1 seconde de course)
+      if (r.drift && G.phase === 'aim') {
+        const a = proj(r.x, r.dist), b = proj(r.x + r.drift, r.dist);
+        c.setLineDash([5, 4]); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.setLineDash([]);
+        const dir = Math.sign(b.x - a.x); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(b.x + dir * 7, b.y); c.lineTo(b.x - dir * 2, b.y - 5); c.lineTo(b.x - dir * 2, b.y + 5); c.fill();
+      }
+      receiver(c, proj(tg.x, tg.y));
+    }
+    // impacts de la manche
+    G.marks.forEach((m) => { const p = proj(m.x, m.y); dot(c, p, m.who === 'me' ? '#ffffff' : opColor(), m.pts ? 1 : .6); });
+    // visée : ligne pointillée jusqu'au point d'impact sans vent
+    if (G.drag) {
+      const k = aimFrom(G.drag);
+      if (k.p >= .04) {
+        const range = DC.MIN_YDS + k.p * (DC.MAX_YDS - DC.MIN_YDS), lx = range * Math.tan(k.a * Math.PI / 180);
+        c.setLineDash([3, 6]); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2.5; c.beginPath();
+        for (let u = 0; u <= 1.0001; u += .05) { const p = proj(lx * u, range * u, 4 * (2 + range * .22) * u * (1 - u)); if (u === 0) c.moveTo(p.x, p.y); else c.lineTo(p.x, p.y); }
+        c.stroke(); c.setLineDash([]);
+        const q = proj(lx, range); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x - 6, q.y - 4); c.lineTo(q.x + 6, q.y + 4); c.moveTo(q.x + 6, q.y - 4); c.lineTo(q.x - 6, q.y + 4); c.stroke();
+        // jauge de puissance + élastique
+        c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(G.drag.x0, G.drag.y0); c.lineTo(G.drag.x, G.drag.y); c.stroke();
+        const bx = W - 18, bh = H * .38, by = H * .5;
+        c.fillStyle = 'rgba(10,18,32,.6)'; c.fillRect(bx - 5, by, 10, bh);
+        const pg = c.createLinearGradient(0, by + bh, 0, by); pg.addColorStop(0, '#4fd18b'); pg.addColorStop(.6, '#ffd23f'); pg.addColorStop(1, '#e5484d');
+        c.fillStyle = pg; c.fillRect(bx - 5, by + bh * (1 - k.p), 10, bh * k.p);
+        c.font = '800 11px Inter, sans-serif'; c.textAlign = 'right'; c.fillStyle = '#fff'; c.fillText(Math.round(range) + ' ' + DT.yds, bx - 9, by + bh * (1 - k.p) + 4);
+      }
+    }
+    // le ballon (au départ dans les mains du QB, puis en vol avec son ombre)
+    if (G.ball) {
+      const sh = proj(G.ball.x, G.ball.y), p = proj(G.ball.x, G.ball.y, G.ball.h);
+      c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(sh.x, sh.y, 9 * sh.s, 3.5 * sh.s, 0, 0, Math.PI * 2); c.fill();
+      ball(c, p.x, p.y, Math.max(.55, p.s * 1.35), G.ball.who === 'op');
+    } else if (G.phase === 'aim') {
+      const p = proj(0, 0, 1.2); ball(c, p.x, p.y, 1, false);
+    }
+  }
+  const opColor = () => (G.opts.rival && G.opts.rival.color) || '#e5484d';
+  function dot(c, p, col, a) { c.globalAlpha = a; c.fillStyle = col; c.strokeStyle = '#0a1220'; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, Math.max(3, 7 * p.s), 0, Math.PI * 2); c.fill(); c.stroke(); c.globalAlpha = 1; }
+  function ball(c, x, y, s, ghost) {
+    c.save(); c.translate(x, y); c.rotate(-.5); c.scale(s, s);
+    c.fillStyle = ghost ? opColor() : '#7b4223'; c.strokeStyle = '#2a1208'; c.lineWidth = 1.5;
+    c.beginPath(); c.ellipse(0, 0, 13, 8, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.strokeStyle = '#f4f1ea'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-5, 0); c.lineTo(5, 0); for (let i = -3; i <= 3; i += 2) { c.moveTo(i, -2); c.lineTo(i, 2); } c.stroke();
+    c.restore();
+  }
+  // receveur (pixel art) aux couleurs du joueur
+  function receiver(c, p) {
+    const s = Math.max(.5, p.s) * 1.9, col = (G.opts.player && G.opts.player.color) || '#ff6a2b', R = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(p.x + x * s, p.y + y * s, w * s, h * s); };
+    R(-6, -40, 12, 10, '#c9ced6'); R(-5, -39, 10, 8, col);                // casque
+    R(-9, -30, 18, 6, col); R(-7, -24, 14, 10, col); R(-3, -27, 6, 5, '#fff');   // maillot + numéro
+    R(-11, -36, 3, 9, col); R(8, -36, 3, 9, col); R(-11, -38, 3, 3, '#c98e62'); R(8, -38, 3, 3, '#c98e62');   // bras levés
+    R(-6, -14, 12, 6, '#eceef2'); R(-6, -8, 4, 8, '#eceef2'); R(2, -8, 4, 8, '#eceef2'); R(-7, 0, 5, 2, '#0b0b0f'); R(2, 0, 5, 2, '#0b0b0f');
+  }
+
+  /* ---------------------------------------------------------------
+     DUEL DE LA FRISE (contre une star jouée par l'ordinateur)
+     --------------------------------------------------------------- */
+  function skillFor(ctx) {
+    if (ctx.finale) return 0.66;
+    const day = Number(ctx.node && ctx.node.day) || 150;
+    return Math.max(0.3, Math.min(0.62, 0.3 + (300 - day) / 300 * 0.32));
+  }
+  function play(ctx) {
+    const rival = ctx.opponent || {};
+    const seed = 'tl|' + (ctx.seed || Date.now());
+    const rivalInputs = DC.bot(seed, skillFor(ctx), rival.id || rival.name);
+    return open({
+      seed, player: ctx.player, rival, rivalInputs,
+      title: ctx.finale ? ((TC.finale && TC.finale.title) || DT.title) : DT.title,
+      onQuit: () => UI().askAbort && UI().askAbort(),
+    }).then((s) => {
+      if (!s) return null;
+      const margin = s.my - s.opp, up = ctx.stakeUp || 12, down = ctx.stakeDown || 24;
+      const popDelta = s.result === 'win' ? Math.round(up * (0.55 + 0.45 * Math.min(1, margin / 150)))
+        : s.result === 'tie' ? 2 : -Math.round(down * (0.3 + 0.7 * Math.min(1, -margin / 150)));
+      const v = { rival: rival.name || '', my: s.my, opp: s.opp, res: s.result };
+      const R = DT.results[s.result] || ['', ''];
+      return { popDelta, title: fill(R[0], v), narrative: fill(R[1], v), memo: fill(DT.memo, v) };
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     ONGLET DUELS (page Multijoueur) : défis asynchrones
+     --------------------------------------------------------------- */
+  const api = (m, p, b) => window.Auth.theme(m, 'duel/' + p, b);
+  let hubEl = null, hubData = null, busy = false;
+  function myStar() {
+    const c = (window.GameState && GameState.get && GameState.get().candidate) || null;
+    return c ? { id: c.id, name: c.name, img: c.img || null, photo: c.photo || null, color: c.color || null, face: c.face } : { name: DT.you, face: '🏈' };
+  }
+  function ago(t) {
+    const m = Math.round((Date.now() - (t || 0)) / 60000);
+    if (m < 1) return HT.ago.now; if (m < 60) return fill(HT.ago.m, { n: m });
+    const h = Math.round(m / 60); return h < 24 ? fill(HT.ago.h, { n: h }) : fill(HT.ago.d, { n: Math.round(h / 24) });
+  }
+  function ava(p) { const src = portrait(p); return '<i class="dl-hub-ava" style="--c:' + esc((p && p.color) || '#4a6fd6') + '">' + (src ? '<img alt="" src="' + esc(src) + '">' : '🏈') + '</i>'; }
+  function cardHTML(x, kind) {
+    const p = x.p1 || x.rival || {};
+    const sub = kind === 'house' ? '' : (p.pseudo ? fill(HT.by, { p: esc(p.pseudo) }) + ' · ' : '') + esc(ago(x.at));
+    let right;
+    if (kind === 'mine') {
+      right = x.status === 'open' ? '<span class="dl-hub-tag wait">' + HT.waiting + '</span>'
+        : '<span class="dl-hub-tag ' + x.result + '">' + (x.result === 'win' ? HT.won : x.result === 'lose' ? HT.lost : HT.tied) + ' · ' + x.my + '–' + x.opp + '</span>';
+    } else if (x.done) right = '<span class="dl-hub-tag ' + (x.done.result || '') + '">' + HT.played + (x.done.my != null ? ' · ' + x.done.my + '–' + x.done.opp : '') + '</span>';
+    else right = '<button type="button" class="btn-a mini dl-take" data-duel-take="' + esc(x.id) + '">' + HT.take + ' <small>' + fill(HT.reward, { n: x.reward }) + '</small></button>';
+    const name = kind === 'mine' ? (x.rival ? esc(x.rival.name) : esc(myStar().name)) : esc(p.name || '');
+    return '<div class="dl-hub-card">' + ava(kind === 'mine' ? (x.rival || myStar()) : p) + '<div class="dl-hub-txt"><b>' + name + '</b><small>' + sub + '</small></div>' + right + '</div>';
+  }
+  function renderHub() {
+    if (!hubEl) return;
+    const d = hubData;
+    const tro = d ? d.trophies : ((UI().getUser && UI().getUser() && UI().getUser().trophies) || 0);
+    let h = '<div class="mp-chips"><div class="mp-chip"><span class="mp-chip-ico">🏆</span><span id="mp-trophies">' + tro + '</span></div>' +
+      '<button class="mp-chip mp-chip-info" data-duel="how" aria-label="How it works">ℹ️</button></div>' +
+      '<div class="mp-hub dl-hub"><p class="mp-hub-note">' + HT.intro + '</p>' +
+      '<button class="btn btn-primary mp-create-btn" data-duel="create"><span class="btn-label btn-label-center">' + HT.create + '</span></button>' +
+      '<button class="btn mp-bot-btn" data-duel="practice"><span class="btn-label btn-label-center">' + HT.practice + '</span></button>';
+    if (!d) h += '<p class="mp-empty"><span class="spinner spinner-sm"></span></p>';
+    else if (d.error) h += '<p class="mp-empty">' + esc(d.error) + '</p>';
+    else {
+      h += '<div class="mp-lobby-head"><span>' + HT.house + '</span></div><div class="dl-hub-list">' + d.house.map(x => cardHTML(x, 'house')).join('') + '</div>';
+      h += '<div class="mp-lobby-head"><span>' + HT.open + '</span><button class="btn-a mini" data-duel="refresh">' + HT.refresh + '</button></div>' +
+        '<div class="dl-hub-list">' + (d.open.length ? d.open.map(x => cardHTML(x, 'open')).join('') : '<p class="mp-empty">' + HT.empty + '</p>') + '</div>';
+      h += '<div class="mp-lobby-head" id="dl-mine"><span>' + HT.mine + '</span></div>' +
+        '<div class="dl-hub-list">' + (d.mine.length ? d.mine.map(x => cardHTML(x, 'mine')).join('') : '<p class="mp-empty">' + HT.none + '</p>') + '</div>';
+    }
+    h += '</div>';
+    hubEl.innerHTML = h;
+  }
+  async function loadHub() {
+    try { hubData = await api('GET', 'lobby'); }
+    catch (e) { hubData = { error: e.status === 401 ? HT.signIn : e.message }; }
+    renderHub();
+  }
+  function hub(el) {
+    hubEl = el;
+    if (!el.dataset.duelBound) {
+      el.dataset.duelBound = '1';
+      el.addEventListener('click', onHubClick);
+    }
+    renderHub(); loadHub();
+  }
+  async function onHubClick(e) {
+    const b = e.target.closest('[data-duel],[data-duel-take]'); if (!b || busy) return;
+    haptic('light');
+    const a = b.dataset.duel;
+    if (a === 'refresh') { hubData = null; renderHub(); return loadHub(); }
+    if (a === 'how') { UI().toast && UI().toast(HT.how, 7000); return; }
+    if (a === 'practice') {
+      busy = true;
+      const seed = 'practice|' + Date.now(), ids = (window.GAME_DATA && GAME_DATA.candidates || []).filter(c => !c.exclusive);
+      const rival = ids[Math.floor(Math.random() * ids.length)] || null;
+      await open({ seed, player: myStar(), rival, rivalInputs: rival ? DC.bot(seed, 0.5, rival.id) : null, title: HT.practice.replace(/^\S+\s/, ''), nextLabel: DT.done, onQuit: () => finish(null) });
+      busy = false; return;
+    }
+    busy = true;
+    try {
+      if (a === 'create') {
+        const st = await api('POST', 'new', { who: myStar() });
+        const s = await open({ seed: st.seed, player: myStar(), rival: null, title: DT.title, nextLabel: DT.done, onQuit: () => finish(null) });
+        if (s) { await api('POST', 'submit', { id: st.id, inputs: s.inputs, who: myStar() }); UI().toast && UI().toast(HT.posted, 3500); }
+      } else if (b.dataset.duelTake) {
+        const st = await api('POST', 'accept', { id: b.dataset.duelTake });
+        const s = await open({ seed: st.seed, player: myStar(), rival: st.rival, rivalInputs: st.rivalInputs, title: DT.title, nextLabel: DT.done, onQuit: () => finish(null) });
+        // abandon : pas d'envoi, le défi ne peut plus être retenté (une seule tentative)
+        const inputs = s ? s.inputs : null;
+        if (inputs) {
+          const r = await api('POST', 'submit', { id: st.id, inputs, who: myStar() });
+          const u = UI().getUser && UI().getUser(); if (u && typeof r.trophies === 'number') u.trophies = r.trophies;
+          UI().toast && UI().toast(r.result === 'win' ? fill(HT.winToast, { n: r.gain }) : r.result === 'tie' ? HT.tieToast : HT.loseToast, 3200);
+          if (r.result === 'win') setTimeout(() => { const chip = document.getElementById('mp-trophies'); if (chip && UI().rewardBurst) UI().rewardBurst(chip.closest('.mp-chip'), '🏆', 12); }, 400);
+        }
+      }
+    } catch (err) { UI().toast && UI().toast(err.status === 401 ? HT.signIn : err.message, 3200); }
+    busy = false;
+    UI().showScreen && UI().showScreen('multiplayer');
+    hubData = null; renderHub(); loadHub();
+  }
+  function history() {
+    const sw = document.querySelector('[data-screen="multiplayer"] [data-mpsw="debats"]');
+    if (sw) sw.click();
+    setTimeout(() => { const m = document.getElementById('dl-mine'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400);
+  }
+
+  // Textes du briefing (le scénario « sc-debate » décrit un débat, gardé pour les dialogues sans star)
+  function brief(sc) {
+    const rival = (sc && sc.npc && sc.npc.name) || 'your rival';
+    return { description: fill(DT.brief.description, { rival }), playerRole: fill(DT.brief.playerRole, { rival }) };
+  }
+  window.GAME_DUEL = { play, stop, hub, history, open, brief, rounds: DC.THROWS };
+})();

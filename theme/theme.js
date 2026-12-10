@@ -150,7 +150,7 @@
 
     /* ---------- FONCTIONNALITÉS (true / false) ---------- */
     features: {
-      multiplayer: false,    // duels en ligne + clubs : réactivé en phase 5 (duel de lancer)
+      multiplayer: true,     // duels de lancer en ligne (theme/duel.js) + clubs
       map: false,            // carte : réactivée en phase 6 (carte des 50 États)
       quiz: true,            // test « quel personnage est fait pour toi ? » (content.quiz)
       chiffrage: false,      // jeu du jour « Combien ça coûte ? » (page /chiffrage)
@@ -176,6 +176,14 @@
         'https://profootballtalk.nbcsports.com/feed/',
         'https://sports.yahoo.com/nfl/rss/',
       ],
+    },
+
+    /* ---------- Code du jeu ----------
+       Duel de lancer : remplace les face-à-face (frise, finale) et l'onglet Duels du Multijoueur.
+       theme/duel-core.js = règles partagées avec le serveur (theme/server/index.js). */
+    code: {
+      scripts: ['theme/duel-core.js', 'theme/duel.js'],
+      styles: ['theme/duel.css'],
     },
 
     /* ---------- Textes du moteur remplacés ----------
