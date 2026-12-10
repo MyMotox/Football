@@ -5989,6 +5989,12 @@
       showScreen('dialogue'); setSpeaker('npc');
       typeLine(line, () => scheduleChoices([{ label: L("En taxant les superprofits."), delta: 2 }, { label: L("Avec la croissance, évidemment."), delta: 0 }, { label: L("Je ne vous répondrai pas."), delta: -2 }]));
     };
+    // Lance un mini-jeu sans passer par la frise : __mg('poster' | 'twitter' | 'manif' | 'budget' | 'urne' | 'oeufs')
+    window.__mg = (kind) => {
+      dlg = { scenario: { npc: {} }, turn: 0, popDelta: 0, axisDelta: 0, typing: false, awaitingAI: false, history: [], answers: [], kind };
+      const run = { poster: runPosterGame, twitter: runClashGame, manif: runManifGame, budget: runBudgetGame, urne: runUrneGame, oeufs: runOeufsGame }[kind];
+      if (run) run();
+    };
   }
   // Tests en local uniquement (jamais en ligne) : valider des cases et rejouer la séquence.
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__story = {
