@@ -309,7 +309,7 @@
       });
     };
     if (depSvgText) paint(depSvgText);
-    else fetch('/france-departements.svg').then(r => r.text()).then(t => { depSvgText = t; paint(t); })
+    else fetch('/france-departements.svg').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })   // absente (jeu sans carte de France) → « Carte indisponible. ».then(t => { depSvgText = t; paint(t); })
       .catch(() => { holder.appendChild(el('div', { class: 'empty', text: 'Carte indisponible.' })); });
     return wrap;
   }
