@@ -2543,6 +2543,11 @@
     renderBriefTutorial(mb);               // tutoriel animé des gestes
     const moon = $('#brief-moon'); if (moon) moon.hidden = !mb.ai;   // « Propulsé par Moon AI » : seulement si l'IA joue
   }
+  // Le face-à-face de cette case est-il remplacé par le duel du thème (GAME_DUEL) ?
+  function usesThemeDuel(idx, sc) {
+    return miniGameKindFor(idx) === 'debat' && scenarioFormatOf(timeline[idx]) === 'debate' && !!(sc && sc.npc && sc.npc.candidateId)
+      && !!window.GAME_DUEL && typeof window.GAME_DUEL.play === 'function';
+  }
   function fillBriefScenario(sc, dayLabel) {
     const stakes = document.querySelector('.brief-stakes');
     const meta   = document.querySelector('.brief-meta');
@@ -2567,7 +2572,10 @@
     $('#brief-role').textContent = sc.playerRole || '…';
     $('#brief-up').textContent = sc.stakeUp;
     $('#brief-down').textContent = sc.stakeDown;
-    const turnsEl = $('#brief-turns'); if (turnsEl) turnsEl.textContent = scenarioTurns();
+    // Duel du thème : son propre nombre de manches (GAME_DUEL.rounds), pas les tours du dialogue.
+    const duelRounds = usesThemeDuel(activeNodeIndex, sc) && Number(window.GAME_DUEL.rounds) > 0 ? Number(window.GAME_DUEL.rounds) : 0;
+    const turnsEl = $('#brief-turns'); if (turnsEl) turnsEl.textContent = duelRounds || scenarioTurns();
+    if (moon && duelRounds) moon.hidden = true;   // pas de dialogue IA dans le duel
     $('#brief-npc').textContent = sc.npc.name + ' · ' + sc.npc.role;
     $('#brief-audience').textContent = sc.audience || '…';
     renderBriefNpcHero(sc);
@@ -2737,8 +2745,7 @@
     if (mgKind === 'oeufs')    { runOeufsGame(); return; }
     // Duel propre au thème (GAME_DUEL.play, voir THEME.md « Code du jeu ») : remplace le face-à-face
     // contre une star rivale (débats ciblés et finale). Les dialogues avec les figurants restent.
-    if (mgKind === 'debat' && scenarioFormatOf(timeline[activeNodeIndex]) === 'debate' && sc.npc && sc.npc.candidateId
-        && window.GAME_DUEL && typeof window.GAME_DUEL.play === 'function') { runThemeDuel(timeline[activeNodeIndex], sc); return; }
+    if (usesThemeDuel(activeNodeIndex, sc)) { runThemeDuel(timeline[activeNodeIndex], sc); return; }
 
     const playerAvatar = $('#dlg-player-avatar');
     if (candidate.img || candidate.photo || candidate.id === 'custom') {

@@ -10,7 +10,11 @@
    =========================================================== */
 window.GameStreak = (() => {
   const CALM = ['menu', 'timeline', 'mandate', 'map', 'board', 'debate', 'multiplayer', 'leaderboard', 'national'];
-  const DAY_LETTERS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];   // getDay() : 0 = dimanche
+  // Initiale du jour dans la langue du jeu (getDay() : 0 = dimanche ; 4 janv. 1970 = un dimanche).
+  const DAY_LETTERS = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+    const s = (window.I18N && I18N.date) ? I18N.date(Date.UTC(1970, 0, 4 + i, 12), { weekday: 'narrow', timeZone: 'UTC' }) : '';
+    return s || ['D', 'L', 'M', 'M', 'J', 'V', 'S'][i];
+  });
   let state = null;          // dernier état connu (serveur)
   let due = false;           // une activité vient d'avoir lieu → vérifier la série
   let lastCheck = 0, checking = false, playing = false, pollTimer = null;
