@@ -16,6 +16,13 @@ window.CandQuiz = (() => {
     { v: -1, l: L("Plutôt pas d'accord"), c: 'd1' }, { v: -2, l: L("Pas du tout d'accord"), c: 'd2' },
   ];
 
+  // Sous-titre du bouton d'ouverture : nombre réel de questions (≈ 15 s par question).
+  function setMeta() {
+    const el = document.querySelector('.cq-open-txt small');
+    if (el && Q.length) el.textContent = L('Fais le test · {0} questions · {1} min', [Q.length, Math.max(1, Math.round(Q.length / 4))]);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setMeta); else setMeta();
+
   const UI = () => window.GameUI || {};
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let root = null, idx = 0, answers = [];
