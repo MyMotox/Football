@@ -5330,10 +5330,10 @@
     const box = el.querySelector('#mgu-end');
     box.innerHTML = caught
       ? L("<div class=\"mgu-end-ico\">🚨</div><div class=\"mgu-end-t\">Pris la main dans le sac !</div>") +
-        L("<div class=\"mgu-end-s\">L'assesseur t'a vu glisser ") + fmtNum(n) + ' enveloppe' + (n > 1 ? 's' : '') + L(". Urne annulée, gains perdus.</div>") +
+        L("<div class=\"mgu-end-s\">L'assesseur t'a vu glisser {0}. Urne annulée, gains perdus.</div>", [fmtNum(n) + ' ' + W(n > 1 ? '{{bulletins}}' : '{{bulletin}}')]) +
         '<div class="mgu-end-d neg"><s>+' + fmtNum(gain) + '</s> 0 👤</div>'
       : L("<div class=\"mgu-end-ico\">🗳️</div><div class=\"mgu-end-t\">Dépouillement</div>") +
-        '<div class="mgu-end-s"><b class="mgu-count-up">0</b> {{bulletin}}' + (n > 1 ? 's' : '') + L(" glissé") + (n > 1 ? 's' : '') + L(" sans te faire voir.</div>") +
+        L("<div class=\"mgu-end-s\">{0} glissé{1} sans te faire voir.</div>", ['<b class="mgu-count-up">0</b> ' + W(n > 1 ? '{{bulletins}}' : '{{bulletin}}'), n > 1 ? 's' : '']) +
         '<div class="mgu-end-d pos">+<span class="mgu-gain-up">0</span> 👤</div>';
     box.innerHTML += L("<button type=\"button\" class=\"mgm-next\">Voir le résultat →</button>");
     box.querySelector('.mgm-next').addEventListener('click', () => { window.GameHaptics?.light(); finishUrne(); });
@@ -5619,7 +5619,7 @@
     const box = el.querySelector('#mgo-end');
     box.innerHTML = '<div class="mgu-end-ico">' + (n >= 16 ? '🕺' : ok ? '😅' : '🍳') + '</div>' +
       '<div class="mgu-end-t">' + (n >= 16 ? 'Insaisissable !' : ok ? L("Pas mal esquivé") : L("Omelette géante")) + '</div>' +
-      '<div class="mgu-end-s"><b>' + n + L("</b> esquive") + (n > 1 ? 's' : '') + ' sur ' + OEUFS_N + ' lancers.</div>' +
+      L("<div class=\"mgu-end-s\"><b>{0}</b> esquive{1} sur {2} lancers.</div>", [n, n > 1 ? 's' : '', OEUFS_N]) +
       '<div class="mgu-end-d ' + (oeufs.electors >= 0 ? 'pos' : 'neg') + '">' + (oeufs.electors > 0 ? '+' : '') + fmtNum(oeufs.electors) + ' 👤</div>' +
       L("<button type=\"button\" class=\"mgm-next\">Voir le résultat →</button>");
     box.querySelector('.mgm-next').addEventListener('click', () => { window.GameHaptics?.light(); finishOeufs(); });
