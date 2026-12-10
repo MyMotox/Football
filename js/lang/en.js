@@ -406,6 +406,7 @@
     "<p class=\"board-empty\">Tu n'as pas encore publié de proposition. Écris la tienne ci-dessus ! 💡</p>": "<p class=\"board-empty\">You haven't posted any suggestions yet. Write yours above! 💡</p>",
     "<p class=\"board-empty\">Aucune proposition pour l'instant. Sois le premier·e ! 💡</p>": "<p class=\"board-empty\">No suggestions yet. Be the first! 💡</p>",
     "Écris ta proposition.": "Write your suggestion.",
+    "Oups, {{le:debat}} n'a pas pu se lancer.": "Oops, {{the:debat}} couldn't start.",
     "{0} proposition{1} restante{1}": "{0} suggestion{1} left",
     "{0}&nbsp;: <b>{1}</b> ": "{0}: <b>{1}</b> ",
     "✅ Proposition publiée !": "✅ Suggestion posted!",

@@ -102,6 +102,8 @@ window.MP = (() => {
   function stopLobbyPoll() { if (lobbyTimer) { clearInterval(lobbyTimer); lobbyTimer = null; } }
 
   let lastHub = 'debate';   // page d'origine (retour depuis classement / historique / fin de match)
+  // Onglet Débats remplacé par le thème (GAME_DUEL.hub, voir THEME.md « Code du jeu »)
+  const themeHub = () => !!(window.GAME_DUEL && typeof window.GAME_DUEL.hub === 'function');
   function open() {
     lastHub = 'multiplayer';
     stopMatch();
@@ -124,8 +126,10 @@ window.MP = (() => {
       }, 350);
     }
     lastLobbyJson = '';
-    refreshLobby(true);
-    startLobbyPoll();   // le lobby se rafraîchit tout seul (~3 s) → on voit les nouvelles parties
+    if (!themeHub()) {
+      refreshLobby(true);
+      startLobbyPoll();   // le lobby se rafraîchit tout seul (~3 s) → on voit les nouvelles parties
+    }
     window.Clans?.restoreView();   // onglet Débats / Partis mémorisé
     // Plus de bannières de pub : uniquement des interstitiels en fin de mini-jeux.
   }
@@ -1383,7 +1387,7 @@ window.MP = (() => {
     if (a === 'leave')         return leaveMatch();
     if (a === 'hub')           return backToHub();
     if (a === 'leaderboard')   return document.querySelector('[data-clan="board"]')?.click();   // ancien bouton → classement des partis
-    if (a === 'history')       return openHistory();
+    if (a === 'history')       return (themeHub() && typeof window.GAME_DUEL.history === 'function') ? window.GAME_DUEL.history() : openHistory();
     if (a === 'hist-open')     return openHistoryLog(el.dataset.id);
     if (a === 'hist-back')     return openHistory();
     if (a === 'hist-premium')  return UI().openPaywall && UI().openPaywall(-1, 'debate');
