@@ -1,0 +1,75 @@
+/* ===========================================================
+   BIG HEAD FOOTBALL — CARTE DES 50 ÉTATS (theme/map.js)
+   =========================================================== */
+.tm-root { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.tm-root .map-reset .mr-txt strong { font-variant-numeric: tabular-nums; color: #a9cbff; }
+.tm-root .map-reset.mr-soon .mr-txt strong { color: #ff9aa5; }
+
+/* badge d'équipe : deux couleurs en diagonale + abréviation */
+.tm-badge { flex: 0 0 auto; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--c1) 0 58%, var(--c2) 58% 100%); box-shadow: 0 0 0 2px rgba(255,255,255,.18), inset 0 -3px 0 rgba(0,0,0,.25);
+  font: 700 10px 'Silkscreen', monospace; color: #fff; text-shadow: 0 1px 0 #000, 0 0 3px rgba(0,0,0,.8); letter-spacing: .02em; vertical-align: middle; }
+.tm-badge-s { width: 24px; height: 24px; border-radius: 7px; font-size: 8px; }
+
+/* barres sous le minuteur : mon équipe | leader national */
+.tm-bars { display: flex; gap: 8px; margin: 0 var(--pad-screen) 8px; }
+.tm-mine, .tm-lead { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 12px;
+  background: var(--bg-elev); border: 1px solid var(--line-strong); cursor: pointer; font-size: 13px; transition: transform .1s; }
+.tm-mine:active, .tm-lead:active { transform: scale(.98); }
+.tm-mine small, .tm-lead small { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; font-weight: 800; }
+.tm-mine-empty { justify-content: center; background: linear-gradient(180deg, #ff7a2f, #e8551a); border-color: transparent; box-shadow: 0 3px 12px rgba(255,106,43,.35); }
+.tm-mine-pick { font-weight: 900; color: #fff; }
+.tm-lead, .tm-mine:not(.tm-mine-empty) { flex-direction: column; align-items: flex-start; gap: 2px; }
+.tm-lead-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
+.tm-lead-row b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-lead-row span:last-child { margin-left: auto; font-size: 11px; color: var(--text-dim); white-space: nowrap; font-weight: 700; }
+.tm-lead-empty { font-size: 12px; color: var(--text-dim); font-style: italic; line-height: 1.25; }
+
+/* fenêtres */
+.tm-modal { z-index: 3000; }
+.tm-card { max-height: min(82vh, 640px); overflow-y: auto; overscroll-behavior: contain; text-align: left; }
+.tm-card .modal-title { text-align: center; padding: 0 24px; }
+.tm-sub { font-size: 13px; color: var(--text-dim); text-align: center; margin: 4px 0 12px; line-height: 1.4; }
+.tm-sub strong { color: var(--text); }
+.tm-code { font: 700 12px 'Silkscreen', monospace; color: var(--text-dim); vertical-align: middle; }
+
+/* choix de l'équipe */
+.tm-teams { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.tm-team { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 12px; text-align: left; cursor: pointer;
+  background: var(--bg-card); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 14px; font-weight: 800; transition: transform .1s; }
+.tm-team:active { transform: scale(.98); }
+.tm-team.on { border-color: #ff6a2b; box-shadow: 0 0 0 2px rgba(255,106,43,.35); }
+.tm-team-name { display: flex; flex-direction: column; min-width: 0; }
+.tm-team-name small { font-size: 11px; color: #ffd23f; font-weight: 700; }
+
+/* classement */
+.tm-champ { text-align: center; font-size: 13px; color: var(--text-dim); margin: 2px 0 10px; }
+.tm-champ strong { color: #ffd23f; }
+.tm-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.tm-tab { flex: 1 1 0; padding: 7px 0; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg-card); color: var(--text-dim); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.tm-tab.on { background: #ff6a2b; color: #fff; border-color: transparent; }
+.tm-list { display: flex; flex-direction: column; gap: 5px; }
+.tm-list[hidden] { display: none; }
+.tm-row, .tm-srow { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 11px; background: var(--bg-card); border: 1px solid var(--line); font-size: 13px; }
+.tm-row-me { border-color: #ff6a2b; }
+.tm-rank { width: 20px; text-align: center; font: 700 12px 'Silkscreen', monospace; color: var(--text-dim); }
+.tm-row-name, .tm-sname { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+.tm-row-v { font-size: 12px; color: var(--text-dim); font-weight: 700; white-space: nowrap; }
+.tm-srow { width: 100%; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.tm-scode { width: 26px; font: 700 11px 'Silkscreen', monospace; color: var(--text-dim); }
+.tm-sfree { width: 24px; text-align: center; color: var(--text-dim); }
+
+/* État : soutien par équipe + bouton */
+.tm-homes { text-align: center; font-size: 12px; color: var(--text-dim); margin: 2px 0 10px; }
+.tm-homes .tm-badge-s { width: 18px; height: 18px; border-radius: 5px; font-size: 6px; vertical-align: middle; margin: -2px 1px 0; }
+.tm-bars-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.tm-bar { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.tm-bar-me .tm-bar-name { color: #ffb48a; }
+.tm-bar-name { width: 82px; flex: 0 0 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+.tm-bar-track { flex: 1 1 auto; height: 10px; border-radius: 5px; background: rgba(255,255,255,.08); overflow: hidden; }
+.tm-bar-track i { display: block; height: 100%; border-radius: 5px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); transition: width .3s ease; }
+.tm-bar-v { width: 44px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 12px; }
+.tm-nofans { text-align: center; color: var(--text-dim); font-style: italic; font-size: 13px; margin: 6px 0 4px; }
+.tm-bonus { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 8px; background: rgba(255,210,63,.16); color: #ffd23f; font-weight: 900; font-size: 12px; white-space: nowrap; }
+.tm-steps { margin-bottom: 10px; }
+.tm-rally { width: 100%; }

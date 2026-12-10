@@ -1,5 +1,6 @@
 /* ===========================================================
    BIG HEAD FOOTBALL — DÉFIS DE LANCER ASYNCHRONES (serveur, /api/theme/duel/*)
+   (la carte des 50 États est dans map.js, branchée en bas de ce fichier)
    Monté par lib/handler.js (voir THEME.md « Code du jeu »). Jamais publié.
 
    Déroulé : A lance un défi (graine tirée par le serveur), joue ses 5 lancers, envoie ses gestes.
@@ -214,4 +215,16 @@ module.exports = function createDuels(d) {
   }
 
   return { handle };
+};
+
+// Routes du jeu : défis de lancer (ci-dessus) + carte des 50 États (map.js)
+const createDuels = module.exports;
+module.exports = function createThemeServer(deps) {
+  const parts = [createDuels(deps), require('./map.js')(deps)];
+  return {
+    async handle(req, res, url) {
+      for (const p of parts) if (await p.handle(req, res, url)) return true;
+      return false;
+    },
+  };
 };

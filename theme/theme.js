@@ -151,7 +151,7 @@
     /* ---------- FONCTIONNALITÉS (true / false) ---------- */
     features: {
       multiplayer: true,     // duels de lancer en ligne (theme/duel.js) + clubs
-      map: false,            // carte : réactivée en phase 6 (carte des 50 États)
+      map: true,             // carte des 50 États (theme/map.js → GAME_MAP)
       quiz: true,            // test « quel personnage est fait pour toi ? » (content.quiz)
       chiffrage: false,      // jeu du jour « Combien ça coûte ? » (page /chiffrage)
       story: true,           // séquences entre deux cases (content.story)
@@ -182,8 +182,8 @@
        Duel de lancer : remplace les face-à-face (frise, finale) et l'onglet Duels du Multijoueur.
        theme/duel-core.js = règles partagées avec le serveur (theme/server/index.js). */
     code: {
-      scripts: ['theme/duel-core.js', 'theme/duel.js'],
-      styles: ['theme/duel.css'],
+      scripts: ['theme/duel-core.js', 'theme/duel.js', 'theme/map.js'],
+      styles: ['theme/duel.css', 'theme/map.css'],
     },
 
     /* ---------- Textes du moteur remplacés ----------
@@ -252,6 +252,15 @@
       // Écran de résultat
       "L'opinion vous suit": "The fans are with you",
       "L'opinion s'éloigne": "The fans are drifting away",
+      // Carte des 50 États
+      "<b>La carte de France</b> 🇫🇷<br>C'est là que tu dépenses {{tes:bulletins}}. Touche « Carte » !": "<b>The Fan Map</b> 🇺🇸<br>This is where you spend {{your:bulletins}}. Tap “Map”!",
+      "<b>Touche un département</b> pour y voter 🗳️ : il prend la couleur {{du:candidat}} en tête. La carte est partagée par tous les joueurs !": "<b>Tap a state</b> to rally fans for your team 🏈: it takes the color of the team with the most support. The map is shared by all players!",
+      "<b>Chaque lundi, la carte repart à zéro</b> ⏳<br>{{Le:candidat}} qui gagne le plus de départements remporte la semaine. Indique ton département 🏠 : on te préviendra si {{ton:candidat}} s'y fait détrôner.": "<b>Every Monday, the map resets</b> ⏳<br>The team holding the most states wins the week, and every fan who rallied for it gets bonus {{bulletins}}.",
+      "🗺️ : chaque {{bulletin}} donne une voix à {{un:candidat}} dans un département.": "🗺️: each {{bulletin}} rallies fans for your team in a state.",
+      "couleur {{du:candidat}} en tête": "color of the team with the most support",
+      ". Fais gagner ton favori !": ". Help your team win!",
+      "{{Les:bulletins}} servent à <strong>voter sur la carte de France</strong> 🗺️ et à <strong>colorer les départements</strong> pour faire <strong>gagner {{ton:candidat}} favori</strong>&nbsp;!": "{{Bulletins}} are used to <strong>rally fans on the map</strong> 🗺️ and <strong>paint the states</strong> in <strong>your team’s colors</strong>!",
+      "<span>🗺️</span><span><strong>Ton département</strong> : sois prévenu·e si {{ton:candidat}} s'y fait détrôner.</span>": "<span>🏈</span><span><strong>Duels</strong>: get notified when someone takes on your challenge.</span>",
     },
   };
 });
