@@ -464,7 +464,7 @@
     if (name === 'timeline') { setTimeout(() => loadMyRank(false), 800); renderTimeline(); refreshInboxDot(); refreshQuestDot(); refreshTicker(); }
     if (name === 'menu') refreshMenu();
     if (name === 'auth') refreshAntiBotToken().catch(() => {});
-    if (name !== 'map') stopMapTimer();
+    if (name !== 'map') { stopMapTimer(); try { window.GAME_MAP?.close?.(); } catch (_) {} }
     try { window.GameStreak?.onScreen?.(name); } catch (_) {}
   }
 
@@ -7376,7 +7376,14 @@
   let mapLoaded = false, mapData = {}, curDep = null, mapDragged = false;
 
   let mapWeek = null, mapLast = null, mapTimer = null, homePendingDep = null;
-  async function openMap() {
+  // Carte propre au thème (window.GAME_MAP, voir THEME.md « Code du jeu ») : remplace la carte de France.
+  const themeMap = () => !!(window.GAME_MAP && typeof window.GAME_MAP.open === 'function');
+  async function openMap(area) {
+    if (themeMap()) {
+      showScreen('map'); renderBallots();
+      try { await window.GAME_MAP.open(document.querySelector('[data-screen="map"]'), { area: area || null }); } catch (e) { console.warn('[GAME_MAP]', e); }
+      return;
+    }
     showScreen('map');
     renderBallots();
     // (plus de bannière pub sur la carte : réservée aux débats multijoueur)
@@ -7399,6 +7406,7 @@
   }
   // Depuis une notification : ouvre la carte, puis le département visé.
   async function openMapAt(dep) {
+    if (themeMap()) return openMap(dep);
     await openMap();
     if (dep) { const p = $('#map-canvas') && $('#map-canvas').querySelector(`path.dep[data-code="${dep}"]`); openDepVote(dep, p ? p.getAttribute('data-nom') : depNameOf(dep)); }
   }
