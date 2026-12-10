@@ -5,7 +5,8 @@
    Voir THEME.md § « Habillage ».
 
    window.GAME_SKIN = {
-     hq: { garage(c, o, kit) {…}, permanence…, qg…, soiree…, elysee… },   // décors de l'accueil (js/hq.js)
+     hq: { garage(c, o, kit) {…}, permanence…, qg…, soiree…, elysee…, vide… },   // décors de l'accueil (js/hq.js)
+           body(female, col, raised, kit) {…},   // le personnage : renvoie '<svg class="hq-body" viewBox="0 -10 24 40">…</svg>'
      timeline: { colors: { roofRed: '#…', … } },                          // couleurs du décor de la frise (js/tlscenery.js)
      minigames: {
        poster: { sceneHTML, paperHTML(cand, slogan, isOwn, kit), bg: [] },
