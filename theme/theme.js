@@ -177,5 +177,73 @@
         'https://sports.yahoo.com/nfl/rss/',
       ],
     },
+
+    /* ---------- Textes du moteur remplacés ----------
+       Clé = texte source exact du moteur (français, tel qu'il est passé à L()) ; valeur = texte du jeu.
+       Prioritaire sur js/lang/en.js. Sert surtout aux mini-jeux, dont le moteur parle d'élections. */
+    texts: {
+      // Card Rip
+      "Votez pour moi": "Big Head Energy",
+      "<div class=\"mgp-tag mgp-tag-own\">TON AFFICHE</div>": "<div class=\"mgp-tag mgp-tag-own\">YOUR CARD</div>",
+      "✓ COLLÉE": "✓ SAVED",
+      "<div class=\"mgp-top\"><button class=\"mg-quit\" type=\"button\" aria-label=\"Quitter\">‹</button><div class=\"mgp-time\">⏱️ <span class=\"mgp-time-num\">30</span>s</div><div class=\"mgp-timer\"><i class=\"mgp-timer-fill\"></i></div><div class=\"mgp-score\">👤 <span class=\"mgp-score-num\">0</span></div></div><div class=\"mgp-stage\">{0}</div><div class=\"mgp-hint\"><span>↖️↗️ Arrache les adversaires</span><span>➡️ Garde les tiens</span></div><div class=\"mgp-countdown\" hidden><span class=\"mgp-cd-num\"></span><span class=\"mgp-cd-sub\">Prêt…</span></div>": "<div class=\"mgp-top\"><button class=\"mg-quit\" type=\"button\" aria-label=\"Quit\">‹</button><div class=\"mgp-time\">⏱️ <span class=\"mgp-time-num\">30</span>s</div><div class=\"mgp-timer\"><i class=\"mgp-timer-fill\"></i></div><div class=\"mgp-score\">👤 <span class=\"mgp-score-num\">0</span></div></div><div class=\"mgp-stage\">{0}</div><div class=\"mgp-hint\"><span>↖️↗️ Rip your rivals' cards</span><span>➡️ Keep yours</span></div><div class=\"mgp-countdown\" hidden><span class=\"mgp-cd-num\"></span><span class=\"mgp-cd-sub\">Ready…</span></div>",
+      // Halftime Speech (lignes de secours, sans IA)
+      "Chers amis, ce soir nous écrivons une nouvelle page de notre histoire.": "Listen up! Thirty minutes. That's all that stands between us and history.",
+      "Bonsoir à toutes et à tous, merci d'être venus si nombreux ce soir.": "Okay guys… good first half. Well, okay first half. Let's keep going.",
+      "On m'a dit qu'il y aurait un buffet, alors faisons vite !": "Honestly? I'd rather be at the buffet. Let's make this quick.",
+      "Alors le jour J, levez-vous, venez nombreux, et rendons à cette ville sa fierté !": "So we go out there, we hit harder, and we take this game back. TOGETHER!",
+      "Voilà, en gros, c'est à peu près tout ce que je voulais dire.": "So yeah… that's about it. Go… play football, I guess.",
+      "Et si je perds, promis, je pars vivre à l'étranger !": "And if we lose, hey, at least the hot dogs were good!",
+      "Car notre projet, c'est le talent récompensé et un public qui vibre à chaque instant.": "They blitz every down: one quick pass and we're gone. We've got this!",
+      "Il faut, comment dire, faire des choses, plein de choses, vous voyez l'idée.": "We need to, like, run the plays better. All the plays. You get the idea.",
+      "Je propose des billets gratuits ET des cachets doublés, c'est mathématique !": "New plan: trick play on every single down. It's simple math!",
+      "La salle applaudit… ou lance des tomates": "The locker room roars… or throws towels",
+      // Hot Take Desk
+      "le prix du pain": "the overtime rules",
+      "<div class=\"mgm-top\"><button class=\"mg-quit\" type=\"button\" aria-label=\"Quitter\">‹</button><div class=\"mgm-brand\">✊ La manif</div><div class=\"mgm-round\">Tour <span class=\"mgm-round-num\">1</span>/{0}</div><div class=\"mgm-score\">👤 <span class=\"mgm-score-num\">0</span></div></div><div class=\"mgm-stage\" id=\"mgm-stage\"></div>": "<div class=\"mgm-top\"><button class=\"mg-quit\" type=\"button\" aria-label=\"Quit\">‹</button><div class=\"mgm-brand\">🔥 Hot Take Desk</div><div class=\"mgm-round\">Round <span class=\"mgm-round-num\">1</span>/{0}</div><div class=\"mgm-score\">👤 <span class=\"mgm-score-num\">0</span></div></div><div class=\"mgm-stage\" id=\"mgm-stage\"></div>",
+      "<div class=\"mgm-loading\"><div class=\"mgm-loading-ico\">📣</div>Les syndicats préparent le cortège…</div>": "<div class=\"mgm-loading\"><div class=\"mgm-loading-ico\">📣</div>The producers are picking today's hot takes…</div>",
+      "<div class=\"mgm-cause\"><div class=\"mgm-cause-kicker\">📣 Appel à manifester</div><div class=\"mgm-cause-text\">«&nbsp;{0}&nbsp;»</div><div class=\"mgm-cause-q\">Tu défiles pour ou contre&nbsp;?</div><div class=\"mgm-sides\"><button type=\"button\" class=\"mgm-side pour\" data-side=\"pour\"><span>✊</span>POUR</button><button type=\"button\" class=\"mgm-side contre\" data-side=\"contre\"><span>✋</span>CONTRE</button></div></div>": "<div class=\"mgm-cause\"><div class=\"mgm-cause-kicker\">🔥 Today's hot take</div><div class=\"mgm-cause-text\">“&nbsp;{0}&nbsp;”</div><div class=\"mgm-cause-q\">Are you for or against?</div><div class=\"mgm-sides\"><button type=\"button\" class=\"mgm-side pour\" data-side=\"pour\"><span>✊</span>FOR</button><button type=\"button\" class=\"mgm-side contre\" data-side=\"contre\"><span>✋</span>AGAINST</button></div></div>",
+      "\" placeholder=\"Écris ton slogan…\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\"></textarea>": "\" placeholder=\"Write your take…\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\"></textarea>",
+      "<div class=\"mgm-palette-label\">Autocollants <small>(2 max · glisse-les sur le carton)</small></div>": "<div class=\"mgm-palette-label\">Stickers <small>(2 max · drag them onto the card)</small></div>",
+      "</span><button type=\"button\" class=\"mgm-send\" id=\"mgm-send\">Brandir ! 📢</button></div>": "</span><button type=\"button\" class=\"mgm-send\" id=\"mgm-send\">On air! 🎙️</button></div>",
+      "Un panneau vide ?!": "A blank card?!",
+      "Brandir un carton vierge, c'est audacieux… mais personne n'a compris.": "Holding up a blank card on live TV is bold… but nobody got it.",
+      "On lâche rien !": "Facts!",
+      "Le cortège reprend ton slogan en chœur.": "The studio crowd chants your take.",
+      "Tous ensemble !": "Say it louder!",
+      "Hors sujet !": "Cold take!",
+      "Dégage !": "Change the channel!",
+      " manifestants selon les organisateurs · ": " viewers according to HTN · ",
+      " selon la police</div>": " according to the ratings people</div>",
+      "Manif suivante →": "Next take →",
+      "Écris ton slogan sur la pancarte": "Write your take on the desk card",
+      // Under the Cap
+      "BUDGET BOUCLÉ": "UNDER THE CAP",
+      "<div class=\"mgb-res-kicker\">BILAN DU BUDGET</div>": "<div class=\"mgb-res-kicker\">CAP REPORT</div>",
+      "Valider le budget ✓": "Lock in the moves ✓",
+      "<div class=\"mgb-g-sub\">Objectif : passer sous <b>3 %</b></div>": "<div class=\"mgb-g-sub\">Goal: less than <b>3%</b> over the cap</div>",
+      "On te demande de trouver des économies": "You're over the cap: find savings",
+      "Coche des mesures pour les trouver": "Check off moves to find them",
+      "Termine avec une dette sous 3 %": "Finish less than 3% over the cap",
+      // Air Pressure
+      "<div class=\"mgu-table\"><div class=\"mgu-sheet\"></div><div class=\"mgu-pen\"></div><span class=\"mgu-tag\">ASSESSEUR</span></div>": "<div class=\"mgu-table\"><div class=\"mgu-sheet\"></div><div class=\"mgu-pen\"></div><span class=\"mgu-tag\">REF</span></div>",
+      "<button class=\"mgu-env\" id=\"mgu-env\" type=\"button\" aria-label=\"Glisser {{le:bulletin}} dans l'urne\">": "<button class=\"mgu-env\" id=\"mgu-env\" type=\"button\" aria-label=\"Let some air out of {{the:bulletin}}\">",
+      "<span class=\"mgu-env-k\">{{ELECTIONS}} ANTICIPÉES</span><span class=\"mgu-env-name\" id=\"mgu-env-name\"></span><span class=\"mgu-env-flag\"></span>": "<span class=\"mgu-env-k\">OFFICIAL GAME BALL</span><span class=\"mgu-env-name\" id=\"mgu-env-name\"></span><span class=\"mgu-env-flag\"></span>",
+      "<div class=\"mgu-hint\">👆 Tape {{le:bulletin}} à toute vitesse… mais jamais quand il regarde !</div>": "<div class=\"mgu-hint\">👆 Tap {{the:bulletin}} to let the air out… but never while he's looking!</div>",
+      "A voté !": "Pssst…",
+      "MONSIEUR ! Qu'est-ce que vous faites ?!": "HEY! What are you doing with that needle?!",
+      "<div class=\"mgu-end-s\">L'assesseur t'a vu glisser {0}. Urne annulée, gains perdus.</div>": "<div class=\"mgu-end-s\">The ref saw you deflate {0}. Game balls confiscated, winnings lost.</div>",
+      "<div class=\"mgu-end-ico\">🗳️</div><div class=\"mgu-end-t\">Dépouillement</div>": "<div class=\"mgu-end-ico\">🏈</div><div class=\"mgu-end-t\">Ball check</div>",
+      "<div class=\"mgu-end-s\">{0} glissé{1} sans te faire voir.</div>": "<div class=\"mgu-end-s\">{0} deflated without getting caught.</div>",
+      "Tape {{le:bulletin}} pour le glisser dans l'urne": "Tap {{the:bulletin}} to let the air out",
+      // Pocket Escape
+      "Écarte-toi !": "Sidestep!",
+      "Pas mal esquivé": "Nice footwork",
+      "Omelette géante": "Total pancake",
+      "<div class=\"mgu-end-s\"><b>{0}</b> esquive{1} sur {2} lancers.</div>": "<div class=\"mgu-end-s\"><b>{0}</b> dodge{1} out of {2} rushers.</div>",
+      // Écran de résultat
+      "L'opinion vous suit": "The fans are with you",
+      "L'opinion s'éloigne": "The fans are drifting away",
+    },
   };
 });

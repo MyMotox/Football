@@ -1,4 +1,124 @@
 /* ===========================================================
-   THÈME — HABILLAGE CSS (facultatif), chargé après css/styles.css.
-   Pour restyler les décors remplacés dans theme/skin.js.
+   BIG HEAD FOOTBALL — HABILLAGE CSS (chargé après css/styles.css)
+   Styles des décors remplacés dans theme/skin.js.
    =========================================================== */
+
+/* ---------- Card Rip : boutique de cartes ---------- */
+.mgp-wall.bhf-shop {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0) 0 60%, rgba(0,0,0,.35) 100%),
+    linear-gradient(180deg, #2a3350 0%, #222a43 100%);
+}
+.bhf-shelf { position: absolute; left: -2%; right: -2%; height: 17%; border-bottom: 5px solid #6b4a2b; box-shadow: 0 6px 10px rgba(0,0,0,.35);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 4px, rgba(0,0,0,.35) 4px 6px),
+    repeating-linear-gradient(90deg, #b22234 0 26px, #f4f6fb 26px 44px, #1f4fa8 44px 70px, #ffd23f 70px 90px, #1b7a43 90px 116px, #ff6a2b 116px 136px);
+  background-position: 0 100%; background-size: auto 78%; background-repeat: repeat-x; }
+.bhf-shelf.s1 { top: 6%; }
+.bhf-shelf.s2 { top: 30%; background-position: 40px 100%; }
+.bhf-neon { position: absolute; top: 52%; left: 6%; transform: rotate(-4deg); font: 700 13px 'Silkscreen', monospace; letter-spacing: .08em; font-style: normal;
+  color: #fff; padding: 4px 8px; border: 2px solid #ff6a2b; border-radius: 6px;
+  text-shadow: 0 0 6px #ff6a2b, 0 0 14px #ff6a2b; box-shadow: 0 0 10px rgba(255,106,43,.7), inset 0 0 8px rgba(255,106,43,.5);
+  animation: mgpFlicker 5s steps(1) infinite; }
+.mgp-pavement.bhf-counter { height: 14%;
+  background: linear-gradient(180deg, rgba(190,225,255,.35) 0 10%, rgba(255,255,255,.06) 10% 55%, rgba(0,0,0,.25) 55%), linear-gradient(180deg, #4a5468, #2a303d);
+  box-shadow: inset 0 3px 0 #b9d8f0; }
+/* tapis de jeu (à la place du panneau) */
+.mgp-board.bhf-mat { border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.08) 0 30%, transparent 31%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #1f6b3f, #154d2d);
+  box-shadow: inset 0 0 0 5px #0f3a21, inset 0 0 0 7px #d9b45a, 0 18px 36px rgba(0,0,0,.55); }
+.mgp-board.bhf-mat::before, .mgp-board.bhf-mat::after { display: none; }
+.mg-poster.low .mgp-board.bhf-mat { animation: bhfMatLow .6s ease-in-out infinite; }
+@keyframes bhfMatLow { 50% { box-shadow: inset 0 0 0 5px #0f3a21, inset 0 0 0 7px #ff6b6b, 0 0 30px rgba(255,80,80,.45), 0 18px 36px rgba(0,0,0,.55); } }
+.bhf-mat .mgp-plate { color: #0a1220; border-color: #d9b45a; background: #fff3c4; }
+.bhf-mat .mgp-plate b { color: #b22234; }
+
+/* la carte à collectionner (cadre doré, coins arrondis, reflet holographique) */
+.mgp-paper.bhf-card { border-radius: 12px; clip-path: none;
+  background: linear-gradient(135deg, #f8e58c 0%, #c9a227 28%, #fff4bd 48%, #b8901c 70%, #f3d977 100%);
+  box-shadow: 0 14px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(0,0,0,.25); }
+.mgp-paper.bhf-card::before { display: none; }
+.bhf-card-in { position: absolute; inset: 7px; border-radius: 7px; overflow: hidden; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(0,0,0,.28)), var(--pbg, #1f4fa8);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
+.bhf-card-in .mgp-face { flex: 0 0 56%;
+  background: radial-gradient(circle at 50% 38%, rgba(255,255,255,.42), rgba(255,255,255,0) 70%), repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 6px, transparent 6px 12px); }
+.bhf-card-top { position: absolute; top: 6px; left: 7px; right: 7px; z-index: 3; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.bhf-card-top b { font: 700 10px 'Silkscreen', monospace; color: #0a1220; background: #ffd23f; padding: 2px 5px; border-radius: 4px; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.bhf-card-top span { font: 900 11px Inter, sans-serif; letter-spacing: .08em; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.bhf-card .mgp-band { transform: none; margin: 0 8px; border-radius: 4px; padding: 6px 8px 5px; background: #0a1220; color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,210,63,.6); }
+.bhf-card .mgp-name, .bhf-card .mgp-party { transform: none; }
+.bhf-card .mgp-party { color: #ffd23f; filter: none; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bhf-card .mgp-slogan { margin: 8px 10px 0; font-size: 13px; }
+.bhf-card .mgp-foot { bottom: 7px; font-size: 8px; letter-spacing: .14em; }
+.bhf-holo { position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: 12px; mix-blend-mode: overlay; opacity: .5;
+  background: linear-gradient(125deg, transparent 20%, rgba(255,0,170,.35) 35%, rgba(0,220,255,.35) 48%, rgba(255,240,0,.35) 60%, transparent 75%); }
+.mgp-card.own .mgp-paper.bhf-card { box-shadow: 0 14px 30px rgba(0,0,0,.5), 0 0 0 3px #fff, 0 0 0 6px #ffd23f, 0 0 24px rgba(255,210,63,.6); }
+
+/* ---------- Air Pressure : salle du matériel ---------- */
+.mg-urne .mgu-wall {
+  background:
+    linear-gradient(180deg, transparent 0 78%, #3a4150 78% 82%, #2c323e 82% 100%),
+    repeating-linear-gradient(90deg, #8b97a8 0 34px, #7d899a 34px 36px),
+    #8b97a8; }
+.mg-urne .mgu-banner { background: #0a1220; box-shadow: 0 3px 0 #ff6a2b; }
+.mg-urne .mgu-poster.p1 { border-top-color: #ff6a2b; }
+.mg-urne .mgu-poster.p2 { border-top-color: #b22234; }
+/* râtelier à ballons (à la place de l'isoloir) */
+.bhf-rack { position: absolute; left: 3%; top: 16%; width: 21%; height: 64%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 3px; padding: 4px;
+  border: 3px solid #2c323e; border-radius: 4px; background: rgba(20,24,32,.55); }
+.bhf-rack i { border-radius: 50%; background: radial-gradient(ellipse at 40% 35%, #9a5a2e 0 30%, #6e3a1a 70%);
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.3); position: relative; }
+.bhf-rack i::after { content: ''; position: absolute; left: 30%; right: 30%; top: 46%; height: 2px; background: #f4f1ea; border-radius: 1px; }
+.mg-urne .mgu-floor { background: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.5px) 0 0 / 9px 9px, linear-gradient(180deg, #3d4350, #2a2f3a); }
+/* établi : pompe et manomètre */
+.mgu-table.bhf-bench { background: linear-gradient(180deg, #a77a4a 0%, #8a6038 55%, #6e4a2a 100%); }
+.mgu-table.bhf-bench::after { background: repeating-linear-gradient(90deg, #5a3c22 0 6px, #6e4a2a 6px 12px); }
+.bhf-pump { position: absolute; left: 12%; top: -70%; width: 10px; height: 150%; border-radius: 3px; background: linear-gradient(90deg, #c9ced6, #8a919c); }
+.bhf-pump::before { content: ''; position: absolute; left: -9px; top: -4px; width: 28px; height: 6px; border-radius: 3px; background: #1b1b1f; }
+.bhf-pump::after { content: ''; position: absolute; left: -6px; bottom: -2px; width: 22px; height: 6px; border-radius: 2px; background: #1b1b1f; }
+.bhf-gauge { position: absolute; left: 30%; top: -40%; width: 26px; height: 26px; border-radius: 50%; background: #f4f6fb; border: 3px solid #2c323e; box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+.bhf-gauge i { position: absolute; left: 50%; bottom: 50%; width: 2px; height: 9px; margin-left: -1px; background: #b22234; transform-origin: 50% 100%; transform: rotate(-40deg); animation: bhfNeedle 3s ease-in-out infinite; }
+@keyframes bhfNeedle { 50% { transform: rotate(30deg); } }
+.mg-urne .mgu-tag { background: #1b1b1f; }
+/* le ballon à dégonfler (tapé) et ceux qui partent dans le bac */
+.mg-urne .mgu-env, .mg-urne .mgu-fly { border: 2px solid #3d1f0d; border-radius: 50%; color: #fff;
+  background: radial-gradient(ellipse at 38% 30%, #a8622f 0%, #7b4223 45%, #5a2f17 100%); }
+.mg-urne .mgu-env { box-shadow: 0 10px 18px rgba(0,0,0,.35); animation-name: bhfBallPulse; }
+@keyframes bhfBallPulse { 0%, 100% { transform: scale(1); box-shadow: 0 10px 18px rgba(0,0,0,.35), 0 0 0 0 rgba(255,210,63,0); } 50% { transform: scale(1.06); box-shadow: 0 12px 22px rgba(0,0,0,.4), 0 0 0 8px rgba(255,210,63,.45); } }
+.mg-urne .mgu-env-k { color: rgba(255,255,255,.75); }
+.mg-urne .mgu-env-name { color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.5); max-width: 86%; }
+.mg-urne .mgu-env-flag { width: 40px; height: 6px; border-radius: 1px; box-shadow: none;
+  background: repeating-linear-gradient(90deg, #f4f1ea 0 3px, transparent 3px 7px), linear-gradient(#f4f1ea, #f4f1ea) 0 50% / 100% 2px no-repeat; }
+.mg-urne .mgu-fly { animation-name: bhfDeflate; }
+@keyframes bhfDeflate {
+  0%   { transform: translateY(0) rotate(0) scale(1, 1); }
+  24%  { transform: translateY(-26px) rotate(var(--r)) scale(1.02, .8); }
+  52%  { transform: translateY(24px) rotate(0) scale(.82, .55); box-shadow: 0 3px 6px rgba(0,0,0,.15); }
+  100% { transform: translateY(124px) rotate(0) scale(.8, .45); box-shadow: none; } }
+.mg-urne .mgu-avote { background: #ff6a2b; box-shadow: 0 3px 0 #a33c12; }
+/* bac à ballons dégonflés (filet sur cadre métallique) */
+.mg-urne .mgu-urn { border: 6px solid #2c323e; border-radius: 8px;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 2px, transparent 2px 10px), repeating-linear-gradient(-45deg, rgba(255,255,255,.16) 0 2px, transparent 2px 10px), rgba(20,24,32,.55);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.2), 0 12px 20px rgba(0,0,0,.3); }
+.mg-urne .mgu-slot { background: #0b0d12; }
+.mg-urne .mgu-fill { background: radial-gradient(ellipse 16px 9px at 50% 50%, #8a4a24 0 70%, #5a2f17 72% 85%, transparent 88%) 0 0 / 34px 18px, radial-gradient(ellipse 16px 9px at 50% 50%, #7b4223 0 70%, #4a2511 72% 85%, transparent 88%) 17px 9px / 34px 18px, #3d2312; }
+.bhf-bin-tag { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 2; font: 700 8px 'Silkscreen', monospace; letter-spacing: .08em; color: #ffd23f; background: rgba(10,18,32,.75); padding: 1px 5px; border-radius: 3px; }
+.mg-urne .mgu-counter { color: #ffd23f; box-shadow: inset 0 0 6px rgba(255,210,63,.35); }
+
+/* ---------- Pocket Escape : stade de nuit ---------- */
+.bhf-proj { display: block; width: 44px; height: auto; }
+.mgo-proj.lineman, .mgo-proj.linebacker, .mgo-proj.mascot { width: 46px; height: 46px; }
+.mgo-splat.lineman, .mgo-splat.linebacker { width: 44%; border-radius: 40% 60% 46% 54% / 50% 42% 58% 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(70,140,60,.85) 0 26%, rgba(90,160,70,.55) 40%, rgba(110,80,40,.35) 55%, transparent 64%); }
+.mgo-splat.mascot { width: 52%; background: radial-gradient(circle, rgba(201,122,43,.9) 0 26%, rgba(242,210,166,.6) 44%, transparent 66%); }
+/* plaque du nom à la place du pupitre */
+.mg-oeufs .mgo-podium { top: calc(44% + 24%); width: auto; max-width: none; }
+.mg-oeufs .mgo-podium-top { display: none; }
+.mg-oeufs .mgo-podium-body { height: auto; margin: 0; padding: 4px 12px; clip-path: none; border-radius: 6px; background: #0a1220; border: 2px solid #ff6a2b; box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+.mg-oeufs .mgo-podium-body i { display: none; }
+.mg-oeufs .mgo-podium-body span { margin: 0; color: #fff; white-space: nowrap; }
+.mg-oeufs .mgo-beams i { background: linear-gradient(180deg, rgba(255,247,214,.35), rgba(255,247,214,0)); }
