@@ -57,22 +57,22 @@ window.GameStreak = (() => {
   function renderModal() {
     const s = state || { n: 0, best: 0, freezes: 0, freezeMax: 2, freezeCost: 200, week: [] };
     $('#sk-num').textContent = s.n;
-    $('#sk-title').textContent = plural(s.n, 'jour de série', 'jours de série');
+    $('#sk-title').textContent = plural(s.n, L("jour de série"), L("jours de série"));
     $('#sk-flame').classList.toggle('sk-flame-off', !s.doneToday);
     $('#sk-desc').textContent = s.doneToday
-      ? 'Série prolongée aujourd\'hui ✅ Reviens demain pour la continuer.'
-      : s.n > 0 ? '⚠️ Joue un scénario avant minuit pour ne pas perdre ta série !'
-                : 'Joue un scénario chaque jour pour allumer ta flamme 🔥';
+      ? L("Série prolongée aujourd'hui ✅ Reviens demain pour la continuer.")
+      : s.n > 0 ? L("⚠️ Joue un scénario avant minuit pour ne pas perdre ta série !")
+                : L("Joue un scénario chaque jour pour allumer ta flamme 🔥");
     $('#sk-week').innerHTML = weekHtml(s.week, false);
     const nx = $('#sk-next');
-    if (nx) nx.innerHTML = s.next ? `🏆 Prochain palier : <strong>${s.next.day} jours</strong> · +${s.next.reward} 🗳️` : '🏆 Tous les paliers sont atteints, respect !';
+    if (nx) nx.innerHTML = s.next ? L("🏆 Prochain palier : <strong>{0} jours</strong> · +{1} 🗳️", [s.next.day, s.next.reward]) : L("🏆 Tous les paliers sont atteints, respect !");
     const fz = $('#sk-freezes');
     if (fz) fz.innerHTML = Array.from({ length: s.freezeMax }, (_, i) => `<span class="sk-ice${i < s.freezes ? ' on' : ''}">🧊</span>`).join('');
     const fb = $('#sk-freeze-btn');
     if (fb) {
       const full = s.freezes >= s.freezeMax;
       fb.disabled = full;
-      fb.querySelector('.btn-label').textContent = full ? 'Gels au maximum' : `Acheter un gel · ${s.freezeCost} 🗳️`;
+      fb.querySelector('.btn-label').textContent = full ? L("Gels au maximum") : L("Acheter un gel · {0} 🗳️", [s.freezeCost]);
     }
     const best = $('#sk-best'); if (best) best.textContent = `Record : ${s.best} ${plural(s.best, 'jour', 'jours')}`;
     const pb = $('#sk-play-btn'); if (pb) pb.hidden = !!s.doneToday;   // déjà joué aujourd'hui : rien à faire
@@ -92,11 +92,11 @@ window.GameStreak = (() => {
       const d = await api('POST', '/api/streak/freeze');
       if (d && d.streak) paint(d.streak);
       if (d && typeof d.ballots === 'number') ui().setBallots?.(d.ballots);
-      ui().toast?.('🧊 Gel de série acheté ! Il protégera ta flamme si tu rates un jour.', 3500);
+      ui().toast?.(L("🧊 Gel de série acheté ! Il protégera ta flamme si tu rates un jour."), 3500);
       window.GameHaptics?.success?.();
     } catch (e) {
-      if (e.code === 'no_ballots') { close(); ui().toast?.('Pas assez {{de:bulletins}} 🗳️', 2500); ui().openBallotsInfo?.(); return; }
-      else ui().toast?.(e.message || 'Réessaie dans un instant.', 2500);
+      if (e.code === 'no_ballots') { close(); ui().toast?.(L("Pas assez {{de:bulletins}} 🗳️"), 2500); ui().openBallotsInfo?.(); return; }
+      else ui().toast?.(e.message || L("Réessaie dans un instant."), 2500);
     }
     renderModal();
   }
@@ -148,23 +148,13 @@ window.GameStreak = (() => {
     const host = $('#app') || document.body;
     const from = Math.max(0, anim.from | 0), to = Math.max(1, anim.to | 0);
     const sub = anim.froze
-      ? `🧊 ${anim.froze > 1 ? anim.froze + ' gels ont' : 'Un gel a'} sauvé ta série !`
-      : anim.lost > 1 ? `Ta série de ${anim.lost} jours s'était éteinte… nouvelle flamme allumée !`
-      : to === 1 ? 'Ta première flamme est allumée. Reviens demain pour la faire grandir !'
-      : 'Reviens demain pour continuer ta série 🔥';
+      ? L("🧊 {0} sauvé ta série !", [anim.froze > 1 ? anim.froze + ' gels ont' : L("Un gel a")])
+      : anim.lost > 1 ? L("Ta série de {0} jours s'était éteinte… nouvelle flamme allumée !", [anim.lost])
+      : to === 1 ? L("Ta première flamme est allumée. Reviens demain pour la faire grandir !")
+      : L("Reviens demain pour continuer ta série 🔥");
     const el = document.createElement('div');
     el.className = 'sk-cele';
-    el.innerHTML = `
-      <div class="sk-cele-glow"></div>
-      <div class="sk-cele-in">
-        <div class="sk-cele-flame"><span class="sk-cele-emoji">🔥</span></div>
-        <div class="sk-cele-count"><span class="sk-roll"><span class="sk-roll-a">${from}</span><span class="sk-roll-b">${to}</span></span></div>
-        <div class="sk-cele-title">${plural(to, 'jour de série !', 'jours de série !')}</div>
-        <div class="sk-week sk-cele-week">${weekHtml((s && s.week) || [], true)}</div>
-        <p class="sk-cele-sub">${esc(sub)}</p>
-        ${anim.reward ? `<div class="sk-cele-reward">🏆 Palier ${to} jours : <strong>+${anim.reward} 🗳️</strong></div>` : ''}
-        <button class="btn btn-primary sk-cele-btn" type="button"><span class="btn-label btn-label-center">Continuer</span></button>
-      </div>`;
+    el.innerHTML = L("\n      <div class=\"sk-cele-glow\"></div>\n      <div class=\"sk-cele-in\">\n        <div class=\"sk-cele-flame\"><span class=\"sk-cele-emoji\">🔥</span></div>\n        <div class=\"sk-cele-count\"><span class=\"sk-roll\"><span class=\"sk-roll-a\">{0}</span><span class=\"sk-roll-b\">{1}</span></span></div>\n        <div class=\"sk-cele-title\">{2}</div>\n        <div class=\"sk-week sk-cele-week\">{3}</div>\n        <p class=\"sk-cele-sub\">{4}</p>\n        {5}\n        <button class=\"btn btn-primary sk-cele-btn\" type=\"button\"><span class=\"btn-label btn-label-center\">Continuer</span></button>\n      </div>", [from, to, plural(to, L("jour de série !"), L("jours de série !")), weekHtml((s && s.week) || [], true), esc(sub), anim.reward ? L("<div class=\"sk-cele-reward\">🏆 Palier {0} jours : <strong>+{1} 🗳️</strong></div>", [to, anim.reward]) : '']);
     host.appendChild(el);
     requestAnimationFrame(() => el.classList.add('in'));
     window.GameHaptics?.light?.();

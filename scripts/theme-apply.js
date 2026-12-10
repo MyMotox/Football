@@ -75,12 +75,15 @@ function between(src, tag, inner, label) {
 }
 
 /* ---------- 1. En-têtes HTML (SEO, aperçus de partage) ---------- */
+const LOCALE = String(THEME.locale || 'fr').toLowerCase();
+const LANG_TAG = THEME.localeTag || ({ fr: 'fr-FR', en: 'en-US' })[LOCALE] || LOCALE;
+const CUR = String((THEME.monetization || {}).currency || 'EUR').toUpperCase();
 const title = B.seoTitle || B.name;
 const desc = T(B.description || '');
 const ogImg = SITE + '/og-image.jpg';
 const ld = { '@context': 'https://schema.org', '@type': 'VideoGame', name: B.name, url: SITE + '/', image: [SITE + '/favicon-512.png', ogImg], thumbnailUrl: SITE + '/favicon-512.png',
-  description: desc, inLanguage: 'fr-FR', genre: ['Simulation', 'Humour'], gamePlatform: ['Web', 'iOS', 'Android'], applicationCategory: 'Game', operatingSystem: 'iOS, Android, Web',
-  publisher: { '@type': 'Organization', name: (THEME.publisher || {}).tradeName || '' }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } };
+  description: desc, inLanguage: LANG_TAG, genre: ['Simulation', 'Humour'], gamePlatform: ['Web', 'iOS', 'Android'], applicationCategory: 'Game', operatingSystem: 'iOS, Android, Web',
+  publisher: { '@type': 'Organization', name: (THEME.publisher || {}).tradeName || '' }, offers: { '@type': 'Offer', price: '0', priceCurrency: CUR } };
 const indexHead = [
   `  <meta name="theme-color" content="${esc(B.themeColor || C['--bg'] || '#000')}" />`,
   B.appStoreId ? `  <meta name="apple-itunes-app" content="app-id=${esc(B.appStoreId)}" />` : null,
@@ -95,7 +98,7 @@ const indexHead = [
   `  <link rel="canonical" href="${SITE}/" />`,
   '  <meta property="og:type" content="website" />',
   `  <meta property="og:site_name" content="${esc(B.name)}" />`,
-  '  <meta property="og:locale" content="fr_FR" />',
+  `  <meta property="og:locale" content="${LANG_TAG.replace('-', '_')}" />`,
   `  <meta property="og:title" content="${esc(title)}" />`,
   `  <meta property="og:description" content="${esc(desc)}" />`,
   `  <meta property="og:url" content="${SITE}/" />`,
@@ -114,6 +117,9 @@ const indexHead = [
   '  </script>',
 ].filter(Boolean).join('\n');
 edit('index.html', (s) => between(s, 'theme:head', indexHead, 'index.html'));
+// Langue des pages (<html lang="…">) : celle du thème.
+['index.html', 'get.html', '404.html', 'offline.html', 'cgu.html', 'confidentialite.html', 'mentions-legales.html']
+  .forEach((f) => edit(f, (s) => s.replace(/<html lang="[^"]*"/, '<html lang="' + LOCALE + '"')));
 
 const getHead = [
   `<title>${esc(B.name)}</title>`,

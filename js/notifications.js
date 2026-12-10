@@ -86,7 +86,7 @@ window.GameNotifications = (() => {
       const busy = document.querySelector('.modal:not([hidden])') || !scr || !['timeline', 'menu'].includes(scr.dataset.screen);
       if (busy) return;   // pas le bon moment : on retentera à la prochaine mise à jour de la série
       try { localStorage.setItem(SOFT_KEY, String(Date.now())); } catch (_) {}
-      window.GameUI?.openNotifOptin?.(`🔥 ${streak.n} jours de série ! Active les notifications pour ne jamais la perdre :`);
+      window.GameUI?.openNotifOptin?.(L("🔥 {0} jours de série ! Active les notifications pour ne jamais la perdre :", [streak.n]));
     }, 2500);
   }
   async function ensureQuiet() {
@@ -197,8 +197,8 @@ window.GameNotifications = (() => {
 
   // Nom ENTIER du candidat pour les notifications (prénom + nom).
   function candidateName(candidate) {
-    if (!candidate) return 'Votre {{candidat}}';
-    return String(candidate.name || '').trim() || 'Votre {{candidat}}';
+    if (!candidate) return L("Votre {{candidat}}");
+    return String(candidate.name || '').trim() || L("Votre {{candidat}}");
   }
 
   /**
@@ -230,7 +230,7 @@ window.GameNotifications = (() => {
           id: ID_FULL,
           when: tFull,
           title: APP_NAME,
-          body: `${name} t'attend pour continuer {{son:campagne}} ! Énergie pleine.`,
+          body: L("{0} t'attend pour continuer {{son:campagne}} ! Énergie pleine.", [name]),
         });
       }
     }
@@ -291,16 +291,16 @@ window.GameNotifications = (() => {
     if (!ln) return;
     try { await ln.cancel({ notifications: ID_RE.map(id => ({ id })) }); } catch (_) {}   // efface aussi les anciennes J+1/J+2
     if (!(await canNotify('reengage'))) return;
-    const name = (state && state.candidate) ? candidateName(state.candidate) : '{{Ton:candidat}}';
+    const name = (state && state.candidate) ? candidateName(state.candidate) : L("{{Ton:candidat}}");
     const streak = user && user.streak && user.streak.n || 0;
     const depCode = user && user.home && user.home.dep;
     const depName = depCode ? (window.GameUI?.depName?.(depCode) || depCode) : '';
     const j3 = depName
-      ? `📉 ${name} perd du terrain en ${depName}… Reviens défendre ton département : 100 {{bulletins}} t'attendent 🎁`
-      : `📉 ${name} perd du terrain dans {{les:sondages}}… Reviens vite : 100 {{bulletins}} t'attendent 🎁`;
+      ? L("📉 {0} perd du terrain en {1}… Reviens défendre ton département : 100 {{bulletins}} t'attendent 🎁", [name, depName])
+      : L("📉 {0} perd du terrain dans {{les:sondages}}… Reviens vite : 100 {{bulletins}} t'attendent 🎁", [name]);
     const j7 = streak > 1
-      ? `🔥 Ta série de ${streak} jours s'est éteinte, mais on t'a gardé 300 {{bulletins}} pour ${name}. Rallume la flamme !`
-      : `🗳️ Ça fait une semaine ! On t'a gardé 300 {{bulletins}} pour relancer {{le:campagne}} de ${name} 🎁`;
+      ? L("🔥 Ta série de {0} jours s'est éteinte, mais on t'a gardé 300 {{bulletins}} pour {1}. Rallume la flamme !", [streak, name])
+      : L("🗳️ Ça fait une semaine ! On t'a gardé 300 {{bulletins}} pour relancer {{le:campagne}} de {0} 🎁", [name]);
     const now = Date.now();
     try {
       await ln.schedule({
@@ -328,8 +328,8 @@ window.GameNotifications = (() => {
       if (at.getTime() < Date.now() + 5 * 60 * 1000) { at.setHours(22, 0, 0, 0); if (at.getTime() < Date.now() + 5 * 60 * 1000) return; }
     }
     const n = streak.n;
-    const ice = streak.freezes > 0 ? ` (ton gel 🧊 la protège une fois)` : '';
-    const body = `🔥 Ta série de ${n} jour${n > 1 ? 's' : ''} va s'éteindre ! Joue un scénario avant minuit pour la garder${ice}.`;
+    const ice = streak.freezes > 0 ? L(" (ton gel 🧊 la protège une fois)") : '';
+    const body = L("🔥 Ta série de {0} jour{1} va s'éteindre ! Joue un scénario avant minuit pour la garder{2}.", [n, n > 1 ? 's' : '', ice]);
     try { await ln.schedule({ notifications: [{ id: ID_STREAK, title: APP_NAME, body, schedule: { at, allowWhileIdle: true } }] }); }
     catch (e) { console.warn('streak reminder failed', e); }
   }
@@ -352,10 +352,10 @@ window.GameNotifications = (() => {
       if (!granted) return false;
     }
     await unsubscribeMpEvent();
-    const t = (title && String(title).trim()) ? String(title).trim() : '{{Debat}} multijoueur';
-    const items = [{ id: ID_MP_RDV, when: at, body: `🎤 ${t} — c'est maintenant ! Rejoins {{le:debat}} multijoueur. 🗳️` }];
+    const t = (title && String(title).trim()) ? String(title).trim() : L("{{Debat}} multijoueur");
+    const items = [{ id: ID_MP_RDV, when: at, body: L("🎤 {0} — c'est maintenant ! Rejoins {{le:debat}} multijoueur. 🗳️", [t]) }];
     const pre = at - 10 * 60 * 1000;
-    if (pre > Date.now() + 30_000) items.unshift({ id: ID_MP_RDV_PRE, when: pre, body: `⏰ ${t} dans 10 min ! Prépare-toi à débattre en multijoueur.` });
+    if (pre > Date.now() + 30_000) items.unshift({ id: ID_MP_RDV_PRE, when: pre, body: L("⏰ {0} dans 10 min ! Prépare-toi à débattre en multijoueur.", [t]) });
     const ln = getLN();
     if (ln) {
       try {
@@ -396,8 +396,8 @@ window.GameNotifications = (() => {
     if (!at || at <= Date.now() + 30_000) return false;
     if (!(await checkPermission())) return false;
     const body = premium
-      ? '📹 Ton appel est rechargé : rappelle {{un:candidat}}, il t\'attend !'
-      : '📹 Ton appel gratuit est rechargé ! {{Un:candidat}} attend ton coup de fil.';
+      ? L("📹 Ton appel est rechargé : rappelle {{un:candidat}}, il t'attend !")
+      : L("📹 Ton appel gratuit est rechargé ! {{Un:candidat}} attend ton coup de fil.");
     if (ln) {
       try { await ln.schedule({ notifications: [{ id: ID_CALL, title: APP_NAME, body, schedule: { at: new Date(at), allowWhileIdle: true } }] }); }
       catch (e) { console.warn('call ready schedule failed', e); return false; }

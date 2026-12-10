@@ -12,8 +12,8 @@ window.CandQuiz = (() => {
   // Position de chaque personnage : −2 pas du tout d'accord … +2 tout à fait d'accord.
   const POS = QZ.positions || {};
   const ANSWERS = [
-    { v: 2, l: 'Tout à fait d\'accord', c: 'a2' }, { v: 1, l: 'Plutôt d\'accord', c: 'a1' },
-    { v: -1, l: 'Plutôt pas d\'accord', c: 'd1' }, { v: -2, l: 'Pas du tout d\'accord', c: 'd2' },
+    { v: 2, l: L("Tout à fait d'accord"), c: 'a2' }, { v: 1, l: L("Plutôt d'accord"), c: 'a1' },
+    { v: -1, l: L("Plutôt pas d'accord"), c: 'd1' }, { v: -2, l: L("Pas du tout d'accord"), c: 'd2' },
   ];
 
   const UI = () => window.GameUI || {};
@@ -47,52 +47,19 @@ window.CandQuiz = (() => {
 
   function renderQuestion() {
     const q = Q[idx], cur = answers[idx];
-    root.innerHTML = `
-      <div class="cq-head">
-        <button class="icon-btn" data-cq="close" aria-label="Fermer">✕</button>
-        <div class="cq-prog"><div class="cq-prog-fill" style="width:${(idx / Q.length) * 100}%"></div></div>
-        <span class="cq-count">${idx + 1}/${Q.length}</span>
-      </div>
-      <div class="cq-body">
-        <p class="cq-kicker">🧭 QUEL {{CANDIDAT}} EST FAIT POUR TOI ?</p>
-        <div class="cq-card"><div class="cq-emoji">${q.e}</div><p class="cq-q">${esc(q.t)}</p></div>
-        <div class="cq-answers">
-          ${ANSWERS.map(a => `<button class="cq-ans ${a.c}${cur === a.v ? ' on' : ''}" data-cq="ans" data-v="${a.v}">${esc(a.l)}</button>`).join('')}
-          <button class="cq-skip${cur === null ? ' on' : ''}" data-cq="ans" data-v="skip">Sans avis</button>
-        </div>
-      </div>
-      <div class="cq-foot">${idx > 0 ? '<button class="cq-back" data-cq="prev">‹ Question précédente</button>' : '<span></span>'}</div>`;
+    root.innerHTML = L("\n      <div class=\"cq-head\">\n        <button class=\"icon-btn\" data-cq=\"close\" aria-label=\"Fermer\">✕</button>\n        <div class=\"cq-prog\"><div class=\"cq-prog-fill\" style=\"width:{0}%\"></div></div>\n        <span class=\"cq-count\">{1}/{2}</span>\n      </div>\n      <div class=\"cq-body\">\n        <p class=\"cq-kicker\">🧭 QUEL {{CANDIDAT}} EST FAIT POUR TOI ?</p>\n        <div class=\"cq-card\"><div class=\"cq-emoji\">{3}</div><p class=\"cq-q\">{4}</p></div>\n        <div class=\"cq-answers\">\n          {5}\n          <button class=\"cq-skip{6}\" data-cq=\"ans\" data-v=\"skip\">Sans avis</button>\n        </div>\n      </div>\n      <div class=\"cq-foot\">{7}</div>", [(idx / Q.length) * 100, idx + 1, Q.length, q.e, esc(q.t), ANSWERS.map(a => `<button class="cq-ans ${a.c}${cur === a.v ? ' on' : ''}" data-cq="ans" data-v="${a.v}">${esc(a.l)}</button>`).join(''), cur === null ? ' on' : '', idx > 0 ? L("<button class=\"cq-back\" data-cq=\"prev\">‹ Question précédente</button>") : '<span></span>']);
   }
 
   function renderResult() {
     const r = results();
     const answered = answers.filter(a => a != null).length;
     if (!answered || !r.length) {
-      root.innerHTML = `<div class="cq-head"><button class="icon-btn" data-cq="close" aria-label="Fermer">✕</button></div>
-        <div class="cq-body cq-res"><p class="cq-q">Tu n'as donné ton avis sur aucune question 😅</p><button class="btn btn-primary" data-cq="restart"><span class="btn-label btn-label-center">Refaire le test</span></button></div>`;
+      root.innerHTML = L("<div class=\"cq-head\"><button class=\"icon-btn\" data-cq=\"close\" aria-label=\"Fermer\">✕</button></div>\n        <div class=\"cq-body cq-res\"><p class=\"cq-q\">Tu n'as donné ton avis sur aucune question 😅</p><button class=\"btn btn-primary\" data-cq=\"restart\"><span class=\"btn-label btn-label-center\">Refaire le test</span></button></div>");
       return;
     }
     const best = r[0], c = best.c;
     const av = UI().avatarMarkup ? UI().avatarMarkup(c) : '';
-    root.innerHTML = `
-      <div class="cq-head"><button class="icon-btn" data-cq="close" aria-label="Fermer">✕</button><div class="cq-prog"><div class="cq-prog-fill" style="width:100%"></div></div><span class="cq-count">✓</span></div>
-      <div class="cq-body cq-res">
-        <p class="cq-kicker">🧭 {{TON:CANDIDAT}} IDÉAL</p>
-        <div class="cq-best">
-          <div class="cq-ava has-candidate-img" style="--c-color:${esc(c.color || '#9bbcf2')}">${av}</div>
-          <h3 class="cq-name">${esc(c.name)}</h3>
-          <p class="cq-party">${esc(c.party || '')}</p>
-          <div class="cq-pct"><b>${best.pct}&nbsp;%</b><span>de concordance avec tes réponses</span></div>
-        </div>
-        <p class="cq-sub">Les suivants :</p>
-        <div class="cq-others">${r.slice(1, 4).map(x => `<button class="cq-other" data-cq="pick" data-id="${esc(x.c.id)}"><span>${esc(x.c.name)}</span><b>${x.pct}&nbsp;%</b></button>`).join('')}</div>
-        <p class="cq-note">Résultat basé sur ${answered} réponse${answered > 1 ? 's' : ''} et sur les idées {{des:candidats}} parodiques du jeu (pas de vrais {{programmes}}).</p>
-      </div>
-      <div class="cq-foot cq-foot-res">
-        <button class="btn btn-primary" data-cq="pick" data-id="${esc(c.id)}"><span class="btn-label btn-label-center">Choisir ${esc(c.name.split(' ')[0])}</span></button>
-        <button class="btn btn-ghost" data-cq="other"><span class="btn-label btn-label-center">Choisir un autre</span></button>
-        <button class="cq-back" data-cq="restart">↺ Refaire le test</button>
-      </div>`;
+    root.innerHTML = L("\n      <div class=\"cq-head\"><button class=\"icon-btn\" data-cq=\"close\" aria-label=\"Fermer\">✕</button><div class=\"cq-prog\"><div class=\"cq-prog-fill\" style=\"width:100%\"></div></div><span class=\"cq-count\">✓</span></div>\n      <div class=\"cq-body cq-res\">\n        <p class=\"cq-kicker\">🧭 {{TON:CANDIDAT}} IDÉAL</p>\n        <div class=\"cq-best\">\n          <div class=\"cq-ava has-candidate-img\" style=\"--c-color:{0}\">{1}</div>\n          <h3 class=\"cq-name\">{2}</h3>\n          <p class=\"cq-party\">{3}</p>\n          <div class=\"cq-pct\"><b>{4}&nbsp;%</b><span>de concordance avec tes réponses</span></div>\n        </div>\n        <p class=\"cq-sub\">Les suivants :</p>\n        <div class=\"cq-others\">{5}</div>\n        <p class=\"cq-note\">Résultat basé sur {6} réponse{7} et sur les idées {{des:candidats}} parodiques du jeu (pas de vrais {{programmes}}).</p>\n      </div>\n      <div class=\"cq-foot cq-foot-res\">\n        <button class=\"btn btn-primary\" data-cq=\"pick\" data-id=\"{8}\"><span class=\"btn-label btn-label-center\">Choisir {9}</span></button>\n        <button class=\"btn btn-ghost\" data-cq=\"other\"><span class=\"btn-label btn-label-center\">Choisir un autre</span></button>\n        <button class=\"cq-back\" data-cq=\"restart\">↺ Refaire le test</button>\n      </div>", [esc(c.color || '#9bbcf2'), av, esc(c.name), esc(c.party || ''), best.pct, r.slice(1, 4).map(x => `<button class="cq-other" data-cq="pick" data-id="${esc(x.c.id)}"><span>${esc(x.c.name)}</span><b>${x.pct}&nbsp;%</b></button>`).join(''), answered, answered > 1 ? 's' : '', esc(c.id), esc(c.name.split(' ')[0])]);
     window.GameHaptics?.success?.();
   }
 

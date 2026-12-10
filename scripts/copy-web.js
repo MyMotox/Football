@@ -15,7 +15,7 @@ function ensureDir(p) {
 
 function copyFile(src, dest) {
   ensureDir(path.dirname(dest));
-  if (/\.html$/i.test(src)) fs.writeFileSync(dest, T(fs.readFileSync(src, 'utf8')));
+  if (/\.html$/i.test(src) && BAKE) fs.writeFileSync(dest, T(fs.readFileSync(src, 'utf8')));
   else fs.copyFileSync(src, dest);
 }
 
@@ -23,7 +23,12 @@ function copyFile(src, dest) {
 const SERVER_ONLY = new Set([path.join(ROOT, 'theme', 'ai.js')]);
 // Jetons de vocabulaire du thème « cuits » dans les pages HTML embarquées (offline.html…),
 // qui s'affichent sans le moteur JS.
-const T = require('../js/theme-words.js')(require('../theme/theme.js')).t;
+const THEME = require('../theme/theme.js');
+const T = require('../js/theme-words.js')(THEME).t;
+// Jeu non francophone : pas de cuisson. Le moteur (chargé par toutes les pages) traduit d'abord
+// le texte source français via js/lang/<locale>.js, puis remplace les jetons ; des jetons déjà
+// remplacés ne correspondraient plus aux clés du dictionnaire.
+const BAKE = (THEME.locale || 'fr') === 'fr';
 
 function copyDir(src, dest) {
   ensureDir(dest);

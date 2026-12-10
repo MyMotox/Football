@@ -11,14 +11,14 @@
   async function tryLoad(manual) {
     if (busy) return;
     busy = true;
-    if (manual) st.textContent = 'Connexion…';
+    if (manual) st.textContent = L("Connexion…");
     try {
       await fetch(SITE + 'theme/assets/logo.png?ping=' + Date.now(), { mode: 'no-cors', cache: 'no-store' });
-      st.textContent = 'Chargement du jeu…';
+      st.textContent = L("Chargement du jeu…");
       location.replace(SITE);
       return;
     } catch (_) {
-      if (manual) st.textContent = 'Toujours pas de réseau.';
+      if (manual) st.textContent = L("Toujours pas de réseau.");
     }
     busy = false;
   }

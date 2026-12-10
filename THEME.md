@@ -79,11 +79,45 @@ Règles :
   `{next}`, `{j}`, `{opp}`, `{NAME}`, `{OPP}`… Les garder telles quelles là où elles existent
   dans l'exemple.
 
+### 3.1 Jeu en anglais (`locale: 'en'`)
+
+Avec `locale: 'en'` dans `theme.js`, les mots de `words` sont en anglais et les jetons
+prennent des déterminants anglais :
+
+| Jeton | Résultat (words.campagne = season) |
+|---|---|
+| `{{the:campagne}}` / `{{The:campagne}}` | the season / The season |
+| `{{a:campagne}}` | a season (`an` devant une voyelle ; forcer avec `an: true/false`, ex. `{ s: 'hour', an: true }`) |
+| `{{a:campagnes}}` | seasons (pas d'article au pluriel) |
+| `{{your:…}}`, `{{my:…}}`, `{{his:…}}`, `{{her:…}}`, `{{their:…}}`, `{{our:…}}` | your / my / his… |
+| `{{this:…}}`, `{{that:…}}` | this / that (these / those au pluriel) |
+| `{{of:…}}`, `{{to:…}}` | of the / to the |
+
+En anglais, `g` (genre) et `v` (élision) ne servent pas ; le pluriel par défaut est le mot
++ `s` : donner `p` pour un pluriel irrégulier (`{ s: 'party', p: 'parties' }`). Les
+déterminants français (`{{la:…}}`, `{{ton:…}}`…) ne doivent apparaître que dans des textes
+français.
+
 ---
 
 ## 4. `theme/theme.js`
 
 Chaque champ est commenté dans le fichier d'exemple. Points à respecter :
+
+### 4.0 `locale`
+Langue du jeu : `'fr'` (défaut) ou `'en'`. Le moteur est écrit en français ; pour une autre
+langue, ses textes sont traduits par le dictionnaire `js/lang/<locale>.js`, chargé
+automatiquement (navigateur et serveur). `<html lang>`, formats de date et de nombre,
+consigne de langue envoyée à l'IA et balises SEO suivent la `locale` (`theme:apply`).
+**Tout le thème (`words`, `content.js`, `ai.js`, pages légales) s'écrit directement dans
+cette langue.** Les consignes du moteur à l'IA restent en français : l'IA répond dans la
+langue du jeu.
+
+Pages légales : `cgu.html`, `confidentialite.html`, `mentions-legales.html` (français) et
+`terms.html`, `privacy.html`, `legal.html` (anglais, droit américain : CCPA/CPRA, COPPA). Un
+jeu en anglais redirige automatiquement les adresses françaises vers les anglaises ; donner
+`/privacy` et `/terms` aux stores. À relire et adapter à chaque jeu (fonctionnalités,
+prestataires), idéalement par un juriste.
 
 ### 4.1 `brand`
 - `name` : nom du jeu. `wordmark` : **exactement 2 morceaux** (ex. `['FOOT', 'STAR']`).
@@ -97,6 +131,8 @@ Chaque champ est commenté dans le fichier d'exemple. Points à respecter :
 - `instagram`, `tiktok` : URL complètes ou vide (bonus « rejoins-nous » masqué).
 - `appleTeamId` : équipe Apple Developer (vide = inchangé dans le projet iOS).
 - `themeColor` = `colors['--bg']` en général.
+- `newsName`, `newsTag` : logo en 2 morceaux de la chaîne d'info parodique du bandeau
+  d'actu (ex. `'BFN'` + `'TV'`, `'HTN'` + `'LIVE'`).
 
 ### 4.2 `publisher`
 Éditeur légal (mentions légales, CGU, confidentialité). Identique pour tous les jeux d'un
@@ -157,13 +193,21 @@ L'axe sur lequel chaque réponse déplace le personnage (−100 … +100). `left
 (ex. défensif/offensif, prudent/fonceur), jamais un « bon » et un « mauvais » camp. Pas de
 vert/rouge pour opposer les deux pôles.
 
+### 4.6 bis `icons`
+`coin` : emoji de la monnaie (`words.bulletin`). Le moteur écrit 🗳️ ; tout texte affiché
+(interface, notifications, réponses du serveur) le remplace par cette valeur.
+
 ### 4.7 `game`
 `startDay` (1re case de la frise complète, = `timelines.complete[0].day`), `winPopularity`
-(% requis à la case finale), `presentYear`, `eventYear`, `timezone`.
+(% requis à la case finale), `presentYear`, `eventYear`, `timezone` (fuseau IANA du public
+visé : `'Europe/Paris'`, `'America/New_York'`… ; il fixe le changement de jour, la semaine
+de classement et l'heure des notifications).
 
 ### 4.8 `monetization` — ne pas changer la structure
 - `tiers` : **les 3 offres à vie `basique` (1), `premium` (2), `premiumplus` (3)** sont
-  obligatoires ; seuls `cents`, `label`, `refEur` changent.
+  obligatoires ; seuls `cents`, `label`, `refEur` (prix barré de référence, alias `ref`) changent.
+- `currency` : devise ISO 4217 des prix (`'EUR'` par défaut, `'USD'`…). Affichage et
+  paiement web suivent cette devise ; les prix des stores se règlent dans les consoles.
 - `iapPrefix` : préfixe des produits d'achat intégré, en général = `brand.appId`.
   Produits à créer **à l'identique** dans App Store Connect et Google Play :
   `<prefix>.basique`, `<prefix>.premium`, `<prefix>.premiumplus` (non-consommables) et
@@ -315,6 +359,7 @@ Les icônes et splash natifs, favicons et `og-twitter.jpg` sont **générés** p
 |---|---|
 | `npm run theme:check` | vérifie le thème (champs, ids croisés, images, jetons). À lancer après chaque génération |
 | `npm run theme:apply` | applique le thème aux fichiers qui ne le lisent pas en direct : Capacitor, Xcode (bundle id, nom, AdMob, AppLovin, Singular), Android (package, nom, AdMob…), icônes/splash, `<head>` SEO de `index.html`/`get.html`, `app-ads.txt`. Idempotent : relançable à volonté |
+| `npm run i18n:check` | vérifie que chaque texte du moteur a sa traduction dans `js/lang/<locale>.js` (`-- --out manquants.json` pour les lister, `-- --unused` pour les traductions orphelines). À lancer après une mise à jour du moteur pour un jeu non francophone |
 | `npm start` | serveur local http://localhost:3000 |
 | `npm run build` puis `npx cap sync` | appli native |
 
@@ -341,6 +386,24 @@ ne crée pas de conflit sur le moteur. En cas de conflit sur un fichier de `them
 la version du jeu** ; sur un fichier généré, prendre n'importe laquelle puis relancer
 `npm run theme:apply`. Une nouvelle clé ajoutée au thème d'exemple doit être reportée dans
 chaque jeu (`theme:check` la signale si elle est obligatoire).
+
+### 9.1 Écrire du texte dans le moteur (multilingue)
+
+Tout texte visible ajouté au moteur (JS client, `lib/`, `server.js`) passe par `L()` :
+
+```js
+toast(L('Bravo, {{ton:candidat}} gagne {0} {{electeurs}} !', [n]));
+```
+
+- Le 1er argument est **le texte français littéral** (il sert de clé de traduction) ; les
+  valeurs variables vont dans `{0}`, `{1}`… (tableau) ou `{nom}` (objet), jamais par
+  concaténation ou `${…}`.
+- En français, `L()` renvoie le texte tel quel ; sinon il cherche sa traduction dans
+  `js/lang/<locale>.js` (clé = texte français, valeur = traduction avec jetons anglais).
+- Le HTML statique (`index.html`…) est traduit automatiquement s'il figure au dictionnaire.
+- Formats : `I18N.num(n)`, `I18N.date(d, opts)`, `I18N.money(cents/100)`, `I18N.today()`.
+- Après l'ajout de textes : `npm run i18n:check -- --out manquants.json`, traduire, ajouter
+  au dictionnaire, relancer jusqu'à « manquants : 0 ».
 
 ---
 

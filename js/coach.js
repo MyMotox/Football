@@ -42,11 +42,7 @@
     root.className = 'coach';
     root.hidden = true;
     root.innerHTML =
-      '<svg class="coach-dim" aria-hidden="true"><defs><mask id="coach-mask"><rect width="100%" height="100%" fill="#fff"/><g class="coach-holes"></g></mask></defs>'
-      + '<rect width="100%" height="100%" mask="url(#coach-mask)"/></svg>'
-      + '<div class="coach-rings"></div><div class="coach-hand" aria-hidden="true">👆</div>'
-      + '<div class="coach-bubble" role="dialog" aria-live="polite"><i class="coach-arrow"></i><p class="coach-text"></p>'
-      + '<div class="coach-foot"><button type="button" class="coach-skip">Passer le tuto</button><button type="button" class="coach-ok" hidden>C\'est parti 🚀</button></div></div>';
+      L("<svg class=\"coach-dim\" aria-hidden=\"true\"><defs><mask id=\"coach-mask\"><rect width=\"100%\" height=\"100%\" fill=\"#fff\"/><g class=\"coach-holes\"></g></mask></defs><rect width=\"100%\" height=\"100%\" mask=\"url(#coach-mask)\"/></svg><div class=\"coach-rings\"></div><div class=\"coach-hand\" aria-hidden=\"true\">👆</div><div class=\"coach-bubble\" role=\"dialog\" aria-live=\"polite\"><i class=\"coach-arrow\"></i><p class=\"coach-text\"></p><div class=\"coach-foot\"><button type=\"button\" class=\"coach-skip\">Passer le tuto</button><button type=\"button\" class=\"coach-ok\" hidden>C'est parti 🚀</button></div></div>");
     document.body.appendChild(root);
     holesG = root.querySelector('.coach-holes'); ringsBox = root.querySelector('.coach-rings');
     bubble = root.querySelector('.coach-bubble'); txt = root.querySelector('.coach-text');
@@ -117,7 +113,7 @@
       bubble.hidden = false;
       txt.innerHTML = s.text;
       okBtn.hidden = !(s.final || s.info);
-      okBtn.textContent = s.okLabel || (s.info ? 'Suivant ▶' : 'C\'est parti 🚀');
+      okBtn.textContent = s.okLabel || (s.info ? L("Suivant ▶") : L("C'est parti 🚀"));
       root.classList.toggle('coach-light', !!s.light);
       root.hidden = false; void root.offsetWidth; root.classList.add('coach-on');
       bubble.classList.remove('coach-in'); void bubble.offsetWidth; bubble.classList.add('coach-in');

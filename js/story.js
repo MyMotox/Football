@@ -24,7 +24,7 @@
   const ST = (window.THEME_CONTENT && window.THEME_CONTENT.story) || {};
   const KIND_TXT = ST.kindText || {};
   const NPC_LINES = ST.npcLines || {};
-  const CHIPS = ST.chips || { good: ['Merci ! 😎'], bad: ['Je vais me rattraper 💪'], tease: ['J\'arrive ! 💪'] };
+  const CHIPS = ST.chips || { good: [L("Merci ! 😎")], bad: ['Je vais me rattraper 💪'], tease: [L("J'arrive ! 💪")] };
   // Ordre de passage quand ni la case jouée ni la suivante n'ont de personnage
   const ROTA = (ST.rota && ST.rota.length) ? ST.rota : Object.keys(NPC_LINES);
 
@@ -33,7 +33,7 @@
   const ENCOUNTERS = ST.encounters || [];
 
   /* ---------- La une du journal ---------- */
-  const PAPERS = (ST.papers && ST.papers.length) ? ST.papers : ['LE JOURNAL'];
+  const PAPERS = (ST.papers && ST.papers.length) ? ST.papers : [L("LE JOURNAL")];
   const HEADLINES = ST.headlines || {};
 
   /* ---------------------------------------------------------------
@@ -110,7 +110,7 @@
     if (layer) return layer;
     layer = document.createElement('div');
     layer.className = 'st-layer';
-    layer.innerHTML = '<div class="st-catch"></div><div class="st-stage"></div><button class="st-skip" type="button">Passer ›</button>';
+    layer.innerHTML = L("<div class=\"st-catch\"></div><div class=\"st-stage\"></div><button class=\"st-skip\" type=\"button\">Passer ›</button>");
     layer.querySelector('.st-skip').addEventListener('click', (e) => { e.stopPropagation(); skip(); });
     layer.querySelector('.st-catch').addEventListener('click', () => { if (tapResolve) { const r = tapResolve; tapResolve = null; r(); } });
     // Toucher la boîte de dialogue, le portrait, le journal… = continuer aussi (sauf les vrais boutons : choix, liens).
@@ -166,9 +166,7 @@
   async function dialogue(w, lines, chips, replies) {
     if (skipAll || !w) return null;
     const st = stage();
-    st.innerHTML = `<div class="st-dlg" style="--npc:${w.color}">${portraitHTML(w)}
-      <div class="st-dlg-main"><div class="st-dlg-name">${esc(w.name)} <small>${esc(w.role || '')}</small></div>
-      <p class="st-dlg-txt"></p><div class="st-chips"></div><div class="st-tap">Touche pour continuer ▾</div></div></div>`;
+    st.innerHTML = L("<div class=\"st-dlg\" style=\"--npc:{0}\">{1}\n      <div class=\"st-dlg-main\"><div class=\"st-dlg-name\">{2} <small>{3}</small></div>\n      <p class=\"st-dlg-txt\"></p><div class=\"st-chips\"></div><div class=\"st-tap\">Touche pour continuer ▾</div></div></div>", [w.color, portraitHTML(w), esc(w.name), esc(w.role || '')]);
     layer.classList.add('dim');
     const box = st.querySelector('.st-dlg'), txt = st.querySelector('.st-dlg-txt'), por = st.querySelector('.st-portrait'), chipBox = st.querySelector('.st-chips'), tap = st.querySelector('.st-tap');
     requestAnimationFrame(() => box.classList.add('in'));
@@ -214,20 +212,14 @@
     const prev = ctx.prev, good = prev.popDelta >= 0;
     const H = HEADLINES[prev.kind] || HEADLINES.meeting;
     const NAME = String(ctx.player.name || '').toUpperCase();
-    const head = fill(pick(good ? H.good : H.bad, ctx.n), { NAME, OPP: String(prev.oppName || 'SON ADVERSAIRE').toUpperCase() });
+    const head = fill(pick(good ? H.good : H.bad, ctx.n), { NAME, OPP: String(prev.oppName || L("SON ADVERSAIRE")).toUpperCase() });
     const sub = good
-      ? `+${ctx.fmt(Math.abs(prev.electors))} {{electeurs}} selon nos sondeurs`
-      : `${ctx.fmt(Math.abs(prev.electors))} {{electeurs}} envolés selon nos sondeurs`;
+      ? L("+{0} {{electeurs}} selon nos sondeurs", [ctx.fmt(Math.abs(prev.electors))])
+      : L("{0} {{electeurs}} envolés selon nos sondeurs", [ctx.fmt(Math.abs(prev.electors))]);
     const photo = ctx.player.look && ctx.player.look.headSrc
       ? `<img src="${esc(ctx.player.look.headSrc)}" alt="">` : `<span>${esc((ctx.player.look && ctx.player.look.headEmoji) || '🗳️')}</span>`;
     const st = stage();
-    st.innerHTML = `<div class="st-paper ${good ? 'good' : 'bad'}">
-      <div class="st-paper-mast">${esc(pick(PAPERS, ctx.n))}</div>
-      <div class="st-paper-date">J-${esc(prev.day)} · ÉDITION SPÉCIALE · 1,20 €</div>
-      <h2 class="st-paper-head">${esc(head)}</h2>
-      <div class="st-paper-row"><div class="st-paper-photo">${photo}</div>
-        <div class="st-paper-cols"><p class="st-paper-sub">${esc(sub)}</p><i></i><i></i><i></i><i class="s"></i></div></div>
-      <div class="st-paper-foot">Suite {{du:campagne}} en page 2 ▸</div></div>`;
+    st.innerHTML = L("<div class=\"st-paper {0}\">\n      <div class=\"st-paper-mast\">{1}</div>\n      <div class=\"st-paper-date\">J-{2} · ÉDITION SPÉCIALE · 1,20 €</div>\n      <h2 class=\"st-paper-head\">{3}</h2>\n      <div class=\"st-paper-row\"><div class=\"st-paper-photo\">{4}</div>\n        <div class=\"st-paper-cols\"><p class=\"st-paper-sub\">{5}</p><i></i><i></i><i></i><i class=\"s\"></i></div></div>\n      <div class=\"st-paper-foot\">Suite {{du:campagne}} en page 2 ▸</div></div>", [good ? 'good' : 'bad', esc(pick(PAPERS, ctx.n)), esc(prev.day), esc(head), photo, esc(sub)]);
     layer.classList.add('dim');
     const paper = st.querySelector('.st-paper');
     requestAnimationFrame(() => paper.classList.add('in'));
@@ -369,7 +361,7 @@
     const good = prev.popDelta >= 0;
     const v = {
       p: ctx.player.first, P: String(ctx.player.first || '').toUpperCase(), el: ctx.fmt(Math.abs(prev.electors || 0)),
-      kind: KIND_TXT[prev.kind] || 'cette étape', next: next ? next.label : '', j: next ? Math.max(1, prev.day - next.day) : '',
+      kind: KIND_TXT[prev.kind] || L("cette étape"), next: next ? next.label : '', j: next ? Math.max(1, prev.day - next.day) : '',
       opp: prev.oppName || '',
     };
     let id, type;
