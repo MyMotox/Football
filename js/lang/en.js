@@ -1337,7 +1337,8 @@
     "Nouveau message": "New message",
     "Action inconnue.": "Unknown action.",
     "Fais le test · {0} questions · {1} min": "Take the quiz · {0} questions · {1} min",
-    "{{Ton:parti}}": "{{Your:parti}}"
+    "{{Ton:parti}}": "{{Your:parti}}",
+    "{{Debat}} {0}": "{{Debat}} vs {0}"
   };
   if (typeof module === 'object' && module.exports) module.exports = D;
   else { root.I18N_DICT = D; if (root.ThemeWords) root.ThemeWords.start(); }

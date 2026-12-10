@@ -143,7 +143,7 @@
           </button>
           <button class="btn btn-blue" data-action="continue" id="btn-continue" hidden>
             <span class="btn-label">Continuer</span>
-            <span class="btn-meta">J-<span id="continue-day">300</span> · <span id="continue-poll">50</span>%</span>
+            <span class="btn-meta">{{jour}}<span id="continue-day">300</span> · <span id="continue-poll">50</span>%</span>
           </button>
         </div>
 
@@ -492,7 +492,7 @@
     <section class="screen" data-screen="timeline">
       <header class="screen-header screen-header-compact">
         <button class="icon-btn" data-action="back-menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15.5 5 8.5 12 15.5 19"/></svg></button>
-        <h2 class="screen-title screen-title-hidden">J-<span id="tl-day">300</span></h2>
+        <h2 class="screen-title screen-title-hidden">{{jour}}<span id="tl-day">300</span></h2>
         <div class="counter counter-accent counter-hidden"><span id="hud-pop">50</span>%</div>
       </header>
       <button class="menu-cog timeline-cog" data-action="open-settings" aria-label="Réglages">⚙️</button>
@@ -734,7 +734,7 @@
       <header class="screen-header">
         <button class="icon-btn" data-action="back-timeline" aria-label="Retour">‹</button>
         <h2 class="screen-title" id="brief-kicker">INTERVIEW</h2>
-        <div class="counter" id="brief-day">J-300</div>
+        <div class="counter" id="brief-day">{{jour}}300</div>
       </header>
 
       <div class="briefing-body">
