@@ -383,6 +383,33 @@ rester présents. Les textes passent par `texts` (§ 4.6 ter).
 
 ---
 
+## 7 ter. Code du jeu (`theme.js → code`, `theme/server/`) — facultatif
+
+Pour un mode de jeu qui n'existe pas dans le moteur, sans toucher au moteur (pas de conflit
+lors des mises à jour du template).
+
+**Navigateur** : `theme.js → code: { scripts: ['theme/duel.js'], styles: ['theme/duel.css'] }`.
+Chargés par `js/theme-scripts.js` après le moteur, dans l'ordre, avant l'ouverture des écrans.
+Uniquement des fichiers de `theme/` (hors `theme/server/`). Un fichier partagé avec le serveur
+(ex. `theme/duel-core.js` au format UMD) se met aussi dans `code.scripts`.
+
+Le moteur appelle `window.GAME_DUEL` s'il existe :
+
+| Accroche | Rôle |
+|---|---|
+| `play(ctx)` | remplace le face-à-face contre une star rivale (cases avec `opponent`, et la finale). `ctx` = `{ player, opponent, scenario, node, finale, seed, stakeUp, stakeDown, mult }`. Renvoie une promesse : `{ popDelta, title, narrative, memo }` (résultat du scénario), ou `null` si le joueur a abandonné. Les dialogues avec les figurants ne changent pas. |
+| `stop()` | appelé quand le joueur quitte le scénario (fenêtre « Quitter ») : arrêter les animations, cacher l'écran. |
+| `hub(el)` | remplace le contenu de l'onglet {{Debats}} de la page Multijoueur (`el` = `#mp-view-debats`, rendu à chaque ouverture de l'onglet). Garder un élément `#mp-trophies` pour la puce des trophées. |
+| `history()` | bouton 📜 de la page Multijoueur. |
+
+Outils du moteur : `GameUI` (`showScreen`, `toast`, `getUser`, `askAbort`, `rewardBurst`…), `GameState`, `L()`, `W()`, `I18N`.
+
+**Serveur** : `theme/server/index.js` (jamais publié : bloqué sur le site et hors de l'appli native)
+exporte `module.exports = (deps) => ({ handle(req, res, url) })`, monté sur `/api/theme/*` ;
+`handle` renvoie `true` s'il a répondu. `deps` = `{ storage, sendJson, readBody, rateLimit, getSessionUser,
+userLevel, questBump, pushTo, trophyGain, hasLink, stripLinks, normName, weekKey, TH, L }`.
+`npm run theme:check` vérifie que les fichiers déclarés existent.
+
 ## 8. Commandes
 
 | Commande | Rôle |

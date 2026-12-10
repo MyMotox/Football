@@ -554,6 +554,7 @@
     toast: (m, ms) => toast(m, ms),
     refreshCandidateFace: () => { try { renderCandidateBadge(); if (typeof refreshMenu === 'function') refreshMenu(); } catch (_) {} },
     getUser: () => currentUser,
+    askAbort: () => openAbort(),          // fenêtre « Quitter le scénario ? » (mini-jeux du thème)
     openPaywall: (i, r) => openPaywall(typeof i === 'number' ? i : -1, r),
     openSuggest: () => openSuggest(),
     openNotifOptin: (lead) => openNotifOptin(lead),
@@ -2734,6 +2735,10 @@
     if (mgKind === 'budget')   { runBudgetGame(); return; }
     if (mgKind === 'urne')     { runUrneGame(); return; }
     if (mgKind === 'oeufs')    { runOeufsGame(); return; }
+    // Duel propre au thème (GAME_DUEL.play, voir THEME.md « Code du jeu ») : remplace le face-à-face
+    // contre une star rivale (débats ciblés et finale). Les dialogues avec les figurants restent.
+    if (mgKind === 'debat' && scenarioFormatOf(timeline[activeNodeIndex]) === 'debate' && sc.npc && sc.npc.candidateId
+        && window.GAME_DUEL && typeof window.GAME_DUEL.play === 'function') { runThemeDuel(timeline[activeNodeIndex], sc); return; }
 
     const playerAvatar = $('#dlg-player-avatar');
     if (candidate.img || candidate.photo || candidate.id === 'custom') {
@@ -5687,7 +5692,7 @@
     if (positive) window.GameHaptics?.success();
     else window.GameHaptics?.error();
     // Titre + récit adaptés aux mini-jeux (l'axe / la dérive de ligne n'ont pas de sens ici).
-    const mgRes = (dlg.kind && dlg.kind !== 'debat') ? miniGameResultText(dlg.kind, dlg.popDelta) : null;
+    const mgRes = dlg.result || ((dlg.kind && dlg.kind !== 'debat') ? miniGameResultText(dlg.kind, dlg.popDelta) : null);
     if (mgRes) {
       $('#result-title').textContent = mgRes.title;
       $('#result-narrative').textContent = mgRes.narrative;
@@ -6193,8 +6198,30 @@
   /* ---------- ABORT MODAL ---------- */
   function openAbort()  { $('#modal-abort').hidden = false; }
   function closeAbort() { $('#modal-abort').hidden = true; }
+  // Duel du thème : GAME_DUEL.play(ctx) → Promise<{ popDelta, title, narrative, memo } | null (abandon)>.
+  function runThemeDuel(node, sc) {
+    dlg.kind = 'duel';
+    const runId = dlg.runId;
+    const player = GameState.get().candidate || {};
+    const opponent = candidates.find(c => normalizeId(c.id) === normalizeId(sc.npc.candidateId)) || sc.npc;
+    let p;
+    try {
+      p = window.GAME_DUEL.play({ player, opponent, scenario: sc, node, finale: !!(node && node.day === 0), seed: runId,
+        stakeUp: Number(sc.stakeUp) || 12, stakeDown: Number(sc.stakeDown) || 24, mult: dlgMult() });
+    } catch (e) { p = Promise.reject(e); }
+    Promise.resolve(p).then((r) => {
+      if (!r || !dlg || dlg.runId !== runId) return;   // abandon (géré par la fenêtre « Quitter »)
+      const pop = Number(r.popDelta) || 0;
+      if (pop) GameState.applyDelta({ pop, axis: 0 });
+      dlg.popDelta = pop; dlg.axisDelta = 0; dlg.history = [];
+      dlg.answers = r.memo ? [{ content: String(r.memo), delta: pop }] : [];
+      dlg.result = (r.title || r.narrative) ? { title: String(r.title || ''), narrative: String(r.narrative || '') } : null;
+      endScenario();
+    }).catch((e) => { console.warn('[duel]', e); toast(L("Oups, {{le:debat}} n'a pas pu se lancer.")); GameState.abortScenario(); showScreen('timeline'); });
+  }
   // Coupe proprement un mini-jeu en cours (timers/état) et cache son overlay.
   function cleanupMiniGames() {
+    try { if (window.GAME_DUEL && typeof window.GAME_DUEL.stop === 'function') window.GAME_DUEL.stop(); } catch (_) {}
     if (typeof poster !== 'undefined' && poster) { poster.over = true; if (poster.raf) cancelAnimationFrame(poster.raf); if (poster.el) poster.el.hidden = true; poster = null; }
     if (typeof discours !== 'undefined' && discours) { const el = discours.el; discours = null; if (el) el.hidden = true; }
     if (typeof clash !== 'undefined' && clash) { const el = clash.el; clash = null; if (el) el.hidden = true; }

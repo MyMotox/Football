@@ -11,6 +11,11 @@
       "permanent": false
     },
     {
+      "source": "/theme/server/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/lib/:path*",
       "destination": "/",
       "permanent": false

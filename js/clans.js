@@ -27,7 +27,7 @@ window.Clans = (() => {
     const d = $('mp-view-debats'), p = $('mp-view-partis');
     if (d) d.hidden = v !== 'debats';
     if (p) p.hidden = v !== 'partis';
-    if (v === 'partis') load(); else { stopChat(); ensureState(); }
+    if (v === 'partis') load(); else { stopChat(); ensureState(); if (d && window.GAME_DUEL && typeof window.GAME_DUEL.hub === 'function') window.GAME_DUEL.hub(d); }
   }
   function restoreView() { let v = 'partis'; try { v = localStorage.getItem(TAB_KEY) || 'partis'; } catch (_) {} setView(v); }   // Partis par défaut
   const visible = () => { const p = $('mp-view-partis'); return p && !p.hidden && document.querySelector('.screen.active')?.dataset.screen === 'multiplayer'; };

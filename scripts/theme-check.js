@@ -264,6 +264,21 @@ Object.entries(NEED).forEach(([f, dim]) => {
   }));
 });
 
+/* ---------------- code du jeu (theme.js → code) ---------------- */
+const CODE = THEME.code || {};
+if (!isObj(CODE)) err('code : objet { scripts: [], styles: [] } attendu');
+else ['scripts', 'styles'].forEach((k) => {
+  if (CODE[k] == null) return;
+  if (!Array.isArray(CODE[k])) { err(`code.${k} : tableau de chemins attendu`); return; }
+  CODE[k].forEach((f) => {
+    const ext = k === 'scripts' ? 'js' : 'css';
+    if (typeof f !== 'string' || !new RegExp('^theme/[\\w\\-./]+\\.' + ext + '$').test(f) || f.includes('..')) err(`code.${k} : « ${f} » doit être un fichier .${ext} de theme/`);
+    else if (f.startsWith('theme/server/')) err(`code.${k} : « ${f} » est dans theme/server/ (serveur uniquement)`);
+    else if (!fs.existsSync(path.join(ROOT, f))) err(`code.${k} : ${f} introuvable`);
+  });
+});
+if (fs.existsSync(path.join(TH, 'server')) && !fs.existsSync(path.join(TH, 'server', 'index.js'))) err('theme/server/ sans index.js : routes du jeu non chargées');
+
 /* ---------------- jetons {{…}} inconnus ---------------- */
 function walk(v, at, out) {
   if (typeof v === 'string') { if (v.includes('{{')) out.push([at, v]); return; }

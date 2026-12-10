@@ -20,7 +20,8 @@ function copyFile(src, dest) {
 }
 
 // theme/ai.js = consignes des prompts, serveur uniquement : jamais dans l'appli.
-const SERVER_ONLY = new Set([path.join(ROOT, 'theme', 'ai.js')]);
+// theme/server/ = routes propres au jeu (serveur uniquement), idem.
+const SERVER_ONLY = new Set([path.join(ROOT, 'theme', 'ai.js'), path.join(ROOT, 'theme', 'server')]);
 // Jetons de vocabulaire du thème « cuits » dans les pages HTML embarquées (offline.html…),
 // qui s'affichent sans le moteur JS.
 const THEME = require('../theme/theme.js');
