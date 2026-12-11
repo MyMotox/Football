@@ -2858,6 +2858,7 @@
       $('#dlg-npc-face').textContent = sc.npc.face || '🎤';
     }
     $('#dlg-npc-name').textContent = sc.npc.name;
+    const tag0 = $('#speaker-tag'); if (tag0) tag0.textContent = String(sc.npc.role || sc.npc.name || '').toUpperCase();   // pas de « JOURNALISTE » par défaut avant la 1re réplique
     setDialogueScene(sc);
     $('#dlg-pop').textContent = fmtNum(dlgElectorsShown(GameState.get().popularity));
 
