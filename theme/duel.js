@@ -115,7 +115,7 @@
       el.style.setProperty('--me', (opts.player && opts.player.color) || '#ff6a2b');
       el.style.setProperty('--op', (opts.rival && opts.rival.color) || '#e5484d');
       el.hidden = false;
-      requestAnimationFrame(() => { if (!G) return; resize(); startRound(); });
+      requestAnimationFrame(() => { if (!G) return; resize(); startRound(); idle(); });
     });
   }
   function setAva(box, c) {
@@ -123,9 +123,16 @@
     box.innerHTML = src ? '<img alt="" src="' + esc(src) + '">' : '<span>' + esc((c && c.face) || '🏈') + '</span>';
     box.style.setProperty('--c', (c && c.color) || '#4a6fd6');
   }
+  // Visée : on redessine en continu (vent animé)
+  function idle() {
+    if (!G) return;
+    if (G.phase === 'aim') draw();
+    G.idleRaf = requestAnimationFrame(idle);
+  }
   function stop() {
     if (!G) return;
     if (G.anim) cancelAnimationFrame(G.anim);
+    if (G.idleRaf) cancelAnimationFrame(G.idleRaf);
     clearTimeout(G.wait);
     G.el.hidden = true; G = null;
   }
@@ -140,7 +147,9 @@
     G.phase = 'aim'; G.drag = null; G.ball = null; G.ghost = null; G.t = 0;
     G.el.querySelector('.dl-round').textContent = fill(DT.throwN, { n: G.i + 1, total: DC.THROWS });
     const w = r.wind;
-    G.el.querySelector('.dl-wind').innerHTML = '💨 ' + (w > 0 ? '→ ' : w < 0 ? '← ' : '') + Math.abs(w) + ' <small>' + DT.mph + '</small>';
+    const wp = G.el.querySelector('.dl-wind');
+    wp.className = 'dl-pill dl-wind ' + (w > 0 ? 'r' : w < 0 ? 'l' : 'calm') + (Math.abs(w) >= 12 ? ' strong' : '');
+    wp.innerHTML = '💨 <span class="dl-wa">' + (w > 0 ? '➜' : w < 0 ? '➜' : '·') + '</span> ' + Math.abs(w) + ' <small>' + DT.mph + '</small>';
     G.el.querySelector('.dl-dist').innerHTML = '🎯 ' + Math.round(r.dist) + ' <small>' + DT.yds + '</small>';
     G.el.querySelector('.dl-hint').classList.remove('off');
     G.el.querySelector('.dl-pop').hidden = true;   // le résultat du lancer précédent disparaît
@@ -265,6 +274,7 @@
       c.lineWidth = y % 10 === 0 ? 2 : 1; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
       if (y % 10 === 0 && y > 0) { const n = proj(-8.5, y), s = n.s; c.font = '800 ' + Math.max(8, 16 * s * 1.6) + 'px Inter, sans-serif'; c.textAlign = 'center'; c.fillText(String(y), n.x, n.y - 3 * s); const m = proj(8.5, y); c.fillText(String(y), m.x, m.y - 3 * s); }
     }
+    windFx(c, W, H, fY, sky, r.wind);
     // cibles + receveur
     if (G.phase !== 'end') {
       const tg = DC.targetAt(r, G.t || 0);
@@ -277,7 +287,7 @@
       }
       // course du receveur (flèche : 1 seconde de course)
       if ((r.drift || r.weave) && G.phase === 'aim') {
-        const T = 1.3, pts = [];
+        const T = 0.55 + r.dist / 28, pts = [];   // sa course pendant le vol d'un ballon lancé jusqu'à lui
         for (let t = 0; t <= T + 1e-6; t += T / 24) { const q = DC.targetAt(r, t); pts.push(proj(q.x, q.y)); }
         c.setLineDash([5, 4]); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath();
         pts.forEach((q, i) => { if (i) c.lineTo(q.x, q.y); else c.moveTo(q.x, q.y); }); c.stroke(); c.setLineDash([]);
@@ -314,6 +324,44 @@
     } else if (G.phase === 'aim') {
       const p = proj(0, 0, 1.2); ball(c, p.x, p.y, 1.7, false);
     }
+  }
+  // Vent : traînées qui filent sur la pelouse (nombre, vitesse et longueur selon la force)
+  // et manche à air au milieu des tribunes, avec la force en mph.
+  function windFx(c, W, H, fY, sky, wind) {
+    const now = performance.now(), aw = Math.abs(wind || 0), d = Math.sign(wind || 0) || 1;
+    if (aw) {
+      const n = Math.round(6 + aw * 1.2), speed = 70 + aw * 20, len = 30 + aw * 4, span = W + len + 60, al = Math.min(.85, .45 + aw * .025);
+      c.lineCap = 'round'; c.lineWidth = 3;
+      for (let i = 0; i < n; i++) {
+        const fy = fY + 14 + ((i * 0.618) % 1) * (H * .84 - fY - 14);
+        let x = (((i * 0.377) % 1) * span + now / 1000 * speed * (0.85 + (i % 3) * .12)) % span;
+        x = wind > 0 ? x - len - 30 : W + 30 - x;      // x = queue de la traînée, x + d·len = tête
+        const g = c.createLinearGradient(x, 0, x + d * len, 0);
+        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,' + al.toFixed(2) + ')');
+        c.strokeStyle = g; c.beginPath(); c.moveTo(x, fy); c.lineTo(x + d * len, fy); c.stroke();
+      }
+      c.lineCap = 'butt';
+    }
+    // manche à air
+    const px = W / 2, top = sky + 6, bot = fY - 3, L = Math.min(W * .32, 26 + aw * 4.2);
+    c.fillStyle = 'rgba(10,18,32,.55)'; c.fillRect(px - 2.5, top - 2, 5, bot - top + 2);
+    c.fillStyle = '#d7dce4'; c.fillRect(px - 1.5, top, 3, bot - top);
+    const ang = Math.max(0, 1 - aw / 7) * 1.3;                 // calme : elle pend ; fort : à l'horizontale
+    const ux = d * Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux * d;
+    for (let k = 0; k < 5; k++) {
+      const t0 = k / 5, t1 = (k + 1) / 5, w0 = 7 - t0 * 3, w1 = 7 - t1 * 3;
+      const wob = (t) => Math.sin(now / (130 - Math.min(70, aw * 4)) - t * 5) * (0.6 + aw * .09) * t * 3;
+      const P = (t, w, sgn) => [px + ux * L * t + nx * (w * sgn + wob(t)), top + 4 + uy * L * t + ny * (w * sgn + wob(t)) * d];
+      const a = P(t0, w0, -1), b = P(t1, w1, -1), e = P(t1, w1, 1), f = P(t0, w0, 1);
+      c.fillStyle = k % 2 ? '#ffffff' : '#ff6a2b'; c.strokeStyle = '#2a1208'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(e[0], e[1]); c.lineTo(f[0], f[1]); c.closePath(); c.fill(); c.stroke();
+    }
+    // force du vent, sous la manche
+    const label = aw ? aw + ' ' + DT.mph.toUpperCase() : '0 ' + DT.mph.toUpperCase();
+    c.font = '900 13px Inter, sans-serif'; c.textAlign = 'center';
+    const tw = c.measureText(label).width + 14, ly = bot - 6;
+    c.fillStyle = 'rgba(10,18,32,.82)'; c.fillRect(px - tw / 2, ly - 13, tw, 18);
+    c.fillStyle = aw >= 12 ? '#ffd23f' : '#ffffff'; c.fillText(label, px, ly);
   }
   const opColor = () => (G.opts.rival && G.opts.rival.color) || '#e5484d';
   function dot(c, p, col, a) { c.globalAlpha = a; c.fillStyle = col; c.strokeStyle = '#0a1220'; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, Math.max(3, 7 * p.s), 0, Math.PI * 2); c.fill(); c.stroke(); c.globalAlpha = 1; }

@@ -72,3 +72,14 @@
 .dl-hub-tag { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.08); white-space: nowrap; }
 .dl-hub-tag.win { color: #4fd18b; } .dl-hub-tag.lose { color: #ff6b6b; } .dl-hub-tag.tie { color: #ffd23f; } .dl-hub-tag.wait { color: var(--text-dim); }
 .dl-pop[hidden] { display: none; }
+
+/* Vent : pastille plus visible, flèche animée dans le sens du vent */
+.dl-pill.dl-wind { font-size: 16px; padding: 6px 12px; }
+.dl-pill.dl-wind.strong { border-color: #ffd23f; color: #ffd23f; box-shadow: 0 0 12px rgba(255,210,63,.35); }
+.dl-wa { display: inline-block; }
+.dl-wind.r .dl-wa { animation: dlWindR .9s ease-in-out infinite; }
+.dl-wind.l .dl-wa { transform: scaleX(-1); animation: dlWindL .9s ease-in-out infinite; }
+.dl-wind.strong .dl-wa { animation-duration: .5s; }
+@keyframes dlWindR { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(4px); } }
+@keyframes dlWindL { 0%, 100% { transform: scaleX(-1) translateX(-2px); } 50% { transform: scaleX(-1) translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .dl-wa { animation: none !important; } }

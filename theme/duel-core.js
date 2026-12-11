@@ -29,8 +29,8 @@
   }
   const round1 = (v) => Math.round(v * 10) / 10;
 
-  // Les 7 lancers d'une graine : de plus en plus loin, vent et course de plus en plus marqués ;
-  // à partir du 3e, le receveur zigzague (weave = amplitude en yards, période ~1,7 s).
+  // Les 7 lancers d'une graine : de plus en plus loin, vent et course de plus en plus marqués.
+  // Course en ligne droite (prévisible) : on vise en lisant le vent et la course du receveur.
   function rounds(seed) {
     const r = rng('rounds|' + seed), out = [];
     for (let i = 0; i < THROWS; i++) {
@@ -38,9 +38,7 @@
       const x = round1((r() * 2 - 1) * (6 + i * 2));                     // position latérale
       const wind = Math.round((r() * 2 - 1) * (5 + i * 2.6));            // mph, + = vers la droite
       const drift = round1((r() < .5 ? -1 : 1) * (1.2 + r() * (1 + i * .8)));   // course (yards/s)
-      const weave = i < 2 ? 0 : round1(1.2 + r() * (0.8 + i * .35));
-      const ph = round1(r() * 6.28);
-      out.push({ dist, x, wind, drift, weave, ph });
+      out.push({ dist, x, wind, drift });
     }
     return out;
   }
