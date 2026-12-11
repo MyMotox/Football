@@ -731,6 +731,35 @@
 
 
     <!-- =========== BRIEFING =========== -->
+    <!-- =========== CASE « COUP DE FIL » : appel vidéo avec un rival (js/call.js) =========== -->
+    <section class="screen screen-call" data-screen="call">
+      <div class="call-room" id="call-room">
+        <div class="call-bg"></div>
+        <div class="call-top">
+          <div class="call-timer" id="call-timer">2:00</div>
+        </div>
+        <div class="call-stage">
+          <div class="call-ring"><i></i><i></i><i></i></div>
+          <div class="call-ava" id="call-ava"></div>
+          <div class="call-name" id="call-name"></div>
+          <div class="call-party" id="call-party"></div>
+          <div class="call-state" id="call-state">Appel en cours…</div>
+        </div>
+        <div class="call-self" id="call-self"></div>
+        <div class="call-subs">
+          <p class="call-sub-me" id="call-sub-me" hidden></p>
+          <p class="call-sub" id="call-sub" hidden></p>
+        </div>
+        <p class="call-hint">🔇 Ton micro est en pause pendant qu'il réfléchit et parle · <strong>✋ pour lui couper la parole</strong></p>
+        <div class="call-controls">
+          <button class="call-btn call-mic" id="call-mic" data-call="mic" aria-label="Couper le micro"><span class="call-ico-on">🎙️</span><span class="call-ico-off">🔇</span></button>
+          <button class="call-btn call-hang" data-call="hangup" aria-label="Raccrocher"><span>📞</span></button>
+          <button class="call-btn call-cut" id="call-cut" data-call="cut" aria-label="Couper la parole"><span>✋</span></button>
+        </div>
+      </div>
+      <div class="call-end" id="call-end" hidden></div>
+    </section>
+
     <section class="screen" data-screen="briefing">
       <header class="screen-header">
         <button class="icon-btn" data-action="back-timeline" aria-label="Retour">‹</button>
@@ -1227,6 +1256,20 @@
     </section>
 
     <!-- =========== POP-UP DÉBAT / SCÉNARIO PREMIUM =========== -->
+    <!-- Case « Coup de fil » : appel sans filtre ? -->
+    <div class="modal modal-center" id="modal-unfiltered" data-feature="unfiltered" hidden>
+      <div class="modal-backdrop" data-action="unfiltered-close"></div>
+      <div class="modal-mini">
+        <button class="modal-x" data-action="unfiltered-close" aria-label="Fermer">✕</button>
+        <div class="modal-mini-icon">🔥</div>
+        <h3 class="modal-title">Appel sans filtre&nbsp;?</h3>
+        <p class="modal-mini-desc"></p>
+        <p class="unf-note">Jamais de propos haineux ni de menaces. Modifiable à tout moment dans les Réglages.</p>
+        <button class="btn btn-unfiltered-yes" data-action="unfiltered-yes"><span class="btn-label btn-label-center">🔥 Appel sans filtre</span></button>
+        <button class="btn btn-ghost btn-unfiltered-no" data-action="unfiltered-no"><span class="btn-label btn-label-center">Non merci, appel classique</span></button>
+      </div>
+    </div>
+
     <div class="modal modal-center" id="modal-debate-lock" hidden>
       <div class="modal-backdrop" data-action="debate-lock-close"></div>
       <div class="modal-mini debate-lock-card">
@@ -1880,6 +1923,7 @@
   <script src="js/app.js"></script>
   <script src="js/quiz.js"></script>
   <script src="js/multiplayer.js"></script>
+  <script src="js/call.js"></script>
   <script src="js/clans.js"></script>
   <script src="js/board.js"></script>
   <script src="js/minigame-tutos.js"></script>

@@ -90,9 +90,9 @@ window.ShareCard = (() => {
     spot.addColorStop(0, 'rgba(255,209,102,.20)'); spot.addColorStop(1, 'rgba(255,209,102,0)');
     ctx.fillStyle = spot; ctx.fillRect(0, 0, W, H);
     // bande tricolore
-    ctx.fillStyle = '#2f6bff'; ctx.fillRect(0, 0, W / 3, 18);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(W / 3, 0, W / 3, 18);
-    ctx.fillStyle = '#e5484d'; ctx.fillRect(2 * W / 3, 0, W / 3, 18);
+    // (couleurs du thème : skin.js → GAME_SKIN.flagColors, 3 bandes égales)
+    const band = (window.GAME_SKIN && Array.isArray(GAME_SKIN.flagColors) && GAME_SKIN.flagColors.length === 3) ? GAME_SKIN.flagColors : ['#2f6bff', '#ffffff', '#e5484d'];
+    band.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(i * W / 3, 0, W / 3, 18); });
 
     // en-tête : logo + titre
     if (logo) { ctx.save(); roundRect(ctx, W / 2 - 70, 80, 140, 140, 32); ctx.clip(); ctx.drawImage(logo, W / 2 - 70, 80, 140, 140); ctx.restore(); }
