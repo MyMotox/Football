@@ -330,6 +330,8 @@ par format de scénario), `beats` (arcs narratifs), `choiceFormats`, `humor`, `t
 `events`, `evalExamples`, `guard`, `moderationContext`, `ticker`, `debates`,
 `manifCauses`, `budget`, `speech` (facultatif : cadre du mini-jeu Discours, qui l'emporte sur
 « grand discours devant le public » ; ex. qui parle, à qui, et ce qu'est une gaffe dans cet univers).
+`unfiltered` (facultatif : remplace tout le bloc du mode « sans filtre », ton, vocabulaire
+d'insultes **dans la langue du jeu**, exemples, limites absolues ; garder les limites).
 
 Règles de contenu, **non négociables** :
 - Univers **100 % fictif** : aucun nom de vraie personne vivante, de vrai club, de vraie
