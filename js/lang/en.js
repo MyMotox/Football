@@ -190,7 +190,7 @@
     "Rejoue tous les mini-jeux quand tu veux, sans énergie.": "Replay every mini-game whenever you want, no energy needed.",
     "⭐ Réservé aux membres Premium": "⭐ Premium members only",
     "🔓 Débloqué": "🔓 Unlocked",
-    "Rejoue n'importe quel mini-jeu, autant de fois que tu veux, sans énergie et sans effet sur {{ton:campagne}}. Réservé aux membres Premium.": "Replay any mini-game as many times as you want, no energy needed, and it never affects {{your:campagne}}. Premium members only.",
+    "Rejoue n'importe quel mini-jeu, autant de fois que tu veux, sans énergie. Tes gains de {{electeurs}} et de {{bulletins}} comptent toujours. Réservé aux membres Premium.": "Replay any mini-game as many times as you want, no energy needed. You still earn {{electeurs}} and {{bulletins}}. Premium members only.",
     "🔒 Premium": "🔒 Premium",
     "Le mode arcade, en illimité.": "Unlimited arcade mode.",
     "Rejoue tous les mini-jeux quand tu veux, sans énergie, avec Premium.": "Replay every mini-game whenever you want, no energy needed, with Premium.",
@@ -1465,8 +1465,10 @@
     "{{Debat}} {0}": "{{Debat}} vs {0}",
     "L'esquive": "The dodge",
     "Rejoue tous les mini-jeux": "Replay every mini-game",
-    "Bravo, tu as terminé {{ton:campagne}} ! Le mode arcade te permet de <strong>rejouer tous les mini-jeux à volonté</strong>, sans énergie et sans toucher à ta partie.<br><br>⭐ Il est <strong>réservé aux membres Premium</strong>.": "Nice job, you finished {{your:campagne}}! Arcade mode lets you <strong>replay every mini-game as often as you want</strong>, no energy needed, without touching your career.<br><br>⭐ It's <strong>for Premium members only</strong>.",
-    "<span class=\"btn-label btn-label-center\">⭐ Passer Premium</span>": "<span class=\"btn-label btn-label-center\">⭐ Go Premium</span>"
+    "Bravo, tu as terminé {{ton:campagne}} ! Le mode arcade te permet de <strong>rejouer tous les mini-jeux à volonté</strong>, sans énergie, et chaque partie te rapporte encore des {{electeurs}} et des {{bulletins}}.<br><br>⭐ Il est <strong>réservé aux membres Premium</strong>.": "Nice job, you finished {{your:campagne}}! Arcade mode lets you <strong>replay every mini-game as often as you want</strong>, no energy needed, and every game still earns you {{electeurs}} and {{bulletins}}.<br><br>⭐ It's <strong>for Premium members only</strong>.",
+    "<span class=\"btn-label btn-label-center\">⭐ Passer Premium</span>": "<span class=\"btn-label btn-label-center\">⭐ Go Premium</span>",
+    "Réservé aux membres Premium.": "Premium members only.",
+    "🎮 Arcade : +{0} {{bulletins}} !": "🎮 Arcade: +{0} {{bulletins}}!"
   };
   if (typeof module === 'object' && module.exports) module.exports = D;
   else { root.I18N_DICT = D; if (root.ThemeWords) root.ThemeWords.start(); }

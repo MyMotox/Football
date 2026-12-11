@@ -129,6 +129,7 @@ window.Auth = (() => {
   async function rewardBallots() { return jsonRequest('POST', '/api/ballots/reward'); }
   async function dailyClaim() { return jsonRequest('POST', '/api/daily/claim'); }
   async function questsClaim(id) { return jsonRequest('POST', '/api/quests/claim', { id }); }
+  async function arcadeReward() { return jsonRequest('POST', '/api/arcade/reward'); }
   async function mandateState(candidate) { return jsonRequest('POST', '/api/mandate/state', { candidate }); }
   async function mandateCase(caseIndex, candidate) { return jsonRequest('POST', '/api/mandate/case', { caseIndex, candidate }); }
   // Contenu du jour (le même pour tous) des mini-jeux du mandat écrits par l'IA : 'fuite' | 'agenda'
@@ -284,7 +285,7 @@ window.Auth = (() => {
     return jsonRequest('POST', '/api/iap/verify', body);
   }
 
-  return { setHomeDep, pushRegister, savePrefs, ticker, paywallView, resetPassword, signup, login, logout, me, markOnboarded, checkCandidate, donationStats, getMap, vote, rewardBallots, dailyClaim, questsClaim, mandateState, mandateCase, mandateGame, mandateDecide, mandatePlay, callStatus, callStart, callEnd, callLine, callJudge, mandateReset, mandateClear, notifBonus, instagramBonus, tiktokBonus, referral, boardList, boardPost, boardVote, boardDelete, sendSuggestion, slotsInfo, slotSwitch, slotCreate, loadSave, pushSave, deleteSave, leaderboard, myRank, candidatePopularity, electorsTotal, popularity, newsTopics, announcementsList, ideasCount, markPersonalSeen, deleteAccount, getToken,
+  return { setHomeDep, pushRegister, savePrefs, ticker, paywallView, resetPassword, signup, login, logout, me, markOnboarded, checkCandidate, donationStats, getMap, vote, rewardBallots, dailyClaim, questsClaim, arcadeReward, mandateState, mandateCase, mandateGame, mandateDecide, mandatePlay, callStatus, callStart, callEnd, callLine, callJudge, mandateReset, mandateClear, notifBonus, instagramBonus, tiktokBonus, referral, boardList, boardPost, boardVote, boardDelete, sendSuggestion, slotsInfo, slotSwitch, slotCreate, loadSave, pushSave, deleteSave, leaderboard, myRank, candidatePopularity, electorsTotal, popularity, newsTopics, announcementsList, ideasCount, markPersonalSeen, deleteAccount, getToken,
            checkoutInfo, createCheckout, createBallotCheckout, verifyCheckout, appleLogin, googleConfig, googleLogin, verifyIap,
            clan, theme, setPseudo, trackStoreRedirect, mpCreate, mpVoice, mpVoiceGet, mpBot, debateTopics, mpBotTurn, mpLobby, mpEvent, mpJoin, mpOpinion, mpOpinionSkip, mpOpinionPass, mpMatch, mpAnswer, mpEnd, mpCancel, mpJudge, mpLeaderboard, mpHistory, mpLog,
            getAntiBotToken };
