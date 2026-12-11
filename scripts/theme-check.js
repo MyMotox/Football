@@ -196,7 +196,7 @@ if (!Array.isArray(COLL.items) || !COLL.items.length) err('collectibles.items ma
 });
 if (!(COLL.eclairCount >= 1 && COLL.eclairCount <= (COLL.items || []).length)) err('collectibles.eclairCount : entre 1 et le nombre d\'objets');
 
-const KINDS = ['debat', 'poster', 'discours', 'twitter', 'manif', 'budget', 'urne', 'oeufs'];
+const KINDS = ['debat', 'poster', 'discours', 'twitter', 'manif', 'budget', 'urne', 'oeufs', 'appel'];
 const TL = C.timelines || {};
 ['complete', 'eclair'].forEach((name) => {
   const tl = TL[name];
@@ -215,7 +215,9 @@ const TL = C.timelines || {};
     if (n.opponent && n.opponent !== 'finale' && !charIds.has(n.opponent)) err(`${at}.opponent « ${n.opponent} » n'est pas un personnage`);
     if (n.selfSwap && !charIds.has(n.selfSwap)) err(`${at}.selfSwap « ${n.selfSwap} » n'est pas un personnage`);
     if (n.opponent && n.opponent !== 'finale' && !n.selfSwap && !(chars.find((c) => c.id === n.opponent) || {}).exclusive) warn(`${at} : duel sans selfSwap (si le joueur incarne ${n.opponent}, la case sera sautée)`);
-    if (n.kind && n.kind !== 'debat' && C.minigames && !C.minigames[n.kind === 'twitter' ? 'twitter' : n.kind]) err(`${at} : minigames.${n.kind} manquant`);
+    if (n.kind === 'appel' && n.callWith && n.callWith !== 'auto' && !charIds.has(n.callWith)) err(`${at}.callWith « ${n.callWith} » n'est pas un personnage`);
+    if (n.kind === 'appel' && F.calls === false) warn(`${at} : case « Coup de fil » alors que features.calls est coupé (case sautée)`);
+    if (n.kind && n.kind !== 'debat' && n.kind !== 'appel' && C.minigames && !C.minigames[n.kind === 'twitter' ? 'twitter' : n.kind]) err(`${at} : minigames.${n.kind} manquant`);
   });
   const last = tl[tl.length - 1];
   if (!last || last.day !== 0 || last.opponent !== 'finale') err(`timelines.${name} : la dernière case doit être { day: 0, opponent: 'finale', scenarioId: <format debate> }`);
