@@ -370,6 +370,7 @@
     S.end(res || 'win');
     S.stop();
     box.querySelector('.dl-next').addEventListener('click', () => {
+      if (!G) return;   // double appui : le duel est déjà fermé
       haptic('light');
       finish({ inputs: G.inputs.slice(), my: G.my, opp: rival ? G.opp : null, result: res });
     });
