@@ -367,12 +367,16 @@ Les icônes et splash natifs, favicons et `og-twitter.jpg` sont **générés** p
 Pour remplacer des **décors dessinés par le moteur** (sans toucher au moteur, donc sans
 conflit lors des mises à jour du template). `theme/skin.js` définit `window.GAME_SKIN` ;
 toute clé absente garde le décor par défaut. `theme/skin.css` est chargé après
-`css/styles.css` pour restyler.
+`css/styles.css` pour restyler. Les drapeaux des décors (meeting, bureau, manif, urne,
+podium) utilisent les variables `--flag-h` (bandes horizontales), `--flag-v` (drapeau qui
+pend), `--flag-a` / `--flag-b` (bords de banderole) : les redéfinir dans `:root` de `skin.css`
+pour un autre pays.
 
 | Clé | Remplace |
 |---|---|
 | `hq.<étape>(c, o, kit)` | décor de l'accueil (`js/hq.js`) ; étapes : `vide` (pas de partie), `garage` (> J-225), `permanence` (> J-150), `qg` (> J-30), `soiree`, `elysee` (victoire). `c` = pinceaux SVG, `o` = géométrie de la pièce, `kit` = outils du moteur (`shell`, `floorLines`, `floorBox`, `glow`, `poster`, `flagPole`…) |
 | `hq.body(female, col, raised, kit)` | le personnage de l'accueil et de la frise ; renvoie `<svg class="hq-body" viewBox="0 -10 24 40">…</svg>` (`kit.canvas()` donne les pinceaux, `raised` = poing levé quand la popularité est haute) |
+| `flagColors` | 3 couleurs de la bande en haut de la carte de partage (par défaut bleu-blanc-rouge) |
 | `timeline.colors` | couleurs du décor de la frise (`js/tlscenery.js` → `C` : `roofRed`, `roofBlue`, `wallA`…) |
 | `timeline.village(k, x, y, r)` | les maisons de campagne de la frise (emprise : 12 × 16 pixels logiques au-dessus de `(x, y)`). `k` = outils de dessin (`px`, `diamond`, `stamp`, `shadow`, `isoBox`, `isoBand`, `isoWindows`, `pine`, `oak`, `C`, `W`, `H`), `r()` = aléatoire déterministe ; 1 pixel logique = 3 px écran |
 | `timeline.building(k, x, y, r, u)` | les immeubles de ville (`u` = urbanisation 0…1) : renvoie `{ h, draw() }` ou `null` pour garder celui du moteur |
