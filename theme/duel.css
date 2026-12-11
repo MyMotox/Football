@@ -71,3 +71,4 @@
 .dl-take small { opacity: .8; }
 .dl-hub-tag { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.08); white-space: nowrap; }
 .dl-hub-tag.win { color: #4fd18b; } .dl-hub-tag.lose { color: #ff6b6b; } .dl-hub-tag.tie { color: #ffd23f; } .dl-hub-tag.wait { color: var(--text-dim); }
+.dl-pop[hidden] { display: none; }

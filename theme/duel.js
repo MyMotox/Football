@@ -27,7 +27,7 @@
     },
     memo: 'Throwing duel vs {rival}: {my} to {opp} ({res})',
     brief: {
-      description: 'A throwing duel against {rival}, live on the Hot Take Network. Same 5 throws for both of you: same targets, same wind. Best total wins the fans.',
+      description: 'A throwing duel against {rival}, live on the Hot Take Network. Same 7 throws for both of you: same targets, same wind. Best total wins the fans.',
       playerRole: 'Pull back like a slingshot to aim, release to throw. Hit the receiver in stride: the closer to the center, the more points.',
     },
     hub: {}, // textes de l'onglet Duels (voir plus bas)
@@ -40,7 +40,7 @@
     reward: '+{n} 🏆', signIn: 'Sign in to play duels.', posted: 'Challenge posted! You’ll be notified when someone takes it.',
     winToast: 'You won! +{n} 🏆', loseToast: 'Lost this one. Try another!', tieToast: 'Tie! No trophies this time.',
     by: 'by {p}', ago: { m: '{n} min ago', h: '{n} h ago', d: '{n} d ago', now: 'just now' },
-    how: 'Same 5 throws for both players: targets, wind and routes. Pull back like a slingshot to aim, the dotted line shows where the ball lands without wind. Win a player challenge: +100 🏆 (they count for your club). Daily challenges: +25 🏆.',
+    how: 'Same 7 throws for both players: targets, wind and routes. Pull back like a slingshot to aim, the dotted line shows where the ball lands without wind. Win a player challenge: +100 🏆 (they count for your club). Daily challenges: +25 🏆.',
   }, DT.hub || {});
   const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v) ? v[k] : m);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -143,6 +143,7 @@
     G.el.querySelector('.dl-wind').innerHTML = '💨 ' + (w > 0 ? '→ ' : w < 0 ? '← ' : '') + Math.abs(w) + ' <small>' + DT.mph + '</small>';
     G.el.querySelector('.dl-dist').innerHTML = '🎯 ' + Math.round(r.dist) + ' <small>' + DT.yds + '</small>';
     G.el.querySelector('.dl-hint').classList.remove('off');
+    G.el.querySelector('.dl-pop').hidden = true;   // le résultat du lancer précédent disparaît
     draw();
   }
 
@@ -275,10 +276,13 @@
         c.lineWidth = 2; c.strokeStyle = cols[k]; c.stroke();
       }
       // course du receveur (flèche : 1 seconde de course)
-      if (r.drift && G.phase === 'aim') {
-        const a = proj(r.x, r.dist), b = proj(r.x + r.drift, r.dist);
-        c.setLineDash([5, 4]); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.setLineDash([]);
-        const dir = Math.sign(b.x - a.x); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(b.x + dir * 7, b.y); c.lineTo(b.x - dir * 2, b.y - 5); c.lineTo(b.x - dir * 2, b.y + 5); c.fill();
+      if ((r.drift || r.weave) && G.phase === 'aim') {
+        const T = 1.3, pts = [];
+        for (let t = 0; t <= T + 1e-6; t += T / 24) { const q = DC.targetAt(r, t); pts.push(proj(q.x, q.y)); }
+        c.setLineDash([5, 4]); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath();
+        pts.forEach((q, i) => { if (i) c.lineTo(q.x, q.y); else c.moveTo(q.x, q.y); }); c.stroke(); c.setLineDash([]);
+        const b = pts[pts.length - 1], a2 = pts[pts.length - 3], dir = Math.sign(b.x - a2.x) || 1;
+        c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(b.x + dir * 7, b.y); c.lineTo(b.x - dir * 2, b.y - 5); c.lineTo(b.x - dir * 2, b.y + 5); c.fill();
       }
       receiver(c, proj(tg.x, tg.y));
     }
@@ -305,10 +309,10 @@
     // le ballon (au départ dans les mains du QB, puis en vol avec son ombre)
     if (G.ball) {
       const sh = proj(G.ball.x, G.ball.y), p = proj(G.ball.x, G.ball.y, G.ball.h);
-      c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(sh.x, sh.y, 9 * sh.s, 3.5 * sh.s, 0, 0, Math.PI * 2); c.fill();
-      ball(c, p.x, p.y, Math.max(.55, p.s * 1.35), G.ball.who === 'op');
+      c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(sh.x, sh.y, 14 * sh.s, 5.5 * sh.s, 0, 0, Math.PI * 2); c.fill();
+      ball(c, p.x, p.y, Math.max(.9, p.s * 2.2), G.ball.who === 'op');
     } else if (G.phase === 'aim') {
-      const p = proj(0, 0, 1.2); ball(c, p.x, p.y, 1, false);
+      const p = proj(0, 0, 1.2); ball(c, p.x, p.y, 1.7, false);
     }
   }
   const opColor = () => (G.opts.rival && G.opts.rival.color) || '#e5484d';

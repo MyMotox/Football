@@ -13,10 +13,10 @@
   else root.DuelCore = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const THROWS = 5;
+  const THROWS = 7;
   const MIN_YDS = 6, MAX_YDS = 62;            // portée selon la puissance
   const MAX_ANGLE = 30;
-  const RINGS = [1.3, 2.6, 4.2, 6.2];          // rayons des cibles (yards)
+  const RINGS = [1.1, 2.2, 3.6, 5.4];          // rayons des cibles (yards)
   const RING_PTS = [100, 70, 40, 15];
   const MAX_SCORE = THROWS * RING_PTS[0];
 
@@ -29,15 +29,18 @@
   }
   const round1 = (v) => Math.round(v * 10) / 10;
 
-  // Les 5 lancers d'une graine : de plus en plus loin, vent et course de plus en plus marqués.
+  // Les 7 lancers d'une graine : de plus en plus loin, vent et course de plus en plus marqués ;
+  // à partir du 3e, le receveur zigzague (weave = amplitude en yards, période ~1,7 s).
   function rounds(seed) {
     const r = rng('rounds|' + seed), out = [];
     for (let i = 0; i < THROWS; i++) {
-      const dist = round1(14 + i * 8 + r() * 8);                         // 14 → ~54 yards
-      const x = round1((r() * 2 - 1) * (6 + i * 2.5));                   // position latérale
-      const wind = Math.round((r() * 2 - 1) * (4 + i * 3));              // mph, + = vers la droite
-      const drift = i === 0 ? 0 : round1((r() < .5 ? -1 : 1) * (1.5 + r() * (1 + i)));   // course (yards/s)
-      out.push({ dist, x, wind, drift });
+      const dist = round1(12 + i * 6.5 + r() * 7);                       // 12 → ~58 yards
+      const x = round1((r() * 2 - 1) * (6 + i * 2));                     // position latérale
+      const wind = Math.round((r() * 2 - 1) * (5 + i * 2.6));            // mph, + = vers la droite
+      const drift = round1((r() < .5 ? -1 : 1) * (1.2 + r() * (1 + i * .8)));   // course (yards/s)
+      const weave = i < 2 ? 0 : round1(1.2 + r() * (0.8 + i * .35));
+      const ph = round1(r() * 6.28);
+      out.push({ dist, x, wind, drift, weave, ph });
     }
     return out;
   }
@@ -53,7 +56,7 @@
     return { x, y: range, t, range, windDrift, a, p };
   }
   // Position du receveur au temps t (il court latéralement pendant le vol)
-  function targetAt(round, t) { return { x: round.x + round.drift * t, y: round.dist }; }
+  function targetAt(round, t) { return { x: round.x + round.drift * t + (round.weave || 0) * (Math.sin(3.7 * t + (round.ph || 0)) - Math.sin(round.ph || 0)), y: round.dist }; }
   function points(d) { for (let i = 0; i < RINGS.length; i++) if (d <= RINGS[i]) return RING_PTS[i]; return 0; }
 
   function throwResult(round, input) {
@@ -62,7 +65,7 @@
     return { x: f.x, y: f.y, t: f.t, tx: tg.x, ty: tg.y, d: round1(d), pts: points(d) };
   }
 
-  // Gestes valides : 5 objets { a, p } numériques dans les bornes.
+  // Gestes valides : THROWS objets { a, p } numériques dans les bornes.
   function validInputs(inputs) {
     return Array.isArray(inputs) && inputs.length === THROWS && inputs.every(i => i && typeof i === 'object'
       && Number.isFinite(i.a) && Number.isFinite(i.p) && Math.abs(i.a) <= MAX_ANGLE && i.p >= 0 && i.p <= 1);
@@ -77,7 +80,7 @@
   // Geste parfait pour un lancer (vise le receveur là où il sera, en tenant compte du vent)
   function solve(round) {
     const p = Math.max(0, Math.min(1, (round.dist - MIN_YDS) / (MAX_YDS - MIN_YDS)));
-    const t = 0.55 + round.dist / 28, tx = round.x + round.drift * t, wind = round.wind * 0.085 * t;
+    const t = 0.55 + round.dist / 28, tx = targetAt(round, t).x, wind = round.wind * 0.085 * t;
     const a = Math.atan((tx - wind) / round.dist) * 180 / Math.PI;
     return { a: Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, a)), p };
   }
