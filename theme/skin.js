@@ -687,5 +687,10 @@
     inks: ['#0a1220', '#0a1220', '#0a1220', '#b22234', '#1f3f8a'],
   };
 
-  window.GAME_SKIN = { hq, timeline, flagColors: ['#b22234', '#ffffff', '#3c3b6e'], minigames: { poster, urne, oeufs, manif } };
+  // Décors des scénarios de dialogue : images générées par Grok (theme/assets/decors), préchargées.
+  const decorImages = {};
+  ['debate', 'matinale', 'tvnews', 'radio', 'crisis', 'meeting', 'market', 'office'].forEach((k) => { decorImages[k] = 'theme/assets/decors/' + k + '.jpg'; });
+  setTimeout(() => Object.values(decorImages).forEach((u) => { const im = new Image(); im.src = u; }), 2500);
+
+  window.GAME_SKIN = { hq, timeline, decorImages, flagColors: ['#b22234', '#ffffff', '#3c3b6e'], minigames: { poster, urne, oeufs, manif } };
 })();
