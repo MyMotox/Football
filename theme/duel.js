@@ -742,5 +742,5 @@
     const rival = (sc && sc.npc && sc.npc.name) || 'your rival';
     return { description: fill(DT.brief.description, { rival }), playerRole: fill(DT.brief.playerRole, { rival }) };
   }
-  window.GAME_DUEL = { play, stop, hub, history, open, brief, rounds: DC.THROWS };
+  window.GAME_DUEL = { play, stop, hub, history, open, brief, rounds: DC.THROWS, arcade: { emoji: '🏈', label: DT.title } };
 })();
