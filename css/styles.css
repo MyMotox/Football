@@ -6655,6 +6655,7 @@ body.force-update-on { overflow: hidden; }
 
 .mgo-cand { position: absolute; left: 50%; top: 44%; width: 52%; max-width: 260px; aspect-ratio: 1; transform: translate(-50%, -50%); transition: left .16s cubic-bezier(.3,1.3,.5,1), transform .14s ease-out; z-index: 3; }
 .mgo-face { position: absolute; inset: 0; }
+.mgo-stage img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .mgo-face img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(0,0,0,.55));
   -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, #000 80%, transparent 100%); }
 .mgo-face .frame-1 { display: none; }
