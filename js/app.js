@@ -1469,7 +1469,11 @@
     const SLOT = 110;
     const TOP = 50;
     const BUBBLE = 64;
-    const totalH = TOP + (visibleNodes.length - 1) * SLOT + BUBBLE + 30;
+    // Campagne gagnée : une case « Mode arcade » (plus large, centrée) suit la dernière case.
+    let showArcade = false; try { showArcade = visibleNodes.length > 0 && arcadeUnlocked(); } catch (_) {}
+    const ARC_H = 76;
+    const arcY = TOP + visibleNodes.length * SLOT + BUBBLE / 2 + 6;
+    const totalH = showArcade ? arcY + ARC_H / 2 + 46 : TOP + (visibleNodes.length - 1) * SLOT + BUBBLE + 30;
     list.style.height = totalH + 'px';
 
     const xs = visibleNodes.map((v, i) => {
@@ -1532,6 +1536,10 @@
       const x1 = xs[i],     y1 = ys[i];
       const cy = (y0 + y1) / 2;
       d += ` C ${x0} ${cy}, ${x1} ${cy}, ${x1} ${y1}`;
+    }
+    if (showArcade) {
+      const x0 = xs[xs.length - 1], y0 = ys[ys.length - 1], cy = (y0 + arcY) / 2;
+      d += ` C ${x0} ${cy}, 50 ${cy}, 50 ${arcY}`;
     }
     const path = document.createElementNS(svgNS, 'path');
     path.classList.add('tl-path-stroke');
@@ -1645,6 +1653,17 @@
       }
     });
 
+    if (showArcade) {
+      const prem = GameState.isPremium();
+      const arc = document.createElement('div');
+      arc.className = 'tl-arcade' + (prem ? '' : ' locked');
+      arc.style.top = (arcY - ARC_H / 2) + 'px';
+      arc.innerHTML = '<button class="tl-arcade-btn" data-action="tl-arcade"><span class="tl-arcade-emoji" aria-hidden="true">🎮</span>' +
+        '<span class="tl-arcade-txt"><b>' + L("Mode arcade") + '</b><small>' + L("Rejoue tous les mini-jeux") + '</small></span>' +
+        '<span class="tl-arcade-tag">' + (prem ? L("Jouer ▶") : L("🔒 Premium")) + '</span></button>';
+      list.appendChild(arc);
+    }
+
     // Mode histoire : on garde la géométrie du tracé et on pose le personnage à côté de la case à jouer
     tlGeom = { xs: xs.slice(), ys: ys.slice(), idxs: visibleNodes.map(v => v.idx) };
     try { placeStoryWalker(list); } catch (e) { console.warn('[story]', e); }
@@ -1661,6 +1680,7 @@
           // atteinte = jouée, ou la campagne en est arrivée là (cases premium comprises)
           reached: GameState.isCompleted(idx) || node.day >= s.currentDay,
         }));
+        if (showArcade) points.push({ xPct: 50, y: arcY, done: true, reached: true });
         const exclude = [...list.querySelectorAll('.tl-monument')].map(m => {
           const top = parseFloat(m.style.top) || 0;
           const onLeft = m.style.left && m.style.left !== 'auto';
@@ -5821,6 +5841,12 @@
     if (!arcadeUnlocked()) { toast(L("Gagne {{ton:campagne}} pour débloquer le mode arcade.")); return; }
     showScreen('arcade'); renderArcade();
   }
+  // Case « Mode arcade » au bout de la frise : Premium → page arcade ; sinon pop-up d'explication.
+  function onTimelineArcade() {
+    window.GameHaptics?.light?.();
+    if (GameState.isPremium()) return openArcade();
+    $('#modal-arcade').hidden = false;
+  }
   function playArcade(idx) {
     if (!GameState.get().candidate) { toast(L("Choisissez d'abord {{un:candidat}}.")); return showScreen('candidate'); }
     if (!timeline[idx]) return;
@@ -8306,6 +8332,9 @@
         case 'close-custom-candidate': closeCustomCandidate(); break;
         case 'save-custom-candidate': saveCustomCandidate(); break;
         case 'close-monument': closeMonumentPopup(); break;
+        case 'tl-arcade': onTimelineArcade(); break;
+        case 'close-arcade-modal': $('#modal-arcade').hidden = true; break;
+        case 'arcade-paywall': $('#modal-arcade').hidden = true; openPaywall(-1, 'arcade'); break;
       }
     });
 

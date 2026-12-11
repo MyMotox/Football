@@ -1463,7 +1463,10 @@
     "Fais le test · {0} questions · {1} min": "Take the quiz · {0} questions · {1} min",
     "{{Ton:parti}}": "{{Your:parti}}",
     "{{Debat}} {0}": "{{Debat}} vs {0}",
-    "L'esquive": "The dodge"
+    "L'esquive": "The dodge",
+    "Rejoue tous les mini-jeux": "Replay every mini-game",
+    "Bravo, tu as terminé {{ton:campagne}} ! Le mode arcade te permet de <strong>rejouer tous les mini-jeux à volonté</strong>, sans énergie et sans toucher à ta partie.<br><br>⭐ Il est <strong>réservé aux membres Premium</strong>.": "Nice job, you finished {{your:campagne}}! Arcade mode lets you <strong>replay every mini-game as often as you want</strong>, no energy needed, without touching your career.<br><br>⭐ It's <strong>for Premium members only</strong>.",
+    "<span class=\"btn-label btn-label-center\">⭐ Passer Premium</span>": "<span class=\"btn-label btn-label-center\">⭐ Go Premium</span>"
   };
   if (typeof module === 'object' && module.exports) module.exports = D;
   else { root.I18N_DICT = D; if (root.ThemeWords) root.ThemeWords.start(); }

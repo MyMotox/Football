@@ -1195,6 +1195,19 @@
       </div>
     </div>
 
+    <div class="modal modal-center" id="modal-arcade" hidden>
+      <div class="modal-backdrop" data-action="close-arcade-modal"></div>
+      <div class="modal-mini">
+        <div class="modal-mini-icon arcade-mini-icon">🎮</div>
+        <h3 class="modal-title">Mode arcade</h3>
+        <p class="modal-mini-desc">Bravo, tu as terminé {{ton:campagne}} ! Le mode arcade te permet de <strong>rejouer tous les mini-jeux à volonté</strong>, sans énergie et sans toucher à ta partie.<br><br>⭐ Il est <strong>réservé aux membres Premium</strong>.</p>
+        <div class="modal-mini-actions">
+          <button class="btn btn-ghost"   data-action="close-arcade-modal"><span class="btn-label btn-label-center">Plus tard</span></button>
+          <button class="btn btn-primary" data-action="arcade-paywall"><span class="btn-label btn-label-center">⭐ Passer Premium</span></button>
+        </div>
+      </div>
+    </div>
+
     <!-- =========== PAYWALL (écran dédié) =========== -->
     <section class="screen" data-screen="paywall">
       <div class="paywall-page">
