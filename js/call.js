@@ -15,7 +15,7 @@ window.Call = (() => {
   const $ = (id) => document.getElementById(id);
   const UI = () => window.GameUI || {};
   const toast = (m, ms) => UI().toast && UI().toast(m, ms);
-  const Lx = (s, v) => (window.L ? window.L(s, v) : s);
+  const L = (s, v) => (window.L ? window.L(s, v) : s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const portrait = (c, f) => `theme/assets/portraits/${esc(c.img)}${f}.png`;
   const firstName = (c) => String((c && c.name) || '').split(' ')[0];
@@ -72,7 +72,7 @@ window.Call = (() => {
              sub: '', subMe: '', speaking: false, raf: 0, stopRing: null, musicWasOn: false };
     renderRoom(cand);
     setView('room');
-    setState(Lx("Appel en cours…"), 'ringing');
+    setState(L("Appel en cours…"), 'ringing');
     try { const a = window.GameAudio && GameAudio.getCfg(); call.musicWasOn = !!(a && a.music); GameAudio?.pauseMusic?.(); GameAudio?.setCallActive?.(true); } catch (_) {}
     if (ctx && !isIOS()) { try { await ctx.resume(); } catch (_) {} call.stopRing = ringback(ctx); }
     else if (ctx) { try { ctx.close(); } catch (_) {} call.ctx = null; }
@@ -85,18 +85,18 @@ window.Call = (() => {
     // 1) micro
     try { if (navigator.audioSession) { call.prevSession = navigator.audioSession.type; navigator.audioSession.type = 'auto'; } } catch (_) {}
     try { call.mic = await navigator.mediaDevices.getUserMedia(micConstraints()); }
-    catch (e) { return fail(Lx("🎙️ Autorise le micro pour parler à ton rival (réglages du téléphone ou du navigateur)."), 'mic'); }
+    catch (e) { return fail(L("🎙️ Autorise le micro pour parler à ton rival (réglages du téléphone ou du navigateur)."), 'mic'); }
     if (!call || call.ended) return;
     // 2) jeton (le serveur vérifie l'accès à la case)
     let tok;
     try {
       const me = (window.GameState && GameState.get().candidate) || {};
       tok = await window.Auth.callStart({ candidateId: cand.id, playerName: me.name || '', unfiltered: unfOn(), scenario: scen && !scen.free ? 'plus' : 'free' });
-    } catch (e) { return fail((e && e.message) || Lx("Le rival ne répond pas."), (e && e.status === 403) ? 'locked' : 'error'); }
+    } catch (e) { return fail((e && e.message) || L("Le rival ne répond pas."), (e && e.status === 403) ? 'locked' : 'error'); }
     if (!call || call.ended) return;
     call.left = call.dur = tok.durSec;
     call.mistral = tok.engine === 'mistral'; call.hist = [];
-    if (call.mistral) toast(Lx("🔥 Sans filtre : ton rival ne retient plus ses coups"), 2600);
+    if (call.mistral) toast(L("🔥 Sans filtre : ton rival ne retient plus ses coups"), 2600);
     // 3) WebRTC
     try {
       const pc = new RTCPeerConnection(); call.pc = pc;
@@ -116,7 +116,7 @@ window.Call = (() => {
       });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       await pc.setRemoteDescription({ type: 'answer', sdp: await r.text() });
-    } catch (e) { return fail(Lx("La ligne est coupée ({0}). Réessaie dans un instant.", [(e && e.message) || 'réseau'])); }
+    } catch (e) { return fail(L("La ligne est coupée ({0}). Réessaie dans un instant.", [(e && e.message) || 'réseau'])); }
   }
 
   function onConnected() {
@@ -180,7 +180,7 @@ window.Call = (() => {
         call.mic = ms; watchTrack(nt);
         setMicLive(!call.aiTalking);
       } else ms.getTracks().forEach(t => t.stop());
-    } catch (_) { toast(Lx("🎙️ Le micro a été coupé. Raccroche puis rappelle."), 3500); }
+    } catch (_) { toast(L("🎙️ Le micro a été coupé. Raccroche puis rappelle."), 3500); }
     if (call) call.recovering = false;
   }
   // iPhone : sans le traitement « appel » d'iOS, la voix sortait moins fort → ampli + limiteur.
@@ -204,9 +204,9 @@ window.Call = (() => {
     if (!call || call.ended) return;
     if (call.mlBusy) { call.mlPending = true; if (!call.audioPlaying) call.mlStale = true; return; }
     call.mlBusy = true; call.mlPending = false; call.mlStale = false;
-    call.newLine = true; call.sub = (first ? '📞 ' : '💬 ') + (first ? Lx("{0} décroche…", [firstName(call.cand)]) : Lx("{0} prépare sa réponse…", [firstName(call.cand)])); showSub();
+    call.newLine = true; call.sub = (first ? '📞 ' : '💬 ') + (first ? L("{0} décroche…", [firstName(call.cand)]) : L("{0} prépare sa réponse…", [firstName(call.cand)])); showSub();
     let r = null;
-    try { r = await window.Auth.callLine(call.hist.slice(-12), first); } catch (e) { r = null; toast((e && e.message) || Lx("Le rival ne répond plus."), 2500); }
+    try { r = await window.Auth.callLine(call.hist.slice(-12), first); } catch (e) { r = null; toast((e && e.message) || L("Le rival ne répond plus."), 2500); }
     if (!call || call.ended) return;
     const restartIfStale = () => {
       if (!call.mlStale) return false;
@@ -308,7 +308,7 @@ window.Call = (() => {
       // Fin de ta phrase : micro en pause PENDANT QU'IL RÉFLÉCHIT (sinon ses réponses se décalent).
       if (!call.aiTalking) {
         setAiTalking(true); call.thinking = true;
-        call.newLine = true; call.sub = '💭 ' + Lx("{0} réfléchit…", [firstName(call.cand)]); showSub();
+        call.newLine = true; call.sub = '💭 ' + L("{0} réfléchit…", [firstName(call.cand)]); showSub();
       }
     } else if (t === 'conversation.item.input_audio_transcription.completed') {
       call.awaitT = 0;
@@ -353,7 +353,7 @@ window.Call = (() => {
     if (s) { s.textContent = call.sub; s.hidden = !call.sub; s.scrollTop = s.scrollHeight; }
     if (me) {
       const listening = call.subMe === '…';
-      me.textContent = call.subMe ? (listening ? Lx("🎙️ Je t'écoute…") : Lx("Toi : {0}", [call.subMe])) : '';
+      me.textContent = call.subMe ? (listening ? L("🎙️ Je t'écoute…") : L("Toi : {0}", [call.subMe])) : '';
       me.classList.toggle('listening', listening); me.hidden = !call.subMe;
     }
   }
@@ -378,7 +378,7 @@ window.Call = (() => {
     if (!call || !call.mic) return;
     call.muted = !call.muted;
     setMicLive(!call.aiTalking);
-    const b = $('call-mic'); if (b) { b.classList.toggle('off', call.muted); b.setAttribute('aria-label', call.muted ? Lx("Réactiver le micro") : Lx("Couper le micro")); }
+    const b = $('call-mic'); if (b) { b.classList.toggle('off', call.muted); b.setAttribute('aria-label', call.muted ? L("Réactiver le micro") : L("Couper le micro")); }
     window.GameHaptics?.light?.();
   }
   function interrupt() {
@@ -409,7 +409,7 @@ window.Call = (() => {
       const box = $('call-end');
       if (box) {
         box.style.setProperty('--cc', c.cand.color || '#4a86ff');
-        box.innerHTML = `<div class="call-end-ava"><img src="${portrait(c.cand, 0)}" alt=""></div><h2 class="call-end-title">${esc(reason === 'time' ? Lx("Temps écoulé !") : Lx("Appel terminé"))}</h2><p class="call-end-sub">${esc(Lx("⚖️ Le verdict tombe…"))}</p>`;
+        box.innerHTML = `<div class="call-end-ava"><img src="${portrait(c.cand, 0)}" alt=""></div><h2 class="call-end-title">${esc(reason === 'time' ? L("Temps écoulé !") : L("Appel terminé"))}</h2><p class="call-end-sub">${esc(L("⚖️ Le verdict tombe…"))}</p>`;
         setView('end');
       }
     }
