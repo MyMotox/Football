@@ -15,7 +15,7 @@
   'use strict';
   const THROWS = 7;
   const MIN_YDS = 6, MAX_YDS = 62;            // portée selon la puissance
-  const MAX_ANGLE = 30;
+  const MAX_ANGLE = 38;
   const RINGS = [1.7, 3.2, 5.0, 7.2];          // rayons des cibles (yards) : larges, esprit arcade
   const RING_PTS = [100, 70, 40, 15];
   const MAX_SCORE = THROWS * RING_PTS[0];
@@ -28,6 +28,7 @@
     return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
   const round1 = (v) => Math.round(v * 10) / 10;
+  const WIND_K = 0.22;   // dérive du vent : yards par mph et par seconde de vol
 
   // Les 7 lancers d'une graine : de plus en plus loin, vent et course de plus en plus marqués.
   // Course en ligne droite (prévisible) : on vise en lisant le vent et la course du receveur.
@@ -36,7 +37,7 @@
     for (let i = 0; i < THROWS; i++) {
       const dist = round1(12 + i * 6.5 + r() * 7);                       // 12 → ~58 yards
       const x = round1((r() * 2 - 1) * (6 + i * 2));                     // position latérale
-      const wind = Math.round((r() * 2 - 1) * (5 + i * 2.6));            // mph, + = vers la droite
+      const wu = r() * 2 - 1, wind = (wu < 0 ? -1 : 1) * Math.round(4 + Math.abs(wu) * (5 + i * 2.6));   // mph, + = vers la droite (jamais calme)
       const drift = round1((r() < .5 ? -1 : 1) * (1.2 + r() * (1 + i * .8)));   // course (yards/s)
       out.push({ dist, x, wind, drift });
     }
@@ -57,7 +58,7 @@
     const p = Math.max(0, Math.min(1, Number(input && input.p) || 0));
     const range = MIN_YDS + p * (MAX_YDS - MIN_YDS);
     const t = 0.55 + range / 28;                                         // temps de vol (s)
-    const windDrift = round.wind * 0.085 * t;                            // dérive due au vent (yards)
+    const windDrift = round.wind * WIND_K * t;                            // dérive due au vent (yards)
     const x = range * Math.tan(a * Math.PI / 180) + windDrift;
     return { x, y: range, t, range, windDrift, a, p };
   }
@@ -89,7 +90,7 @@
   function solve(round) {
     const { t, R } = arrive(round);
     const p = Math.max(0, Math.min(1, (R - MIN_YDS) / (MAX_YDS - MIN_YDS)));
-    const tx = targetAt(round, t).x, wind = round.wind * 0.085 * t;
+    const tx = targetAt(round, t).x, wind = round.wind * WIND_K * t;
     const a = Math.atan((tx - wind) / R) * 180 / Math.PI;
     return { a: Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, a)), p };
   }
