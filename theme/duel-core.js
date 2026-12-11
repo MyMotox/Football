@@ -16,7 +16,7 @@
   const THROWS = 7;
   const MIN_YDS = 6, MAX_YDS = 62;            // portée selon la puissance
   const MAX_ANGLE = 30;
-  const RINGS = [1.1, 2.2, 3.6, 5.4];          // rayons des cibles (yards)
+  const RINGS = [1.7, 3.2, 5.0, 7.2];          // rayons des cibles (yards) : larges, esprit arcade
   const RING_PTS = [100, 70, 40, 15];
   const MAX_SCORE = THROWS * RING_PTS[0];
 
@@ -88,7 +88,7 @@
     const k = 1 - Math.max(0, Math.min(1, Number(skill) || 0));
     return clean(rounds(seed).map((rd) => {
       const s = solve(rd);
-      return { a: Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, s.a + g() * (0.6 + 4.2 * k))), p: Math.max(0, Math.min(1, s.p + g() * (0.012 + 0.07 * k))) };
+      return { a: Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, s.a + g() * (0.8 + 5.4 * k))), p: Math.max(0, Math.min(1, s.p + g() * (0.016 + 0.09 * k))) };
     }));
   }
 

@@ -36,13 +36,13 @@
   pointer-events: none; animation: dlHint 1.4s ease-in-out infinite; transition: opacity .2s; }
 .dl-hint.off { opacity: 0; animation: none; }
 @keyframes dlHint { 50% { transform: translateY(6px); } }
-.dl-pop { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
-  padding: 6px 14px; border-radius: 10px; font: 700 16px 'Silkscreen', monospace; background: rgba(10,18,32,.85); color: #fff; border: 2px solid #fff;
-  animation: dlPop .35s cubic-bezier(.3,1.6,.5,1); }
-.dl-pop.me.big { color: #ffd23f; border-color: #ffd23f; font-size: 20px; }
+.dl-pop { position: absolute; left: 50%; top: 22%; transform: translateX(-50%) rotate(-3deg); white-space: nowrap; pointer-events: none;
+  padding: 8px 18px; border-radius: 12px; font: 700 20px 'Silkscreen', monospace; background: rgba(10,18,32,.9); color: #fff; border: 3px solid #fff;
+  box-shadow: 0 5px 0 rgba(0,0,0,.45); text-shadow: 2px 2px 0 #0a1220; animation: dlPop .45s cubic-bezier(.3,1.8,.5,1); }
+.dl-pop.me.big { color: #ffd23f; border-color: #ffd23f; font-size: 26px; box-shadow: 0 5px 0 rgba(0,0,0,.45), 0 0 24px rgba(255,210,63,.55); }
 .dl-pop.op { border-color: var(--op); color: #ffd0d2; font-size: 13px; }
 .dl-pop.miss { color: #aab3c5; border-color: #5b6477; }
-@keyframes dlPop { from { transform: translateX(-50%) scale(.5); opacity: 0; } }
+@keyframes dlPop { from { transform: translateX(-50%) rotate(-12deg) scale(.3); opacity: 0; } 60% { transform: translateX(-50%) rotate(2deg) scale(1.15); } }
 
 /* fin */
 .dl-end { position: absolute; left: 7%; right: 7%; top: 18%; padding: 18px 16px 16px; text-align: center; border-radius: 18px;

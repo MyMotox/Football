@@ -78,8 +78,100 @@
     return el;
   }
 
+
+  /* ---------------------------------------------------------------
+     SONS (synthétisés, aucun fichier) : rumeur du stade, sifflet, élastique,
+     lancer, réception + jingle selon les points, foule, fanfare de fin.
+     Respecte les réglages « effets sonores » et leur volume du moteur.
+     --------------------------------------------------------------- */
+  const S = (() => {
+    let ac = null, out = null, nb = null, amb = null;
+    const vol = () => { const g = (window.GameAudio && GameAudio.getCfg) ? GameAudio.getCfg() : { sfx: true, sfxVol: .5 }; return g.sfx ? (g.sfxVol || 0) : 0; };
+    function ctx() {
+      const v = vol(); if (!v) return null;
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+        try { ac = new AC(); out = ac.createGain(); out.connect(ac.destination); } catch (_) { ac = null; return null; }
+        document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else if (G) ac.resume().catch(() => {}); });
+      }
+      if (ac.state !== 'running') ac.resume().catch(() => {});
+      out.gain.value = v;
+      return ac;
+    }
+    function noiseBuf(c) {
+      if (nb) return nb;
+      nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+      const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return nb;
+    }
+    function env(c, g, at, v, atk, dur) {
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), at + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    }
+    function tone(f, at, dur, type, v, f2) {
+      const c = ctx(); if (!c) return; const t = c.currentTime + (at || 0);
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'square'; o.frequency.setValueAtTime(f, t);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      env(c, g, t, v, .008, dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + .02);
+    }
+    function noise(at, dur, v, type, f0, f1, q, atk) {
+      const c = ctx(); if (!c) return; const t = c.currentTime + (at || 0);
+      const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      n.buffer = noiseBuf(c); n.loop = true;
+      f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t);
+      if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      env(c, g, t, v, atk || .01, dur); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + dur + .02);
+    }
+    const crowd = (v, dur) => { noise(0, dur, v, 'bandpass', 700, 1100, .7, .18); noise(.05, dur * .9, v * .6, 'bandpass', 1500, 1900, 1.2, .2); };
+    return {
+      start() {
+        const c = ctx(); if (!c) return;
+        tone(2600, .15, .18, 'sine', .09); tone(2750, .15, .18, 'sine', .07);          // sifflet de l'arbitre
+        tone(2600, .4, .45, 'sine', .09, 2450); tone(2750, .4, .45, 'sine', .07, 2600);
+        if (amb) return;
+        const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();   // rumeur du stade
+        n.buffer = noiseBuf(c); n.loop = true; f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = .5;
+        g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(.05, c.currentTime + 1.2);
+        n.connect(f).connect(g).connect(out); n.start(); amb = { n, g };
+      },
+      stop() {
+        if (!amb || !ac) return;
+        const { n, g } = amb; amb = null;
+        try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(g.gain.value, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + .4); n.stop(ac.currentTime + .45); } catch (_) {}
+      },
+      tick(p) { tone(260 + p * 760, 0, .035, 'square', .045); },                     // élastique qui se tend
+      grab() { tone(180, 0, .06, 'triangle', .12, 120); },
+      whoosh(who) {
+        const k = who === 'me' ? 1 : .55;
+        tone(150, 0, .12, 'sine', .35 * k, 60);                                       // impulsion du lancer
+        noise(0, .55, .3 * k, 'bandpass', 450, 2600, 1.4, .04);                       // souffle du ballon
+      },
+      land(pts, who) {
+        const k = who === 'me' ? 1 : .5;
+        tone(170, 0, .16, 'sine', .45 * k, 70);                                       // réception (thud)
+        if (!pts) {                                                                    // raté : « wah-wah » + « aww »
+          tone(330, .08, .22, 'triangle', .16 * k, 300); tone(294, .3, .45, 'triangle', .16 * k, 200);
+          noise(.1, 1.1, .16 * k, 'bandpass', 650, 320, 1, .15);
+          return;
+        }
+        const notes = pts >= 100 ? [523, 659, 784, 1047, 1319] : pts >= 70 ? [523, 659, 784, 1047] : pts >= 40 ? [523, 659, 784] : [440, 523];
+        notes.forEach((f, i) => tone(f * (who === 'me' ? 1 : .75), .05 + i * .065, .14, 'square', .09 * k));
+        if (pts >= 100 && who === 'me') { tone(2093, .4, .35, 'triangle', .08); tone(2637, .48, .35, 'triangle', .06); }
+        crowd((pts >= 100 ? .42 : pts >= 70 ? .3 : pts >= 40 ? .18 : .1) * k, pts >= 70 ? 1.8 : 1.1);
+      },
+      end(res) {
+        if (res === 'lose') { [392, 370, 349, 294].forEach((f, i) => tone(f, i * .22, .3, 'triangle', .14)); return; }
+        const n = res === 'tie' ? [523, 523, 659] : [523, 659, 784, 1047, 784, 1047];
+        n.forEach((f, i) => tone(f, i * .11, i === n.length - 1 ? .5 : .14, 'square', .1));
+        if (res !== 'tie') crowd(.45, 2.4);
+      },
+    };
+  })();
+
   // Projection : caméra derrière le quarterback (yards → pixels)
-  const Z0 = 18;
+  const Z0 = 26;
   function proj(x, y, h) {
     const s = Z0 / (Z0 + Math.max(-Z0 + 1, y));
     return { x: G.cx + x * G.ppy * s, y: G.hY + (G.bY - G.hY) * s - (h || 0) * G.ppy * s * .9, s };
@@ -115,7 +207,7 @@
       el.style.setProperty('--me', (opts.player && opts.player.color) || '#ff6a2b');
       el.style.setProperty('--op', (opts.rival && opts.rival.color) || '#e5484d');
       el.hidden = false;
-      requestAnimationFrame(() => { if (!G) return; resize(); startRound(); idle(); });
+      requestAnimationFrame(() => { if (!G) return; resize(); startRound(); idle(); S.start(); });
     });
   }
   function setAva(box, c) {
@@ -126,13 +218,14 @@
   // Visée : on redessine en continu (vent animé)
   function idle() {
     if (!G) return;
-    if (G.phase === 'aim') draw();
+    if (G.phase === 'aim' || (G.phase !== 'fly' && G.fx && G.fx.length) || G.shake > 0) draw();
     G.idleRaf = requestAnimationFrame(idle);
   }
   function stop() {
     if (!G) return;
     if (G.anim) cancelAnimationFrame(G.anim);
     if (G.idleRaf) cancelAnimationFrame(G.idleRaf);
+    S.stop();
     clearTimeout(G.wait);
     G.el.hidden = true; G = null;
   }
@@ -169,13 +262,14 @@
     const q = pt(e); G.drag = { x0: q.x, y0: q.y, x: q.x, y: q.y };
     try { G.cv.setPointerCapture(e.pointerId); } catch (_) {}
     G.el.querySelector('.dl-hint').classList.add('off');
+    S.grab();
     draw();
   }
   function onMove(e) {
     if (!G || !G.drag) return;
     const q = pt(e); G.drag.x = q.x; G.drag.y = q.y;
     const k = aimFrom(G.drag), step = Math.round(k.p * 20);
-    if (step !== G.lastStep) { G.lastStep = step; haptic('tick'); }
+    if (step !== G.lastStep) { G.lastStep = step; haptic('tick'); S.tick(k.p); }
     draw();
   }
   function onUp() {
@@ -203,6 +297,7 @@
     G.phase = 'fly';
     const dur = Math.max(700, f.t * (quick ? 520 : 760)), t0 = performance.now();
     const apex = 2 + f.range * .22;
+    S.whoosh(who);
     const step = (now) => {
       if (!G) return;
       const u = Math.min(1, (now - t0) / dur);
@@ -210,16 +305,43 @@
       // trajectoire courbée par le vent (dérive en u²)
       const x = Math.tan(f.a * Math.PI / 180) * f.range * u + f.windDrift * u * u;
       G.ball = { x, y: f.range * u, h: 4 * apex * u * (1 - u), who };
+      G.trail = (G.trail || []).concat([proj(x, f.range * u, G.ball.h)]).slice(-10);
       draw();
       if (u < 1) { G.anim = requestAnimationFrame(step); return; }
-      G.ball = null; G.marks.push({ x: res.x, y: res.y, who, pts: res.pts });
+      G.ball = null; G.trail = []; G.marks.push({ x: res.x, y: res.y, who, pts: res.pts });
+      burst(res, who);
       if (who === 'me') { G.my += res.pts; bump('.dl-side.me', G.my); } else { G.opp += res.pts; bump('.dl-side.op', G.opp); }
       popText(res.pts, who);
+      S.land(res.pts, who);
       if (who === 'me') haptic(res.pts >= 70 ? 'success' : (res.pts ? 'medium' : 'error'));
       draw();
       G.wait = setTimeout(done, who === 'me' ? 900 : 800);
     };
     G.anim = requestAnimationFrame(step);
+  }
+  // Effets arcade à l'impact : confettis (plus il y a de points, plus ça pète) + secousse sur un 100
+  function burst(res, who) {
+    const p = proj(res.x, res.y), n = res.pts >= 100 ? 46 : res.pts >= 70 ? 30 : res.pts ? 16 : 8;
+    const cols = res.pts ? (who === 'me' ? ['#ffd23f', '#ffffff', '#ff6a2b', (G.opts.player && G.opts.player.color) || '#ff6a2b'] : [opColor(), '#ffffff']) : ['#7a5a3a', '#9a7a52'];
+    G.fx = G.fx || [];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (res.pts ? 2.5 : 1.2) + Math.random() * (res.pts >= 70 ? 5 : 3);
+      G.fx.push({ x: p.x, y: p.y - 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7 - (res.pts ? 3 : 1.5), life: 1, c: cols[i % cols.length], r: 2 + Math.random() * 3 });
+    }
+    if (res.pts) G.fx.push({ ring: true, x: p.x, y: p.y, r0: DC.RINGS[0] * G.ppy * p.s, life: 1, c: res.pts >= 70 ? '#ffd23f' : '#ffffff' });
+    if (res.pts >= 100 && who === 'me') G.shake = 14;
+    else if (res.pts >= 70 && who === 'me') G.shake = 6;
+  }
+  function drawFx(c) {
+    if (!G.fx || !G.fx.length) return;
+    G.fx = G.fx.filter((f) => (f.life -= f.ring ? .035 : .022) > 0);
+    G.fx.forEach((f) => {
+      c.globalAlpha = Math.max(0, f.life);
+      if (f.ring) { const k = 1 - f.life, rx = f.r0 + k * G.W * .22; c.lineWidth = 5 * f.life + 1; c.strokeStyle = f.c; c.beginPath(); c.ellipse(f.x, f.y, rx, rx * .42, 0, 0, Math.PI * 2); c.stroke(); return; }
+      f.x += f.vx; f.y += f.vy; f.vy += .22;
+      c.fillStyle = f.c; c.fillRect(f.x - f.r / 2, f.y - f.r / 2, f.r, f.r);
+    });
+    c.globalAlpha = 1;
   }
   function bump(sel, v) { const n = G.el.querySelector(sel + ' .dl-pts'); n.textContent = v; n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }
   function popText(pts, who) {
@@ -244,6 +366,8 @@
     box.hidden = false;
     G.el.querySelector('.dl-pop').hidden = true;
     if (res === 'win') haptic('success'); else if (res === 'lose') haptic('error');
+    S.end(res || 'win');
+    S.stop();
     box.querySelector('.dl-next').addEventListener('click', () => {
       haptic('light');
       finish({ inputs: G.inputs.slice(), my: G.my, opp: rival ? G.opp : null, result: res });
@@ -255,6 +379,8 @@
     if (!G || !G.ctx) return;
     const c = G.ctx, W = G.W, H = G.H, r = G.rounds[Math.min(G.i, DC.THROWS - 1)];
     c.clearRect(0, 0, W, H);
+    c.save();
+    if (G.shake > 0) { c.translate((Math.random() - .5) * G.shake, (Math.random() - .5) * G.shake); G.shake = G.shake > .5 ? G.shake * .86 : 0; }
     // ciel de nuit + tribunes
     const fY = G.fY, sky = fY * .3;
     let g = c.createLinearGradient(0, 0, 0, sky);
@@ -278,12 +404,15 @@
     // cibles + receveur
     if (G.phase !== 'end') {
       const tg = DC.targetAt(r, G.t || 0);
-      const cols = ['#ffd23f', '#ff6a2b', '#e5484d', 'rgba(255,255,255,.55)'];
+      // cible façon arcade : anneaux pleins rouge/blanc, cœur jaune qui pulse
+      const fills = ['#ffd23f', '#e5484d', '#f4f6fb', '#e5484d'], pulse = 1 + .06 * Math.sin(performance.now() / 160);
+      const tp = proj(tg.x, tg.y);
+      c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(tp.x, tp.y + 3, DC.RINGS[3] * G.ppy * tp.s + 3, (DC.RINGS[3] * G.ppy * tp.s + 3) * .42, 0, 0, Math.PI * 2); c.fill();
       for (let k = DC.RINGS.length - 1; k >= 0; k--) {
-        const p = proj(tg.x, tg.y), rx = DC.RINGS[k] * G.ppy * p.s, ry = rx * .42;
-        c.beginPath(); c.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
-        c.fillStyle = k === 0 ? 'rgba(255,210,63,.55)' : 'rgba(10,18,32,.25)'; c.fill();
-        c.lineWidth = 2; c.strokeStyle = cols[k]; c.stroke();
+        const rx = DC.RINGS[k] * G.ppy * tp.s * (k === 0 ? pulse : 1), ry = rx * .42;
+        c.beginPath(); c.ellipse(tp.x, tp.y, rx, ry, 0, 0, Math.PI * 2);
+        c.globalAlpha = k === 0 ? .95 : .78; c.fillStyle = fills[k]; c.fill(); c.globalAlpha = 1;
+        c.lineWidth = 2.5; c.strokeStyle = '#0a1220'; c.stroke();
       }
       // course du receveur (flèche : 1 seconde de course)
       if ((r.drift || r.weave) && G.phase === 'aim') {
@@ -319,11 +448,15 @@
     // le ballon (au départ dans les mains du QB, puis en vol avec son ombre)
     if (G.ball) {
       const sh = proj(G.ball.x, G.ball.y), p = proj(G.ball.x, G.ball.y, G.ball.h);
+      (G.trail || []).forEach((q, i, a) => { const k = (i + 1) / a.length; c.globalAlpha = k * .5; c.fillStyle = G.ball.who === 'op' ? opColor() : '#ffd23f'; c.beginPath(); c.arc(q.x, q.y, Math.max(2, 9 * q.s * k), 0, Math.PI * 2); c.fill(); });
+      c.globalAlpha = 1;
       c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(sh.x, sh.y, 14 * sh.s, 5.5 * sh.s, 0, 0, Math.PI * 2); c.fill();
       ball(c, p.x, p.y, Math.max(.9, p.s * 2.2), G.ball.who === 'op');
     } else if (G.phase === 'aim') {
       const p = proj(0, 0, 1.2); ball(c, p.x, p.y, 1.7, false);
     }
+    drawFx(c);
+    c.restore();
   }
   // Vent : traînées qui filent sur la pelouse (nombre, vitesse et longueur selon la force)
   // et manche à air au milieu des tribunes, avec la force en mph.
@@ -374,7 +507,7 @@
   }
   // receveur (pixel art) aux couleurs du joueur
   function receiver(c, p) {
-    const s = Math.max(.5, p.s) * 1.9, col = (G.opts.player && G.opts.player.color) || '#ff6a2b', R = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(p.x + x * s, p.y + y * s, w * s, h * s); };
+    const s = Math.max(.8, p.s) * 3, col = (G.opts.player && G.opts.player.color) || '#ff6a2b', R = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(p.x + x * s, p.y + y * s, w * s, h * s); };
     R(-6, -40, 12, 10, '#c9ced6'); R(-5, -39, 10, 8, col);                // casque
     R(-9, -30, 18, 6, col); R(-7, -24, 14, 10, col); R(-3, -27, 6, 5, '#fff');   // maillot + numéro
     R(-11, -36, 3, 9, col); R(8, -36, 3, 9, col); R(-11, -38, 3, 3, '#c98e62'); R(8, -38, 3, 3, '#c98e62');   // bras levés
