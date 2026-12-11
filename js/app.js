@@ -6540,6 +6540,15 @@
   (function fillBrand() {
     const wm = Array.isArray(BRAND.wordmark) ? BRAND.wordmark : [BRAND.name || ''];
     document.querySelectorAll('[data-wordmark]').forEach((el) => { el.textContent = wm[Number(el.dataset.wordmark)] || ''; });
+    // brand.sideLogo : le logo du jeu au-dessus du nom (blanc, contour noir) au lieu du wordmark coloré.
+    if (BRAND.sideLogo) document.querySelectorAll('.brand-side').forEach((side) => {
+      side.classList.add('brand-side-logo');
+      if (side.querySelector('.brand-logo')) return;
+      const img = document.createElement('img');
+      img.className = 'brand-logo'; img.alt = ''; img.draggable = false;
+      img.src = typeof BRAND.sideLogo === 'string' ? BRAND.sideLogo : 'theme/assets/logo.png';
+      side.prepend(img);
+    });
     document.querySelectorAll('.pw-rivals-short').forEach((el) => { el.textContent = PW_RIVALS; });
     const links = { instagram: INSTAGRAM_URL, tiktok: TIKTOK_URL };
     document.querySelectorAll('[data-brand-link]').forEach((a) => {

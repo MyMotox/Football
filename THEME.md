@@ -120,7 +120,7 @@ jeu en anglais redirige automatiquement les adresses françaises vers les anglai
 prestataires), idéalement par un juriste.
 
 ### 4.1 `brand`
-- `name` : nom du jeu. `wordmark` : **exactement 2 morceaux** (ex. `['FOOT', 'STAR']`).
+- `name` : nom du jeu. `wordmark` : **exactement 2 morceaux** (ex. `['FOOT', 'STAR']`). `sideLogo` (facultatif) : `true` (ou un chemin d'image) = sur ordinateur, le logo `theme/assets/logo.png` au-dessus du nom, en blanc contour noir, de chaque côté du cadre.
 - `domain` : domaine de prod **sans** `https://` ni `/`. Sert aux liens de partage,
   `/get`, SEO, `app-ads.txt`, mode hors ligne.
 - `appId` : identifiant unique iOS + Android, format `com.societe.jeu` (minuscules, chiffres,
