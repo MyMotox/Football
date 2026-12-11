@@ -7721,3 +7721,21 @@ button.clan-btn.off { cursor: pointer; }/* Liste des partis : Rejoindre = vert, 
 .brand-side-logo [data-wordmark] { display: block; margin-top: 8px; color: #fff;
   text-shadow: -3px 0 #000, 3px 0 #000, 0 -3px #000, 0 3px #000, -3px -3px #000, 3px -3px #000, -3px 3px #000, 3px 3px #000, 0 8px 18px rgba(0,0,0,.6); }
 .brand-side-logo [data-wordmark]:empty { display: none; }
+
+/* ---------- Mode arcade ---------- */
+.arcade-sub { margin: 4px 20px 14px; color: var(--muted, #9aa3b8); font-size: 14px; line-height: 1.45; text-align: center; }
+.arcade-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 16px 28px; overflow-y: auto; }
+.arcade-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 10px 14px; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border: 2px solid rgba(255,255,255,.12);
+  color: inherit; font: inherit; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.35); transition: transform .12s; }
+.arcade-card:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.arcade-emoji { font-size: 38px; line-height: 1; }
+.arcade-name { font-size: 15px; text-align: center; }
+.arcade-go { font-family: 'Silkscreen', monospace; font-size: 11px; color: var(--hl, #ffd166); }
+.arcade-unlock { margin: 14px 20px 0; padding: 12px 14px; border-radius: 14px; text-align: center; display: flex; flex-direction: column; gap: 2px;
+  background: rgba(255,209,102,.1); border: 2px dashed rgba(255,209,102,.55); animation: arcadeGlow 2.4s ease-in-out infinite; }
+.arcade-unlock-k { font-family: 'Silkscreen', monospace; font-size: 11px; color: var(--hl, #ffd166); }
+.arcade-unlock b { font-size: 17px; }
+.arcade-unlock span:last-child { font-size: 13px; opacity: .8; }
+@keyframes arcadeGlow { 50% { box-shadow: 0 0 18px rgba(255,209,102,.35); } }
+.btn-arcade { margin-top: 8px; }

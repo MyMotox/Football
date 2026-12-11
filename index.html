@@ -146,6 +146,10 @@
             <span class="btn-label">Continuer</span>
             <span class="btn-meta">{{jour}}<span id="continue-day">300</span> · <span id="continue-poll">50</span>%</span>
           </button>
+          <button class="btn btn-ghost btn-arcade" data-action="open-arcade" id="btn-arcade" hidden>
+            <span class="btn-label">🎮 Mode arcade</span>
+            <span class="btn-meta">Tous les mini-jeux</span>
+          </button>
         </div>
 
         <div class="store-badges">
@@ -191,6 +195,17 @@
           <button class="link-btn" data-action="logout">Se déconnecter</button>
         </div>
       </div>
+    </section>
+
+    <!-- =========== ARCADE (débloqué en gagnant {{le:campagne}}) =========== -->
+    <section class="screen" data-screen="arcade">
+      <header class="screen-header screen-header-compact">
+        <button class="icon-btn" data-action="back-menu" aria-label="Retour">‹</button>
+        <h2 class="screen-title">🎮 Mode arcade</h2>
+        <div class="lb-spacer"></div>
+      </header>
+      <p class="arcade-sub">Rejoue n'importe quel mini-jeu, autant de fois que tu veux. Gratuit, sans énergie, et sans effet sur {{ton:campagne}}.</p>
+      <div class="arcade-grid" id="arcade-grid"></div>
     </section>
 
     <!-- =========== LEADERBOARD =========== -->
@@ -936,9 +951,22 @@
         </div>
       </div>
 
+      <div class="arcade-unlock" id="arcade-unlock">
+        <span class="arcade-unlock-k">🔓 Débloqué</span>
+        <b>Mode arcade</b>
+        <span>Rejoue tous les mini-jeux quand tu veux, sans énergie.</span>
+      </div>
+
       <div class="screen-footer end-actions">
-        <button class="btn btn-primary btn-share-strong" data-action="share-score">
+        <button class="btn btn-primary" data-action="open-arcade">
+          <span class="btn-label btn-label-center">🎮 Jouer en mode arcade</span>
+        </button>
+        <button class="btn btn-share btn-share-strong" data-action="share-score">
           <span class="btn-label btn-label-center">🏆 Partager ma victoire</span>
+        </button>
+        <button class="btn btn-ghost" data-action="back-menu">
+          <span class="btn-label">Retour à l'accueil</span>
+          <span class="btn-arrow">←</span>
         </button>
       </div>
     </section>
