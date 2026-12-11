@@ -5807,8 +5807,9 @@
   }
 
   /* ---------- MODE ARCADE ----------
-     Débloqué en gagnant {{le:campagne}} : chaque mini-jeu de la frise se rejoue à volonté,
-     gratuitement (0 ⚡), sans rien changer à la partie (popularité, cases, bulletins). */
+     Débloqué en gagnant {{le:campagne}} (Premium) : chaque mini-jeu de la frise se rejoue à volonté,
+     gratuitement (0 ⚡). Les cases ne bougent pas ; les GAINS comptent : popularité gagnée
+     (= {{electeurs}}, jamais de perte) et bulletins d'un scénario (crédités par le serveur). */
   const ARCADE_KEY = 'GAME_ARCADE';
   function arcadeUnlocked() {
     try { if (localStorage.getItem(ARCADE_KEY) === '1') return true; } catch (_) {}
@@ -5866,13 +5867,23 @@
   }
   function endPractice(done) {
     const p = practice; practice = null;
-    GameState.abortScenario();                 // popularité / axe d'avant la partie
+    GameState.abortScenario();                 // popularité / axe d'avant la partie…
     const d = dlg;
+    const gain = (done && d) ? Math.max(0, Math.round(Number(d.popDelta) || 0)) : 0;
+    if (gain) GameState.applyDelta({ pop: gain, axis: 0 });   // …puis on garde le gain (jamais de perte)
     if (p) activeNodeIndex = p.prevIdx;
     showScreen('arcade'); renderArcade();
-    if (done && d) {
-      const res = d.result || ((d.kind && d.kind !== 'debat') ? miniGameResultText(d.kind, d.popDelta) : null);
-      toast((res && res.title) || L("Bien joué !"), 2600);
+    if (!done || !d) return;
+    const res = d.result || ((d.kind && d.kind !== 'debat') ? miniGameResultText(d.kind, d.popDelta) : null);
+    const fans = gain ? electorsAmount(gain, GameState.get().completed.length) : 0;
+    const title = (res && res.title) || L("Bien joué !");
+    toast(fans ? title + ' · +' + fmtNum(fans) + ' 👤' : title, 2600);
+    if (currentUser && window.Auth && Auth.arcadeReward) {
+      Auth.arcadeReward().then((r) => {
+        if (!r || typeof r.ballots !== 'number') return;
+        celebrateBallots(r.ballots);
+        if (r.gain) setTimeout(() => toast(W(L("🎮 Arcade : +{0} {{bulletins}} !", [r.gain])), 2600), 1400);
+      }).catch(() => {});
     }
   }
 
