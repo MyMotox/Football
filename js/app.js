@@ -1473,7 +1473,7 @@
     let showArcade = false; try { showArcade = visibleNodes.length > 0 && arcadeUnlocked(); } catch (_) {}
     const ARC_H = 76;
     const arcY = TOP + visibleNodes.length * SLOT + BUBBLE / 2 + 6;
-    const totalH = showArcade ? arcY + ARC_H / 2 + 46 : TOP + (visibleNodes.length - 1) * SLOT + BUBBLE + 30;
+    const totalH = showArcade ? arcY + ARC_H / 2 + 170 : TOP + (visibleNodes.length - 1) * SLOT + BUBBLE + 30;
     list.style.height = totalH + 'px';
 
     const xs = visibleNodes.map((v, i) => {
