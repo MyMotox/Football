@@ -3117,7 +3117,16 @@
     const key = (sc && sc.npc && sc.npc.candidateId) ? 'debate'
       : ((castDecor && DLG_SETS[castDecor]) ? castDecor : (DLG_SET_BY_FORMAT[sc && sc.format] || 'matinale'));
     el.dataset.set = key.startsWith('summit-') ? 'summit' : key;
-    el.innerHTML = '<div class="ds-art">' + DLG_SETS[key] + '</div><i class="ds-shade"></i>';
+    // Le thème peut remplacer un décor par une image (GAME_SKIN.decorImages[clé]) ; le bandeau défilant reste.
+    const img = ((window.GAME_SKIN || {}).decorImages || {})[el.dataset.set];
+    if (img) {
+      const ticker = (DLG_SETS[key].match(/<i class="ds-ticker[^"]*"><span>[\s\S]*?<\/span><\/i>/) || [''])[0];
+      el.dataset.img = '1';
+      el.innerHTML = '<div class="ds-art ds-photo"><b class="ds-photo-img" style="background-image:url(\'' + escapeHtml(img) + '\')"></b>' + ticker + '</div><i class="ds-shade"></i>';
+    } else {
+      delete el.dataset.img;
+      el.innerHTML = '<div class="ds-art">' + DLG_SETS[key] + '</div><i class="ds-shade"></i>';
+    }
     el.classList.remove('cheer', 'boo');
   }
   // Réactions : le personnage qui « encaisse » ou qui jubile, une émoticône au-dessus de sa tête,
