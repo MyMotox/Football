@@ -7736,6 +7736,9 @@ button.clan-btn.off { cursor: pointer; }/* Liste des partis : Rejoindre = vert, 
   background: rgba(255,209,102,.1); border: 2px dashed rgba(255,209,102,.55); animation: arcadeGlow 2.4s ease-in-out infinite; }
 .arcade-unlock-k { font-family: 'Silkscreen', monospace; font-size: 11px; color: var(--hl, #ffd166); }
 .arcade-unlock b { font-size: 17px; }
-.arcade-unlock span:last-child { font-size: 13px; opacity: .8; }
+.arcade-unlock > span:not(.arcade-unlock-k):not(.arcade-prem) { font-size: 13px; opacity: .8; }
+.arcade-prem { margin-top: 4px; font-size: 12px; font-weight: 800; color: var(--hl, #ffd166); }
+.arcade-card.locked { opacity: .78; }
+.arcade-card.locked .arcade-emoji { filter: grayscale(.5); }
 @keyframes arcadeGlow { 50% { box-shadow: 0 0 18px rgba(255,209,102,.35); } }
 .btn-arcade { margin-top: 8px; }
