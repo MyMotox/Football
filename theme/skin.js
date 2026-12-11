@@ -171,8 +171,8 @@
     if (opt.screen2) c.T(W / 2, sy + sh * .86, opt.screen2, Math.min(2.2, sw / 14), '#ffd23f');
     c.R(W / 2 - .5, sy + sh + 1, 1, top - sy - sh - 1, '#2a2d35');
     // pelouse : bandes de tonte, lignes des yards
-    c.clipOn(k.floorPoly(o));
-    c.Q(k.floorPoly(o), '#3f8f3e');
+    c.clipOn(FP(o));
+    c.Q(FP(o), '#3f8f3e');
     const ys = [f, ...k.rows(o, 10)];
     for (let i = 0; i < ys.length - 1; i++) if (i % 2) c.Q([[0, ys[i]], [W, ys[i]], [W, ys[i + 1]], [0, ys[i + 1]]], '#47a046');
     ys.forEach((y, i) => { if (i % 2 === 0) c.L(0, y, W, y, '#f4f6fb', .5, .9); });
@@ -185,6 +185,8 @@
   /* ---------------------------------------------------------------
      ACCUEIL : DÉCORS
      --------------------------------------------------------------- */
+  // Sol de l'accueil sur TOUTE la largeur (pelouse, lino, moquette) : plus de coins de mur en bas.
+  const FP = (o) => [[0, o.f], [o.W, o.f], [o.W, o.H], [0, o.H]];
   const hq = {
     // Pas encore de partie : le stade du Championship, vide, en plein jour.
     vide(c, o, k) {
@@ -210,7 +212,8 @@
       lockers(c, k, bx + bw + 1, Rr - 1, f - 22, f, k.shade(col, -.18), 2);
       tube(c, k, W / 2, ceil + 2, 16, light);
       // sol en lino moucheté
-      c.clipOn(k.floorPoly(o));
+      c.clipOn(FP(o));
+      c.Q(FP(o), '#9aa3ad');
       k.checker(c, o, '#9aa3ad', '#8f98a3', 10);
       const r = rng(3); for (let i = 0; i < 160; i++) { const y = f + r() * (H - f), x = r() * W; c.R(x, y, .4, .4, r() < .5 ? '#7e8792' : '#b5bdc6', .8); }
       c.clipOff();
@@ -250,8 +253,8 @@
       });
       for (let i = 0; i < 3; i++) k.lampPendant(c, L + o.BW * (i + .5) / 3, ceil, 4, light);
       // moquette aux couleurs de l'équipe + logo au centre
-      c.clipOn(k.floorPoly(o));
-      c.Q(k.floorPoly(o), k.shade(col, -.5));
+      c.clipOn(FP(o));
+      c.Q(FP(o), k.shade(col, -.5));
       k.floorLines(c, o, k.shade(col, -.58), 10, .3, .6);
       const ly = f + (H - f) * .32, ld = o.depth(ly);
       c.E(W / 2, ly, 14 * ld, 4.5 * ld, '#f4efe4'); c.E(W / 2, ly, 12.6 * ld, 3.8 * ld, col);
@@ -295,8 +298,8 @@
         k.wallQuad(c, o, sd, 0, 1, .1, .12, col);
       });
       // moquette sombre + grand logo
-      c.clipOn(k.floorPoly(o));
-      c.Q(k.floorPoly(o), '#141924');
+      c.clipOn(FP(o));
+      c.Q(FP(o), '#141924');
       k.floorLines(c, o, '#1b2130', 10, .3);
       const ly = f + (H - f) * .3, ld = o.depth(ly);
       c.E(W / 2, ly, 16 * ld, 5 * ld, col, .9); c.E(W / 2, ly, 14 * ld, 4.2 * ld, '#141924');
@@ -332,8 +335,8 @@
         [.08, .5, .9].forEach(u => { const p = o.wall(sd, u, .06); c.B(p[0] - 1.2, p[1], 2.4, 1.6, '#fff1c4', '#5b5f68'); k.glow(c, p[0], p[1] + 2, 5, 4, '#fff1c4', .3); });
       });
       // sol : tapis de course aux couleurs vers la pelouse, fumée
-      c.clipOn(k.floorPoly(o));
-      c.Q(k.floorPoly(o), '#2e3239');
+      c.clipOn(FP(o));
+      c.Q(FP(o), '#2e3239');
       c.Q([[ox + 4, f], [ox + ow - 4, f], [o.fx(ox + ow - 4, H), H], [o.fx(ox + 4, H), H]], k.shade(col, -.3));
       c.Q([[ox + 6, f], [ox + ow - 6, f], [o.fx(ox + ow - 6, H), H], [o.fx(ox + 6, H), H]], col, .85);
       [.3, .7].forEach(kk => c.L(ox + ow * kk, f, o.fx(ox + ow * kk, H), H, '#ffffff', .4, .5));

@@ -20,7 +20,8 @@
     /* ---------- MARQUE ---------- */
     brand: {
       name: 'Big Head Football',             // nom affiché du jeu (écran d'accueil, titres, partages)
-      wordmark: ['BIG HEAD', 'FOOTBALL'],    // logo texte en 2 morceaux (accueil desktop)
+      wordmark: ['BIG HEAD', 'FOOTBALL'],
+      sideLogo: true,                        // ordinateur : logo + nom (blanc, contour noir) de chaque côté du cadre    // logo texte en 2 morceaux (accueil desktop)
       tagline: 'From Friday nights to the Championship',
       description: 'The football career game: start in high school, shine in college, survive the draft, go pro and win the Championship. Trash talk, throw-off duels and big-headed parody stars.',
       seoTitle: 'Big Head Football · the football career game',   // <title> et aperçus de partage
