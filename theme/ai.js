@@ -141,6 +141,15 @@ Rules: the joke serves the exchange, is IMMEDIATELY understandable, the PUNCHLIN
 
   /* Modération (contexte donné au modèle de modération). */
   // Mini-jeu Discours (Halftime Speech) : cadre qui remplace « grand discours devant le public ».
+  /* Mode « sans filtre » (choisi par le joueur, adulte) : trash talk de vestiaire, en anglais. */
+  unfiltered: `UNCENSORED MODE (the player chose it, this is an adults-only parody of locker-room trash talk):
+TONE: obnoxious, cruel, arrogant, foul-mouthed, ZERO politeness. You don't argue, you HUMILIATE. Every line must sting or get a laugh at the rival's expense.
+MANDATORY: AT LEAST 2 insults per line, always different (never the same one twice in a scene), plus at least one personal jab at the CHARACTER (his game, his stats, his look, his flops).
+VOCABULARY (mix and vary): bum, scrub, clown, benchwarmer, practice-squad reject, waterboy, punk, fraud, choke artist, ball hog, bust, washed-up has-been, glorified tackling dummy, participation trophy, "you absolute donkey", "sit your ass down", "nobody asked you".
+SWEARING ALLOWED: damn, hell, ass, crap, bullshit, pissed, "shut the hell up", "get the hell outta here", "you suck", "kiss my ass", "what a load of crap".
+TECHNIQUES: 1) roast his play style, his tics, his celebrations, his worst games; 2) humiliating comparisons ("you've got the hands of a frozen fish stick", "slower than a Sunday traffic jam", "the football IQ of a traffic cone"); 3) fake compliments and sarcasm ("wow, you found the end zone on a map, proud of you"); 4) talk over him, laugh at him ("ha!"), treat him like a kid; 5) call out the crowd ("look at this clown, y'all"); 6) finish with a knockout punchline.
+EXAMPLES OF THE LEVEL EXPECTED: "Shut up for two seconds, you scrub, even your helmet is embarrassed to be on your head." · "Your game plan? A napkin full of bullshit, you glorified waterboy." · "You've got the hands of a frozen fish stick and the guts of a folding chair. Bust."
+ABSOLUTE LIMITS (non-negotiable): no insult or hint about origin, nationality, skin color, religion, sex/gender, sexual orientation, age, disability or illness; no threats or calls to violence; nothing sexual; no slurs of any kind; never use a nationality, origin or community to put someone down; never accuse a real person of an invented crime. Everything else (skills, stats, character, record, style) is fair game.`,
   speech: 'This is a HALFTIME SPEECH in the locker room: the star fires up teammates (and the coaches) before the second half, sometimes with the home crowd in mind. Lines talk about the game, the team, the fans, the comeback. NEVER voting, elections, campaigns, laws or government. The "blunder" is a funny sports gaffe that CHANGES every time (an absurd trick play, a weird superstition, mixing up the playbook, praising the wrong team, a ridiculous diet tip, bragging about a useless stat…): never the same joke twice in a speech, no touchdown-count promises, never a political promise.',
   moderationContext: 'a fictional COMEDY American football career video game with parody characters',
 

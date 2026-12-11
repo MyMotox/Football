@@ -123,3 +123,10 @@
 .mg-oeufs .mgo-podium-body span { margin: 0; color: #fff; white-space: nowrap; }
 .mg-oeufs .mgo-beams i { background: linear-gradient(180deg, rgba(255,247,214,.35), rgba(255,247,214,0)); }
 .notif-optin-list li:empty { display: none; }
+
+/* Drapeaux des décors (meeting, bureau, manif, urne, podium) : bannière étoilée */
+:root {
+  --flag-h: radial-gradient(circle at 7% 12%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 19% 12%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 31% 12%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 7% 30%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 19% 30%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 31% 30%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 7% 46%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 19% 46%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 31% 46%, #fff 0 1.1px, transparent 1.5px), linear-gradient(#3c3b6e, #3c3b6e) 0 0 / 40% 54% no-repeat, repeating-linear-gradient(180deg, #b22234 0 7.69%, #fff 7.69% 15.38%);
+  --flag-v: radial-gradient(circle at 7% 12%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 19% 12%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 31% 12%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 7% 30%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 19% 30%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 31% 30%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 7% 46%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 19% 46%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 31% 46%, #fff 0 1.1px, transparent 1.5px), linear-gradient(#3c3b6e, #3c3b6e) 0 0 / 40% 54% no-repeat, repeating-linear-gradient(180deg, #b22234 0 7.69%, #fff 7.69% 15.38%);
+  --flag-a: #3c3b6e; --flag-b: #b22234;
+}

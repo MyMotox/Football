@@ -684,5 +684,5 @@
     inks: ['#0a1220', '#0a1220', '#0a1220', '#b22234', '#1f3f8a'],
   };
 
-  window.GAME_SKIN = { hq, timeline, minigames: { poster, urne, oeufs, manif } };
+  window.GAME_SKIN = { hq, timeline, flagColors: ['#b22234', '#ffffff', '#3c3b6e'], minigames: { poster, urne, oeufs, manif } };
 })();

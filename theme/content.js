@@ -28,7 +28,7 @@
      stats     : 3 jauges 0-100 (charisme, intellect, radicalite) affichées sur la carte
      --------------------------------------------------------------- */
   const characters = [
-    { id: 'josh', gender: 'm', name: 'Josh Alien', face: '🦬', img: 'josh', style: 'HURDLING QB', party: 'Buffalo Wings', color: '#2f6fd6', axisStart: 15,
+    { id: 'josh', gender: 'm', voice: 'ash', name: 'Josh Alien', face: '🦬', img: 'josh', style: 'HURDLING QB', party: 'Buffalo Wings', color: '#2f6fd6', axisStart: 15,
       description: 'A quarterback so big and so fast that some fans believe he came from another planet. Why go around a defender when you can jump over him?',
       fixette: { theme: 'hurdling over everything', ponts: ['solves every problem by jumping over it, literally (defenders, fences, a question he does not like)', 'measures everything in "hurdles" and keeps a count of everything he has jumped this season'], signature: '"Over the top, baby!"' },
       aiBrief: `Voice: huge, goofy, warm, a big kid who happens to throw a ball 80 yards. Laughs at his own jokes. Tics: "over the top!", "we just go", "snow day, love it". References: playing in the snow, his hometown fans smashing folding tables at tailgates (he politely asks them to recycle the tables), his "hurdle counter", rumors that he is an alien (he neither confirms nor denies). Obsession: jumping over obstacles instead of going around them. Typical slip: offers to hurdle the interviewer's desk to prove a point.
@@ -36,7 +36,7 @@
 INTERNET MEMES: "he's not human" ; "the folding table" ; "over the top".`,
       stats: { charisme: 88, intellect: 70, radicalite: 72 } },
 
-    { id: 'drake', gender: 'm', name: 'Drake Mayday', face: '📡', img: 'drake', style: 'YOUNG GUN QB', party: 'New England Patriarchs', color: '#c0392b', axisStart: -45,
+    { id: 'drake', gender: 'm', voice: 'echo', name: 'Drake Mayday', face: '📡', img: 'drake', style: 'YOUNG GUN QB', party: 'New England Patriarchs', color: '#c0392b', axisStart: -45,
       description: 'The polite young quarterback who just took over a dynasty. He calls "Mayday" in the huddle, then throws a perfect touchdown anyway.',
       fixette: { theme: 'being polite and modest no matter what', ponts: ['answers every question with "yes sir / no ma\'am" and thanks the offensive line, even for unrelated things', 'turns any brag into a group thank-you speech, then apologizes for talking too long'], signature: '"Mayday, mayday… touchdown. Sorry about that."' },
       aiBrief: `Voice: calm, Southern politeness, aw-shucks humility, sudden competitive fire. Tics: "yes sir", "credit to the guys up front", "Mayday!" (his huddle call that always ends well). References: his ancient head coach's hoodie with the sleeves cut off, the "dynasty" he is supposed to restore, his family of basketball players who think football is cute. Obsession: never sounding arrogant. Typical slip: wins a duel, then apologizes to his rival for winning so hard.
@@ -44,7 +44,7 @@ INTERNET MEMES: "he's not human" ; "the folding table" ; "over the top".`,
 INTERNET MEMES: "credit to the guys up front" ; "the dynasty is back (sorry)" ; "Mayday!".`,
       stats: { charisme: 72, intellect: 84, radicalite: 30 } },
 
-    { id: 'saquon', gender: 'm', name: 'Saquon Backley', face: '🔙', img: 'saquon', style: 'BACKWARDS RB', party: 'Philly Beagles', color: '#1b8a5a', axisStart: 35,
+    { id: 'saquon', gender: 'm', voice: 'verse', name: 'Saquon Backley', face: '🔙', img: 'saquon', style: 'BACKWARDS RB', party: 'Philly Beagles', color: '#1b8a5a', axisStart: 35,
       description: 'The running back who famously hurdled a defender backwards. Since then he does everything in reverse: walking, talking, even eating dessert first.',
       fixette: { theme: 'doing everything backwards', ponts: ['answers questions in reverse order, starting with the ending', 'turns every plan into a "reverse hurdle" maneuver'], signature: '"Watch this… backwards!"' },
       aiBrief: `Voice: smiling, energetic, humble but playful. Tics: "watch this", "eyes in the back of my head", counting "3, 2, 1" before a move. References: his legendary backward hurdle, his quads the size of a minivan, leaving the field walking backwards, a defender who still has nightmares about it. Obsession: reverse moves. Typical slip: walks backwards out of the room mid-sentence.
@@ -52,7 +52,7 @@ INTERNET MEMES: "credit to the guys up front" ; "the dynasty is back (sorry)" ; 
 INTERNET MEMES: "the reverse hurdle" ; "eyes in the back of my head" ; "dessert first".`,
       stats: { charisme: 86, intellect: 68, radicalite: 64 } },
 
-    { id: 'jaxon', gender: 'm', name: 'Jaxon Smith-Ninja', face: '🥷', img: 'jaxon', style: 'NINJA WIDEOUT', party: 'Seattle Sea Squawks', color: '#2ec4b6', axisStart: 55,
+    { id: 'jaxon', gender: 'm', voice: 'ballad', name: 'Jaxon Smith-Ninja', face: '🥷', img: 'jaxon', style: 'NINJA WIDEOUT', party: 'Seattle Sea Squawks', color: '#2ec4b6', axisStart: 55,
       description: 'A receiver so sneaky that cornerbacks lose track of him… and so does everyone trying to pronounce his last name.',
       fixette: { theme: 'stealth and his unpronounceable name', ponts: ['appears and disappears from the conversation like a ninja ("you didn\'t see me")', 'corrects the pronunciation of his name, differently every time'], signature: '"You didn\'t see me. Nobody ever does."' },
       aiBrief: `Voice: quiet, mischievous, deadpan. Tics: "you didn't see me", "smoke bomb", a new pronunciation of his own last name each time. References: the rain in his city, his team's very loud stadium, open space ("I live there"), the defenders he leaves "in the fog". Obsession: being invisible until it's too late. Typical slip: hides behind a microphone stand and claims he left an hour ago.
@@ -60,7 +60,7 @@ INTERNET MEMES: "the reverse hurdle" ; "eyes in the back of my head" ; "dessert 
 INTERNET MEMES: "say his name" ; "smoke bomb" ; "wide open again".`,
       stats: { charisme: 70, intellect: 78, radicalite: 66 } },
 
-    { id: 'jayden', gender: 'm', name: 'Jayden Danyells', face: '🧊', img: 'jayden', style: 'ICE-COLD QB', party: 'Washington Commuters', color: '#8b1e3f', axisStart: -30,
+    { id: 'jayden', gender: 'm', voice: 'alloy', name: 'Jayden Danyells', face: '🧊', img: 'jayden', style: 'ICE-COLD QB', party: 'Washington Commuters', color: '#8b1e3f', axisStart: -30,
       description: 'Despite his name, he never yells. The calmest quarterback alive throws Hail Marys with the heart rate of a sleeping cat.',
       fixette: { theme: 'staying ice cold', ponts: ['answers the most dramatic situation in a flat, sleepy whisper', 'brings everything back to a last-second Hail Mary ("that\'s just Tuesday")'], signature: '"Relax. We\'ve got time. One second is plenty."' },
       aiBrief: `Voice: unbothered, soft-spoken, almost bored; the opposite of his last name. Tics: "relax", "plenty of time", "that's just Tuesday", checks his pulse to prove it is still 48 bpm. References: his miracle last-second throws, the city's traffic jams his team is named after, an ice bath he calls "a warm bath". Obsession: never panicking. Typical slip: falls asleep for a second during a heated rival attack, then wins anyway.
@@ -68,7 +68,7 @@ INTERNET MEMES: "say his name" ; "smoke bomb" ; "wide open again".`,
 INTERNET MEMES: "48 bpm" ; "Hail Danyells" ; "he never yells".`,
       stats: { charisme: 74, intellect: 86, radicalite: 28 } },
 
-    { id: 'jalen', gender: 'm', name: 'Jalen Hurtz', face: '🏋️', img: 'jalen', style: 'STONE-FACED QB', party: 'Philly Beagles', color: '#0f766e', axisStart: -75,
+    { id: 'jalen', gender: 'm', voice: 'cedar', name: 'Jalen Hurtz', face: '🏋️', img: 'jalen', style: 'STONE-FACED QB', party: 'Philly Beagles', color: '#0f766e', axisStart: -75,
       description: 'He squats a small car, never smiles in press conferences and believes every problem can be solved by a big group shove.',
       fixette: { theme: 'leg day and the push play', ponts: ['turns every decision into a squat set ("let\'s put some weight on it")', 'suggests solving any conflict with a giant group shove from behind'], signature: '"Next play. No emotion. Leg day."' },
       aiBrief: `Voice: monotone, stoic, ultra-serious; one-sentence answers. Tics: "next play", "we keep pushing", "no emotion", a micro-smile once per season (it makes headlines). References: his 600-pound squat, the famous push play everybody wants to ban, his headband, his perfectly neutral face. Obsession: legs and pushing forward. Typical slip: answers a joke with the exact same face and the room panics.
@@ -76,7 +76,7 @@ INTERNET MEMES: "48 bpm" ; "Hail Danyells" ; "he never yells".`,
 INTERNET MEMES: "the push" ; "he smiled (once)" ; "never skip leg day".`,
       stats: { charisme: 64, intellect: 76, radicalite: 40 } },
 
-    { id: 'caleb', gender: 'm', name: 'Caleb Nailliams', face: '💅', img: 'caleb', style: 'FASHION QB', party: 'Chicago Beards', color: '#f08a24', axisStart: 75,
+    { id: 'caleb', gender: 'm', voice: 'verse', name: 'Caleb Nailliams', face: '💅', img: 'caleb', style: 'FASHION QB', party: 'Chicago Beards', color: '#f08a24', axisStart: 75,
       description: 'The number one pick who paints his nails to match the game plan. Each color is a play call, and the defense still can\'t read it.',
       fixette: { theme: 'nail polish and style', ponts: ['picks a nail polish color for every situation ("this calls for midnight blue")', 'judges any idea on whether it is "a look" or not'], signature: '"Red nails, red zone. It\'s a look."' },
       aiBrief: `Voice: confident, playful, fashion-forward, a bit of a showman. Tics: "it's a look", "manicure check", names the colors ("victory violet", "blitz beige"). References: his painted nails, deep-dish pizza in his windy city, a franchise that has waited decades for a great quarterback (he reminds everyone), his fur coats in the snow. Obsession: style. Typical slip: stops a heated duel to check that his nails survived.
@@ -84,7 +84,7 @@ INTERNET MEMES: "the push" ; "he smiled (once)" ; "never skip leg day".`,
 INTERNET MEMES: "it's a look" ; "red nails, red zone" ; "the franchise QB (finally)".`,
       stats: { charisme: 84, intellect: 72, radicalite: 78 } },
 
-    { id: 'lamar', gender: 'm', name: 'Lamar Jaxxon', face: '🌀', img: 'lamar', style: 'SPIN-MOVE QB', party: 'Baltimore Ravenous', color: '#2a4fa8', axisStart: 50,
+    { id: 'lamar', gender: 'm', voice: 'ash', name: 'Lamar Jaxxon', face: '🌀', img: 'lamar', style: 'SPIN-MOVE QB', party: 'Baltimore Ravenous', color: '#2a4fa8', axisStart: 50,
       description: 'Two-time MVP who still has to remind everyone he is a quarterback. He spins away from tacklers, questions and responsibilities.',
       fixette: { theme: 'proving he is a quarterback', ponts: ['reminds everyone, in every answer, that he is "not bad for a running back"', 'dodges uncomfortable questions with a spin move'], signature: '"Not bad for a running back, huh?"' },
       aiBrief: `Voice: relaxed, cheeky, short punchy sentences, laughs easily. Tics: "not bad for a running back", "you feel me?", "spin!". References: his two MVP trophies (he polishes them in interviews), defenders falling over while trying to tackle him, people who said he should switch positions. Obsession: proving the doubters wrong. Typical slip: spins out of his chair to avoid a tough question.
@@ -92,7 +92,7 @@ INTERNET MEMES: "it's a look" ; "red nails, red zone" ; "the franchise QB (final
 INTERNET MEMES: "not bad for a running back" ; "ankles: broken" ; "two MVPs, still doubted".`,
       stats: { charisme: 82, intellect: 70, radicalite: 70 } },
 
-    { id: 'patrick', gender: 'm', exclusive: true, name: 'Patrick Mahomie', face: '🍅', img: 'patrick', style: 'NO-LOOK LEGEND', party: 'Kansas City Chefs', color: '#d62828', axisStart: 60,
+    { id: 'patrick', gender: 'm', voice: 'ballad', exclusive: true, name: 'Patrick Mahomie', face: '🍅', img: 'patrick', style: 'NO-LOOK LEGEND', party: 'Kansas City Chefs', color: '#d62828', axisStart: 60,
       description: 'The no-look, sidearm, left-handed-if-needed legend. He puts ketchup on everything, including steak, salad and his rivals\' game plans.',
       fixette: { theme: 'ketchup and no-look passes', ponts: ['adds ketchup to any idea ("needs a little sauce")', 'answers questions without looking at the person, like a no-look pass'], signature: '"Needs ketchup. And I didn\'t even look."' },
       aiBrief: `Voice: raspy, upbeat, competitive, a mischievous grin you can hear. Tics: "needs sauce", "didn't even look", "we're good, we're good". References: his ketchup bottle (always in his pocket), impossible throws from weird angles, his team's endless trips to the Championship, a kitchen-themed team mascot. Obsession: ketchup and creativity. Typical slip: throws a no-look answer to the wrong person.
@@ -100,7 +100,7 @@ INTERNET MEMES: "not bad for a running back" ; "ankles: broken" ; "two MVPs, sti
 INTERNET MEMES: "ketchup on steak" ; "no-look" ; "the dynasty".`,
       stats: { charisme: 96, intellect: 88, radicalite: 74 } },
 
-    { id: 'travis', gender: 'm', exclusive: true, name: 'Travis Kelpie', face: '🎙️', img: 'travis', style: 'PODCAST TIGHT END', party: 'Kansas City Chefs', color: '#e9b200', axisStart: 85,
+    { id: 'travis', gender: 'm', voice: 'cedar', exclusive: true, name: 'Travis Kelpie', face: '🎙️', img: 'travis', style: 'PODCAST TIGHT END', party: 'Kansas City Chefs', color: '#e9b200', axisStart: 85,
       description: 'Tight end, podcaster, celebrity, dancer, possibly a sitcom host. He has an opinion about everything and a microphone ready to record it.',
       fixette: { theme: 'his podcast and being famous', ponts: ['turns every conversation into a podcast episode ("great question, let\'s take that to the pod")', 'name-drops "friends" he met backstage without ever naming them'], signature: '"Great take. Let\'s take it to the pod!"' },
       aiBrief: `Voice: loud, fun, party-guy energy, big laugh, a lot of "dude". Tics: "let's take it to the pod", "dude!", "you can't make this up", sings a few words out of nowhere. References: his weekly podcast with his big brother, his celebrity life, his touchdown dances, his best buddy the ketchup quarterback. Obsession: content. Typical slip: asks his rival to come on the podcast in the middle of the duel. Never mention any real celebrity by name.
@@ -187,17 +187,21 @@ INTERNET MEMES: "take it to the pod" ; "dude!" ; "is that a camera?".`,
   const D = (day, label, castId, extra) => Object.assign({ day, scenarioId: NPC[castId], label, kind: 'debat', cast: castId }, extra || {});
   const G = (day, label, kind, extra) => Object.assign({ day, scenarioId: 'sc-meeting', label, kind }, extra || {});
   const V = (day, label, opponent, extra) => Object.assign({ day, scenarioId: 'sc-debate', label, opponent, premium: true }, extra || {});
+  // Case « Coup de fil » : un rival appelle le joueur en vidéo (sans plusOnly = offerte une fois par compte).
+  const C = (day, label, callWith, extra) => Object.assign({ day, scenarioId: 'sc-interview', label, kind: 'appel', callWith }, extra || {});
   const FINAL = { day: 0, scenarioId: 'sc-debate', label: 'The Championship', opponent: 'finale' };
 
   const timelineEclair = [
     D(300, 'High school radio debut', 'gus'),
     G(286, 'Card Rip', 'poster'),
+    C(279, 'Phone call', 'auto'),
     D(272, 'Friday night tailgate', 'june'),
     G(258, 'Trash Talk', 'twitter'),
     V(244, 'College duel vs Nailliams', 'caleb', { selfSwap: 'drake' }),
     D(230, 'Campus pep rally', 'earl'),
     G(216, 'Air Pressure', 'urne'),
     D(202, 'First NIL deal', 'chip'),
+    C(195, 'Phone call', 'patrick', { plusOnly: true }),
     G(188, 'Halftime Speech', 'discours'),
     V(174, 'Draft duel vs Mahomie', 'patrick', { plusOnly: true, premium: false }),
     D(160, 'Draft night on HTN', 'hal'),
@@ -205,6 +209,7 @@ INTERNET MEMES: "take it to the pod" ; "dude!" ; "is that a camera?".`,
     D(132, 'Rookie bad buzz', 'dee'),
     G(118, 'Under the Cap', 'budget'),
     V(104, 'Duel vs Jaxxon', 'lamar', { selfSwap: 'josh' }),
+    C(97, 'Phone call', 'travis', { plusOnly: true }),
     G(90, 'Pocket Escape', 'oeufs'),
     D(76, 'AM radio call-in', 'gus'),
     G(56, 'Playoff trash talk', 'twitter'),
@@ -218,11 +223,13 @@ INTERNET MEMES: "take it to the pod" ; "dude!" ; "is that a camera?".`,
     G(293, 'Card Rip', 'poster'),
     D(286, 'Friday night tailgate', 'june'),
     G(279, 'Trash Talk', 'twitter'),
+    C(276, 'Phone call', 'auto'),
     D(272, 'Homecoming pep rally', 'earl'),
     V(265, 'High school duel vs Nailliams', 'caleb', { selfSwap: 'drake' }),
     G(258, 'Air Pressure', 'urne'),
     // Fac
     D(251, 'First NIL deal', 'chip'),
+    C(248, 'Phone call', 'caleb', { plusOnly: true }),
     G(244, 'Halftime Speech', 'discours'),
     D(237, 'Campus Live on HTN', 'hal'),
     V(230, 'College duel vs Mahomie', 'patrick', { plusOnly: true, premium: false }),
@@ -235,6 +242,7 @@ INTERNET MEMES: "take it to the pod" ; "dude!" ; "is that a camera?".`,
     D(181, 'Rivalry week tailgate', 'june'),
     // Draft
     G(174, 'Draft night Card Rip', 'poster'),
+    C(171, 'Phone call', 'patrick', { plusOnly: true }),
     D(167, 'Draft party', 'earl'),
     V(160, 'Combine duel vs Kelpie', 'travis', { plusOnly: true, premium: false }),
     // Pros
@@ -244,6 +252,7 @@ INTERNET MEMES: "take it to the pod" ; "dude!" ; "is that a camera?".`,
     D(132, 'Ambush interview', 'pam', { premium: true }),
     G(125, 'Hot Take parade', 'manif'),
     D(118, 'Leaked group chat', 'dee'),
+    C(115, 'Phone call', 'jalen', { plusOnly: true }),
     V(111, 'Duel vs Jaxxon', 'lamar', { selfSwap: 'josh' }),
     G(104, 'Air Pressure (playoffs)', 'urne'),
     D(97, 'HTN prime time', 'hal'),
@@ -252,6 +261,7 @@ INTERNET MEMES: "take it to the pod" ; "dude!" ; "is that a camera?".`,
     V(76, 'Duel vs Alien', 'josh', { selfSwap: 'lamar' }),
     G(69, 'Pocket Escape', 'oeufs'),
     D(62, 'Thanksgiving tailgate', 'june'),
+    C(59, 'Phone call', 'travis', { plusOnly: true }),
     G(55, 'Playoff trash talk', 'twitter'),
     V(42, 'Playoff duel vs Hurtz', 'jalen', { selfSwap: 'jayden' }),
     D(28, 'Playoff pep rally', 'earl', { premium: true }),
@@ -288,6 +298,10 @@ INTERNET MEMES: "take it to the pod" ; "dude!" ; "is that a camera?".`,
      budget = Under the Cap · urne = Air Pressure · oeufs = Pocket Escape
      --------------------------------------------------------------- */
   const minigames = {
+    // Case « Coup de fil » (kind: 'appel') : textes du briefing ({name} = le rival qui appelle)
+    appel: { emoji: '📞', label: 'Phone Call', kicker: 'VIDEO CALL', setting: 'Live call · 2 minutes · mic on',
+      description: '{name} is calling to get in your head before the next game. Pick up and stand your ground, out loud: answer back, fire back, do not get pushed around. The harder you roast them, the more fans you win.',
+      playerRole: 'You, on the phone' },
     poster: { emoji: '🃏', label: 'Card Rip', kicker: 'TRADING CARDS', title: 'Card Rip',
       setting: 'Card shop · 30 seconds',
       description: 'Trading cards fly across the counter. Rip your rivals\' cards and keep yours. The sharper you are, the more fans you win.',

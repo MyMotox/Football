@@ -157,7 +157,8 @@
       story: true,           // séquences entre deux cases (content.story)
       newsTicker: true,      // bandeau d'actu parodique sur la page de campagne
       customCandidate: true, // création de son propre personnage
-      unfiltered: false,     // mode « sans filtre » des débats (Moon AI)
+      unfiltered: true,      // mode « sans filtre » (dialogues, appels, Trash Talk) : Mistral (MISTRAL_API_KEY)
+      calls: true,           // cases « Coup de fil » de la frise (appel vidéo, OpenAI Realtime)
     },
 
     /* ---------- NOTIFICATIONS PUSH ----------
