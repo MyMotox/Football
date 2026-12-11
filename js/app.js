@@ -60,8 +60,28 @@
   const OT = Object.assign({ screen: 'SHOW', screenSub: '{{ELECTION}}', memo: L("Show chahuté : {n} projectiles esquivés sur {total}") }, (MG.oeufs && MG.oeufs.texts) || {});
   const MINIGAME_EMOJI = {}, MINIGAME_LABEL = {};
   Object.keys(MG).forEach(k => { MINIGAME_EMOJI[k] = MG[k].emoji || '🎲'; MINIGAME_LABEL[k] = MG[k].label || MG[k].title || k; });
+  if (!MINIGAME_EMOJI.appel) MINIGAME_EMOJI.appel = '📞';            // case « Coup de fil » (content.js → minigames.appel facultatif)
+  if (!MINIGAME_LABEL.appel) MINIGAME_LABEL.appel = L("Coup de fil");
   // Case réservée à Premium+ (jaune) : toute case marquée plusOnly dans la frise du thème.
-  function needsPlus(node) { return !!(node && node.plusOnly); }
+  // La case « Coup de fil » gratuite aussi, si le COMPTE l'a déjà faite (nouvelle campagne → Premium+).
+  function needsPlus(node) { return !!(node && (node.plusOnly || (node.kind === 'appel' && currentUser && currentUser.callScenUsed))); }
+  /* ---------- Cases « Coup de fil » (kind: 'appel') : un rival appelle le joueur en vidéo ----------
+     callWith = id du personnage ; absent ou 'auto' → le rival le plus éloigné du joueur sur l'axe. */
+  function callOpponentId(node) {
+    if (!node || node.kind !== 'appel') return null;
+    const st = GameState.get(), me = st.candidate || {}, myId = normalizeId(me.id || '');
+    let id = node.callWith && node.callWith !== 'auto' && normalizeId(node.callWith) !== myId ? node.callWith : null;
+    if (!id) {
+      const ax = typeof me.axisStart === 'number' ? me.axisStart : (Number(st.politicalAxis) || 0);
+      const far = candidates.filter(c => c && c.img && !c.exclusive && normalizeId(c.id) !== myId)
+        .sort((a, b) => Math.abs((Number(b.axisStart) || 0) - ax) - Math.abs((Number(a.axisStart) || 0) - ax))[0];
+      id = far ? far.id : null;
+    }
+    return id;
+  }
+  function callOpponent(node) { const id = callOpponentId(node); return id ? (candidates.find(c => normalizeId(c.id) === normalizeId(id)) || null) : null; }
+  // Appareil sans micro / WebRTC, ou ancienne app native : la case est sautée.
+  function callUnavailable(node) { return !!(node && node.kind === 'appel' && !(window.Call && Call.available && Call.available())); }
   // Format technique du scénario d'une case (interview, debate, meeting, negotiation, summit, crisis, terrain).
   // Genre d'un personnage du thème (content.js → characters[].gender)
   function genderOfId(id) { const c = candidates.find(x => normalizeId(x.id) === normalizeId(id)); return (c && c.gender) || null; }
@@ -1265,6 +1285,7 @@
     // visibles/cliquables comme upsell, mais on n'attend pas que le joueur clique).
     if (node.premium && !GameState.isPremium()) return false;
     if (isPlusLocked(node)) return false;      // case Premium+ : upsell, ne bloque pas la progression
+    if (callUnavailable(node)) return false;   // appareil / appli sans appels vidéo : case sautée
     return true;
   }
 
@@ -1276,6 +1297,7 @@
     // qu'elles soient dans la campagne, même pas encore atteintes.
     if (node.premium && !GameState.isPremium()) return 'premium';
     if (isPlusLocked(node)) return 'premiumplus';   // JAUNE : gratuit et Premium classique
+    if (callUnavailable(node)) return 'nocall';
     if (node.day >= s.currentDay) return 'available';
     return 'future';
   }
@@ -1565,8 +1587,14 @@
 
       const label = document.createElement('span');
       label.className = 'tl-day-label';
-      label.textContent = `${W('{{jour}}')}${node.day} · ${MINIGAME_LABEL[mgKind] || nodeLabel(node)}`;
+      const callOpp = mgKind === 'appel' ? callOpponent(node) : null;
+      label.textContent = `${W('{{jour}}')}${node.day} · ${callOpp ? '📞 ' + callOpp.name.split(' ').slice(-1)[0] : (MINIGAME_LABEL[mgKind] || nodeLabel(node))}`;
       wrap.appendChild(label);
+      if (callOpp && callOpp.img) {   // petite tête du rival qui appelle
+        const head = document.createElement('div'); head.className = 'tl-call-head';
+        head.innerHTML = `<img src="theme/assets/portraits/${callOpp.img}0.png" alt="">`;
+        bubble.appendChild(head);
+      }
 
       bubble.addEventListener('click', () => onNodeClick(idx, status));
       list.appendChild(wrap);
@@ -1691,7 +1719,31 @@
     if (status === 'future')    return toast(L("Pas encore. Avance dans {{le:campagne}}."));
     if (status === 'premium')   return openDebateLock(idx);
     if (status === 'premiumplus') return openDebateLock(idx);
+    if (status === 'nocall')    return toast(L("📞 Mets l'appli à jour pour les appels vidéo."), 2200);
+    if (miniGameKindFor(idx) === 'appel' && FEATURES.unfiltered !== false) return askUnfiltered(() => openBriefing(idx), callOpponent(timeline[idx]));
     openBriefing(idx);
+  }
+  // Demandé au toucher d'une case « Coup de fil », avant le briefing. `then` = la suite (briefing).
+  let unfilteredThen = null;
+  function askUnfiltered(then, opp) {
+    unfilteredThen = then || null;
+    const m = $('#modal-unfiltered');
+    if (!m) { const cb = unfilteredThen; unfilteredThen = null; if (cb) cb(); return; }
+    const d = m.querySelector('.modal-mini-desc');
+    if (d) d.innerHTML = L("<strong>{0}</strong> va t'appeler. En mode sans filtre, il ne prend plus de gants&nbsp;: il t'<strong>insulte</strong>, te rabaisse, se moque de toi et peut être grossier.", [escapeHtml(opp ? opp.name : L("Ton rival"))]);
+    const no = m.querySelector('.btn-unfiltered-no .btn-label'); if (no) no.textContent = unfilteredOn() ? L("Non, appel classique") : L("Non merci, appel classique");
+    m.hidden = false;
+  }
+  function answerUnfiltered(on) {
+    setUnfiltered(on);
+    const m = $('#modal-unfiltered'); if (m) m.hidden = true;
+    if (on) { window.GameHaptics?.medium?.(); toast(L("🔥 Mode sans filtre activé. Accroche-toi."), 2600); }
+    const cb = unfilteredThen; unfilteredThen = null;
+    if (cb) cb();
+  }
+  function closeUnfiltered() {   // croix / fond : on ne lance rien, la case reste à jouer
+    unfilteredThen = null;
+    const m = $('#modal-unfiltered'); if (m) m.hidden = true;
   }
 
   /* ---------- POP-UP « scénario premium » (débats candidats exclusifs) ---------- */
@@ -1706,6 +1758,14 @@
     const emo = document.querySelector('#modal-debate-lock .debate-lock-emoji'); if (emo) emo.textContent = plus ? '⭐' : '⚔️';
     const cta = document.querySelector('#modal-debate-lock .debate-lock-cta .btn-label'); if (cta) cta.textContent = plus ? L("⭐ Passer Premium+") : L("✨ Passer Premium");
     const card = document.querySelector('#modal-debate-lock .debate-lock-card'); if (card) card.classList.toggle('plus', plus);
+    if (plus && node && node.kind === 'appel') {
+      const opp = callOpponent(node);
+      if (emo) emo.textContent = '📞';
+      if (titleEl) titleEl.textContent = L("Appel exclusif Premium+");
+      if (textEl) textEl.innerHTML = L("<strong>{0}</strong> t'appelle pour te déstabiliser&nbsp;! Ces <strong>coups de fil</strong> sont réservés à <strong>Premium+</strong> : un vrai duel en direct, à la voix.", [escapeHtml(opp ? opp.name : L("Un rival"))]);
+      $('#modal-debate-lock').hidden = false;
+      return;
+    }
     if (plus) {
       if (titleEl) titleEl.textContent = L("Case exclusive Premium+");
       if (textEl) textEl.innerHTML = L("Cette case est réservée à <strong>Premium+</strong> : un moment fort de plus, avec tous les autres avantages Premium+.");
@@ -2591,6 +2651,19 @@
     const sc = scenarioForNode(node);
     if (!sc) return;
     const mg = miniGameKindFor(nodeIdx);
+    if (mg === 'appel') {
+      const opp = callOpponent(node);
+      const who = opp ? opp.name : L("Un rival");
+      const A = MG.appel || {};
+      fillBriefMinigame({ ai: true, icon: A.emoji || '📞', kicker: A.kicker ? W(A.kicker) : L("APPEL VIDÉO"),
+        title: L("Coup de fil de {0}", [who.split(' ').slice(-1)[0]]),
+        setting: A.setting ? W(A.setting) : L("Appel en direct · 2 minutes · micro activé"),
+        description: A.description ? W(A.description).replace(/\{name\}/g, who) : L("{0} t'appelle pour te déstabiliser. Décroche et tiens-lui tête, à la voix : réponds sur le fond, contre-attaque, ne te laisse pas marcher dessus. Plus tu le mets en difficulté, plus tu gagnes {{de:electeurs}}.", [who]),
+        playerRole: A.playerRole ? W(A.playerRole) : L("Toi, au téléphone") }, W('{{jour}}') + node.day);
+      if (opp) renderBriefNpcHero({ npc: { candidateId: opp.id, name: opp.name } });
+      showScreen('briefing');
+      return;
+    }
     const mb = (mg !== 'debat') ? MINIGAME_BRIEF[mg] : null;
     if (mb) {
       fillBriefMinigame(mb, W('{{jour}}') + node.day);
@@ -2696,7 +2769,11 @@
       openInfo('energy');
       return;
     }
-    GameState.consumeEnergy(energyCost);
+    // Case « Coup de fil » : l'énergie n'est débitée que si l'appel a vraiment eu lieu
+    // (micro refusé, réseau… → rien n'est consommé). Voir runCallScenario.
+    const deferEnergy = miniGameKindFor(activeNodeIndex) === 'appel';
+    if (!deferEnergy) GameState.consumeEnergy(energyCost);
+    pendingCallEnergy = deferEnergy ? energyCost : 0;
     // Mémorise l'état AVANT ce scénario → permet de « Recommencer » depuis la page de fin.
     retryBaseline = { nodeIndex: activeNodeIndex, popularity: GameState.get().popularity, politicalAxis: GameState.get().politicalAxis, currentDay: GameState.get().currentDay };
     // Ouvre la session de scénario : à partir d'ici la popularité est
@@ -2741,6 +2818,7 @@
     // retombent sur endScenario() (même pipeline : énergie, bulletins, résultat).
     const mgKind = miniGameKindFor(activeNodeIndex);
     dlg.kind = mgKind;
+    if (mgKind === 'appel')    { runCallScenario(); return; }
     if (mgKind === 'poster')   { runPosterGame(sc); return; }
     if (mgKind === 'discours') { askScenarioTopic(); return; }   // le sujet, puis le discours
     if (mgKind === 'twitter')  { runClashGame(); return; }
@@ -5692,7 +5770,7 @@
     rememberScenario();
     window.GameTrack?.event('scenario_complete', { node: Number(activeNodeIndex) || 0, gain: Math.round(Number(dlg && dlg.popDelta) || 0) });
     // Campagne : bouton « Recommencer » et ligne « Axe » (masqués à l'Élysée)
-    const retryBtnC = document.querySelector('[data-action="retry-scenario"]'); if (retryBtnC) retryBtnC.hidden = false;
+    const retryBtnC = document.querySelector('[data-action="retry-scenario"]'); if (retryBtnC) retryBtnC.hidden = !!(dlg && dlg.kind === 'appel');   // un appel ne se rejoue pas
     const axisKeyC = $('#result-axis') && $('#result-axis').closest('.result-stat') && $('#result-axis').closest('.result-stat').querySelector('.stat-key');
     if (axisKeyC) axisKeyC.textContent = 'Axe';
 
@@ -5883,7 +5961,7 @@
     if (lbl) lbl.innerHTML = retryCost() ? L("🔄 Recommencer ({0}&nbsp;⚡)", [RETRY_ENERGY_COST]) : L("🔄 Recommencer");
   }
   function retryScenario() {
-    if (!retryBaseline) return handleBackToTimeline();
+    if (!retryBaseline || (dlg && dlg.kind === 'appel')) return handleBackToTimeline();
     const cost = retryCost();
     if (!GameState.hasEnoughEnergy(cost)) { window.GameHaptics?.error(); openInfo('energy'); return; }   // besoin de 5 ⚡
     const base = retryBaseline;
@@ -6029,7 +6107,55 @@
   };
 
   // Titre + récit de fin propres à chaque mini-jeu (pas de « statu quo / dérive de ligne »).
+  /* ---------- CASE « COUP DE FIL » : appel vidéo avec un rival, noté par l'IA ---------- */
+  let callLast = { verdict: '', opp: '' };
+  let pendingCallEnergy = 0;   // énergie à débiter quand l'appel de la case a vraiment eu lieu
+  function runCallScenario() {
+    const node = timeline[activeNodeIndex];
+    const opp = callOpponent(node);
+    callLast = { verdict: '', opp: opp ? opp.name : '' };
+    const back = (msg) => { pendingCallEnergy = 0; GameState.abortScenario(); showScreen('timeline'); if (msg) toast(msg, 2600); };
+    if (!opp || !window.Call || !Call.startScenario) return back(L("📞 Appel indisponible sur cet appareil."));
+    Call.startScenario(opp.id, {
+      free: !node.plusOnly,
+      onEnd: async (res, why) => {
+        const cost = pendingCallEnergy; pendingCallEnergy = 0;
+        if (!res && why === 'mic') {
+          // Micro refusé : pas d'énergie consommée ; la campagne continue sur la case suivante.
+          GameState.abortScenario();
+          GameState.skipNode(activeNodeIndex);
+          showScreen('timeline');
+          toast(L("🎙️ Micro refusé : case passée. Tu pourras revenir dessus en autorisant le micro."), 3600);
+          return;
+        }
+        if (!res && why === 'locked' && currentUser) { currentUser.callScenUsed = true; }
+        if (!res) return back();   // jamais décroché (réseau…) : pas d'énergie consommée, la case reste à jouer
+        if (cost) GameState.consumeEnergy(cost);
+        if (!node.plusOnly && currentUser) currentUser.callScenUsed = true;   // case gratuite consommée (compte)
+        let j = null;
+        try { j = await window.Auth.callJudge(res.candidateId, res.log); } catch (_) {}
+        const said = (res.log || []).filter(l => l.role === 'user').length;
+        const pop = (j && typeof j.score === 'number') ? j.score : Math.min(10, said * 2);
+        callLast = { verdict: (j && j.verdict) || '', opp: opp.name };
+        if (pop) GameState.applyDelta({ pop, axis: 0 });
+        dlg.popDelta = pop; dlg.axisDelta = 0;
+        dlg.answers = [{ content: L("Coup de fil avec {0}", [opp.name]) + (callLast.verdict ? ' : ' + callLast.verdict : ''), delta: pop }];
+        dlg.history = [];
+        endScenario();
+      },
+    });
+  }
+
   function miniGameResultText(kind, pop) {
+    if (kind === 'appel') {
+      const who = callLast.opp || L("ton rival");
+      const v = callLast.verdict;
+      if (pop > 20)  return { title: L("Tu lui as raccroché au nez !"), narrative: v || L("{0} ne s'en remet pas : l'appel tourne déjà sur les réseaux.", [who]) };
+      if (pop > 8)   return { title: L("Duel gagné"), narrative: v || L("Tu as tenu tête à {0}, réplique après réplique.", [who]) };
+      if (pop >= 0)  return { title: L("Match nul au téléphone"), narrative: v || L("Quelques bonnes répliques de part et d'autre.") };
+      if (pop > -12) return { title: L("Appel compliqué"), narrative: v || L("{0} a pris le dessus sur la fin.", [who]) };
+      return { title: L("Démonté au téléphone"), narrative: v || L("{0} t'a laminé : l'enregistrement fait le tour des rédactions.", [who]) };
+    }
     const R = (MG[kind] && MG[kind].results) || [];
     const pick = (i) => { const r = R[Math.min(i, R.length - 1)]; return r ? { title: W(r[0]), narrative: W(r[1]) } : null; };
     let i;
@@ -7986,6 +8112,9 @@
         case 'confirm-abort':   confirmAbort();         break;
         case 'back-to-timeline': handleBackToTimeline();         break;
         case 'retry-scenario':   retryScenario();                break;
+        case 'unfiltered-yes':   answerUnfiltered(true);         break;
+        case 'unfiltered-no':    answerUnfiltered(false);        break;
+        case 'unfiltered-close': closeUnfiltered();              break;
         case 'share-score':     shareScore(target);     break;
         case 'share-debate-card': openDebateShareCard(); break;
         case 'open-settings':   openSettings();         break;

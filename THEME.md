@@ -292,6 +292,14 @@ assistante/coach, un supporter de base, un sponsor…
 - **soit** `opponent` : duel contre un personnage (`premium: true` = case réservée aux
   abonnés, `plusOnly: true` = Premium+, `selfSwap: '<id>'` = remplaçant si le joueur
   incarne lui-même cet adversaire).
+- **soit** `kind: 'appel'` : case « Coup de fil », un rival appelle le joueur en appel vidéo
+  (voix en temps réel OpenAI, micro requis, 2 min), noté par l'IA. `callWith: '<id>'` = le
+  rival (absent = le plus éloigné du joueur sur l'axe) ; sans `plusOnly`, la case est offerte
+  **une fois par compte** (ensuite Premium+) ; `plusOnly: true` = Premium+. Textes facultatifs
+  dans `minigames.appel` (`emoji`, `label`, `kicker`, `setting`, `description` avec `{name}`,
+  `playerRole`). Voix par personnage : `characters[].voice` (`ash`, `ballad`, `cedar`, `echo`,
+  `verse`, `coral`, `marin`, `sage`, `shimmer`, `alloy` ; sinon selon `gender`). `noCall: true`
+  exclut un personnage. `features.calls: false` coupe les appels.
 - **Dernière case obligatoire** : `{ day: 0, scenarioId: '<scénario debate>', label: '…', opponent: 'finale' }`.
 - Alterner dialogues, mini-jeux et duels ; les cases `premium`/`plusOnly` sont des
   incitations à l'achat, en mettre quelques-unes réparties sur la frise.
