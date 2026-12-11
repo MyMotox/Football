@@ -486,6 +486,7 @@
     if (name !== 'multiplayer') window.GameAds?.hideBanner?.();   // bannière réservée au multijoueur (débats)
     if (name === 'timeline') { setTimeout(() => loadMyRank(false), 800); renderTimeline(); refreshInboxDot(); refreshQuestDot(); refreshTicker(); }
     if (name === 'menu') refreshMenu();
+    if (name === 'arcade') renderArcade();   // retour du paywall après achat : les cadenas disparaissent
     if (name === 'auth') refreshAntiBotToken().catch(() => {});
     if (name !== 'map') { stopMapTimer(); try { window.GAME_MAP?.close?.(); } catch (_) {} }
     try { window.GameStreak?.onScreen?.(name); } catch (_) {}
@@ -5810,10 +5811,10 @@
   }
   function renderArcade() {
     const grid = $('#arcade-grid'); if (!grid) return;
-    const list = arcadeEntries();
+    const list = arcadeEntries(), prem = GameState.isPremium();
     grid.innerHTML = list.length ? list.map(e =>
-      '<button class="arcade-card" data-action="arcade-play" data-idx="' + e.idx + '"><span class="arcade-emoji">' + escapeHtml(e.emoji) + '</span>' +
-      '<b class="arcade-name">' + escapeHtml(e.label) + '</b><span class="arcade-go">' + L("Jouer ▶") + '</span></button>').join('')
+      '<button class="arcade-card' + (prem ? '' : ' locked') + '" data-action="arcade-play" data-idx="' + e.idx + '"><span class="arcade-emoji">' + escapeHtml(e.emoji) + '</span>' +
+      '<b class="arcade-name">' + escapeHtml(e.label) + '</b><span class="arcade-go">' + (prem ? L("Jouer ▶") : L("🔒 Premium")) + '</span></button>').join('')
       : '<p class="arcade-sub">' + L("Aucun mini-jeu dans cette partie.") + '</p>';
   }
   function openArcade() {
@@ -5823,6 +5824,7 @@
   function playArcade(idx) {
     if (!GameState.get().candidate) { toast(L("Choisissez d'abord {{un:candidat}}.")); return showScreen('candidate'); }
     if (!timeline[idx]) return;
+    if (!GameState.isPremium()) { window.GameHaptics?.error?.(); openPaywall(-1, 'arcade'); return; }   // réservé aux membres Premium
     practice = { prevIdx: activeNodeIndex };
     activeNodeIndex = idx;
     window.GameHaptics?.light?.();
@@ -5909,7 +5911,7 @@
       const endScreen = finalPopularity >= 75 ? 'end-win' : 'end-lose';   // victoire : popularité ≥ 75 %
       showScreen(endScreen);
       animateEndScreen(endScreen, finalElectors, finalPopularity);
-      if (endScreen === 'end-win') unlockArcade();
+      if (endScreen === 'end-win') { unlockArcade(); const ap = $('#arcade-prem'); if (ap) ap.hidden = GameState.isPremium(); }
       if (endScreen === 'end-win') { const c = GameState.get().candidate; window.GameTrack?.event('campaign_win', { candidate: String(c && c.id || '') }); window.GameHaptics?.heavy(); setTimeout(() => window.GameHaptics?.success(), 220); }   // victoire : vibration forte
       else window.GameHaptics?.error();
       return;
@@ -6650,6 +6652,7 @@
     ballots:   { title: W(L("Double tes {{bulletins}}.")),              sub: W(L("{{Bulletins}} ×2 à chaque scénario, et 250 {{bulletins}} offerts.")) },
     party:     { title: W(L("Fonde ton {{clan}}.")),                    sub: W(L("Avec Premium : crée ton {{clan}} (5 membres), choisis son nom et sa photo, discute avec tes membres et grimpe au classement.")) },
     partyplus: { title: W(L("Un {{clan}} de 10 membres.")),             sub: W(L("Avec Premium+ : ton {{clan}} passe de 5 à 10 places. Plus de membres, plus de trophées, plus de chances de finir sur le podium.")) },
+    arcade:    { title: L("Le mode arcade, en illimité."),             sub: L("Rejoue tous les mini-jeux quand tu veux, sans énergie, avec Premium.") },
     plusnode:  { title: L("Débloque les cases Premium+."),            sub: W(L("Avec Premium+ : toutes les cases exclusives de {{la:campagne}}, et tous les autres avantages.")) },
   };
 
