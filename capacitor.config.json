@@ -5,7 +5,7 @@
   "bundledWebRuntime": false,
   "backgroundColor": "#0a1220",
   "server": {
-    "url": "https://bigheadfootball.vercel.app",
+    "url": "https://bhfootball.vercel.app",
     "cleartext": false,
     "errorPath": "offline.html"
   },
