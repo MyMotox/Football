@@ -14,6 +14,9 @@ window.GameAudio = (() => {
     return !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
   }
 
+  // Le thème peut baisser toute la musique : THEME.audio.music (0–1, 1 par défaut) multiplie le réglage du joueur.
+  const MUSIC_SCALE = (() => { const v = Number(((window.THEME || {}).audio || {}).music); return isFinite(v) && v >= 0 ? Math.min(1, v) : 1; })();
+  const mVol = () => cfg.musicVol * MUSIC_SCALE;
   const defaults = { music: true, sfx: true, musicVol: 0.5, sfxVol: isNativeApp() ? 1 : 0.5 };
 
   function load() {
@@ -56,7 +59,7 @@ window.GameAudio = (() => {
         masterGain.gain.value = 1;
         masterGain.connect(ctx.destination);
         musicGain = ctx.createGain();
-        musicGain.gain.value = cfg.musicVol;
+        musicGain.gain.value = mVol();
         musicGain.connect(ctx.destination);
         ctx.onstatechange = () => {
           if (ctx && ctx.state === 'running' && bufMode && musicWanted && cfg.music && !musicNode && !bgPaused && !callActive) {
@@ -76,7 +79,7 @@ window.GameAudio = (() => {
     musicEl = new Audio(MUSIC_SRC);
     musicEl.loop = true;
     musicEl.preload = 'auto';
-    musicEl.volume = cfg.musicVol;
+    musicEl.volume = mVol();
     return musicEl;
   }
 
@@ -320,8 +323,8 @@ window.GameAudio = (() => {
   function setSfx(on) { cfg.sfx = !!on; save(); }
   function setMusicVol(v) {
     cfg.musicVol = clamp(Number(v) || 0, 0, 1); save();
-    if (musicEl) musicEl.volume = cfg.musicVol;
-    if (musicGain) musicGain.gain.value = cfg.musicVol;
+    if (musicEl) musicEl.volume = mVol();
+    if (musicGain) musicGain.gain.value = mVol();
   }
   function setSfxVol(v) { cfg.sfxVol = clamp(Number(v) || 0, 0, 1); save(); }
   function getCfg() { return { ...cfg }; }
