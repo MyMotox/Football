@@ -263,9 +263,9 @@
     const axis = Math.max(-100, Math.min(100, Number(axisStart) || 0));
     const AX = THEME.axis || {};
     const L = String((AX.left && AX.left.label) || 'Gauche').toUpperCase(), R = String((AX.right && AX.right.label) || 'Droite').toUpperCase();
-    const style = axis <= -35 ? L("{0} PUR & DUR", [L])
+    const style = axis <= -35 ? L("{0} PUR ET DUR", [L])
       : axis <= -10 ? L("{0} MODÉRÉ", [L])
-      : axis >= 35 ? L("{0} PUR & DUR", [R])
+      : axis >= 35 ? L("{0} PUR ET DUR", [R])
       : axis >= 10 ? L("{0} MODÉRÉ", [R])
       : L("ENTRE LES DEUX");
 
@@ -6654,7 +6654,7 @@
     });
     const legends = pool.legend;
     document.querySelectorAll('.pw-legends-names').forEach((el) => { el.innerHTML = legends.map(c => '<strong>' + escapeHtml(c.name) + '</strong> ' + (c.face || '')).join(L(" et ")); });
-    document.querySelectorAll('.pw-legends-short').forEach((el) => { el.textContent = legends.map(c => c.name.split(' ').slice(-1)[0]).join(' & '); });
+    document.querySelectorAll('.pw-legends-short').forEach((el) => { el.textContent = legends.map(c => c.name.split(' ').slice(-1)[0]).join(' ' + L("et") + ' '); });
   })();
   // Fonctions coupées par le thème (theme.js → features) : les éléments [data-feature="x"] disparaissent.
   document.querySelectorAll('[data-feature]').forEach((el) => { if (FEATURES[el.dataset.feature] === false) el.remove(); });
