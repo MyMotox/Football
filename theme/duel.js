@@ -312,6 +312,7 @@
       burst(res, who);
       if (who === 'me') { G.my += res.pts; bump('.dl-side.me', G.my); } else { G.opp += res.pts; bump('.dl-side.op', G.opp); }
       popText(res.pts, who);
+      if (res.pts >= 70) { const i = DC.RING_PTS.indexOf(res.pts); G.jumbo = { t: performance.now(), text: (DT.hits[i] || '').replace(/[!.]+$/, '').toUpperCase() + '!', sub: '+' + res.pts }; G.cheer = performance.now() + 1500; }
       S.land(res.pts, who);
       if (who === 'me') haptic(res.pts >= 70 ? 'success' : (res.pts ? 'medium' : 'error'));
       draw();
@@ -385,12 +386,15 @@
     const fY = G.fY, sky = fY * .3;
     let g = c.createLinearGradient(0, 0, 0, sky);
     g.addColorStop(0, '#060a1c'); g.addColorStop(1, '#1b2550'); c.fillStyle = g; c.fillRect(0, 0, W, sky + 2);
+    if (STAD.ready) stadium(c, W, fY);
+    else {
     c.fillStyle = '#20263a'; c.fillRect(0, sky, W, fY - sky);
     const rr = DC.rng('crowd');
     for (let y = sky + 2; y < fY - 6; y += 5) for (let x = (Math.round(y) % 2) * 3; x < W; x += 6) { c.fillStyle = ['#f4f6fb', '#e5484d', '#ffd23f', '#3b82f6', '#ff6a2b', '#2a2f40'][(rr() * 6) | 0]; c.globalAlpha = .55; c.fillRect(x, y, 4, 3); }
     c.globalAlpha = 1;
     c.fillStyle = '#ff6a2b'; c.fillRect(0, fY - 5, W, 5);
     [W * .08, W * .92].forEach((x) => { const lg = c.createRadialGradient(x, sky * .5, 2, x, sky * .5, 46); lg.addColorStop(0, 'rgba(255,247,214,.85)'); lg.addColorStop(1, 'rgba(255,247,214,0)'); c.fillStyle = lg; c.fillRect(x - 50, 0, 100, sky * 1.2); });
+    }
     // pelouse
     c.fillStyle = '#2f7d3b'; c.fillRect(0, fY, W, H - fY);
     for (let y = 0; y < 68; y += 10) { const a = proj(0, y), b = proj(0, Math.min(68, y + 5)); c.fillStyle = '#358a42'; c.fillRect(0, b.y, W, a.y - b.y); }
@@ -416,8 +420,8 @@
       }
       receiver(c, tp);
       // course du receveur, par-dessus lui (flèche = où il sera quand le ballon arrive)
-      if ((r.drift || r.weave) && G.phase === 'aim') {
-        const T = 0.55 + r.dist / 28, pts = [];   // sa course pendant le vol d'un ballon lancé jusqu'à lui
+      if ((r.drift || r.weave || r.vy) && G.phase === 'aim') {
+        const T = DC.arrive(r).t, pts = [];   // sa course pendant le vol d'un ballon lancé jusqu'à lui
         for (let t = 0; t <= T + 1e-6; t += T / 24) { const q = DC.targetAt(r, t); pts.push(proj(q.x, q.y)); }
         c.setLineDash([8, 6]); c.strokeStyle = '#ffffff'; c.lineWidth = 3.5; c.beginPath();
         pts.forEach((q, i) => { if (i) c.lineTo(q.x, q.y); else c.moveTo(q.x, q.y); }); c.stroke(); c.setLineDash([]);
@@ -476,7 +480,7 @@
       c.lineCap = 'butt';
     }
     // manche à air
-    const px = W / 2, top = sky + 6, bot = fY - 3, L = Math.min(W * .32, 26 + aw * 4.2);
+    const px = STAD.ready ? W * .17 : W / 2, top = sky + 6, bot = fY - 3, L = Math.min(W * .32, 26 + aw * 4.2);
     c.fillStyle = 'rgba(10,18,32,.55)'; c.fillRect(px - 2.5, top - 2, 5, bot - top + 2);
     c.fillStyle = '#d7dce4'; c.fillRect(px - 1.5, top, 3, bot - top);
     const ang = Math.max(0, 1 - aw / 7) * 1.3;                 // calme : elle pend ; fort : à l'horizontale
@@ -505,6 +509,64 @@
     c.strokeStyle = '#f4f1ea'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-5, 0); c.lineTo(5, 0); for (let i = -3; i <= 3; i += 2) { c.moveTo(i, -2); c.lineTo(i, 2); } c.stroke();
     c.restore();
   }
+  // Stade (image générée par Grok) : posé « cover », muret orange calé sur le bord du terrain.
+  // Par-dessus : écran géant en direct, flashs d'appareils photo, halo des projecteurs.
+  const STAD = { img: null, ready: false, flash: [] };
+  const JUMBO = { x0: 476 / 1280, x1: 804 / 1280, y0: 226 / 682, y1: 371 / 682 };   // écran dans l'image
+  (() => { const im = new Image(); im.onload = () => { STAD.img = im; STAD.ready = true; }; im.src = 'theme/assets/duel/stadium.jpg'; })();
+  function stadium(c, W, fY) {
+    const im = STAD.img, k = Math.max(W / im.width, fY / im.height), dw = im.width * k, dh = im.height * k;
+    const ox = (W - dw) / 2, oy = fY - dh, now = performance.now();
+    c.fillStyle = '#060a1c'; c.fillRect(0, 0, W, fY);
+    c.drawImage(im, ox, oy, dw, dh);
+    // halo des projecteurs qui respire
+    const glow = .35 + .12 * Math.sin(now / 700);
+    [[.035, .2], [.965, .2]].forEach(([u, v]) => {
+      const x = ox + u * dw, y = oy + v * dh, rad = dw * .09, lg = c.createRadialGradient(x, y, 1, x, y, rad);
+      lg.addColorStop(0, 'rgba(255,250,225,' + glow.toFixed(2) + ')'); lg.addColorStop(1, 'rgba(255,250,225,0)');
+      c.fillStyle = lg; c.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    });
+    // flashs d'appareils photo dans la foule (plus nombreux juste après un beau lancer)
+    const rate = G && G.cheer > now ? .9 : .25;
+    if (Math.random() < rate) STAD.flash.push({ x: Math.random() * W, y: oy + dh * (.52 + Math.random() * .4), t: now });
+    STAD.flash = STAD.flash.filter((f) => now - f.t < 220);
+    STAD.flash.forEach((f) => {
+      const a = 1 - (now - f.t) / 220, r = 1.5 + 3 * a;
+      c.globalAlpha = a; c.fillStyle = '#ffffff';
+      c.fillRect(f.x - r, f.y - .75, r * 2, 1.5); c.fillRect(f.x - .75, f.y - r, 1.5, r * 2);
+    });
+    c.globalAlpha = 1;
+    // écran géant : lancer en cours + scores, ou message après un beau lancer
+    if (!G) return;
+    const jx = ox + JUMBO.x0 * dw, jy = oy + JUMBO.y0 * dh, jw = (JUMBO.x1 - JUMBO.x0) * dw, jh = (JUMBO.y1 - JUMBO.y0) * dh;
+    if (jy + jh < 4) return;
+    c.save(); c.beginPath(); c.rect(jx, jy, jw, jh); c.clip();
+    c.fillStyle = 'rgba(8,12,28,.55)'; c.fillRect(jx, jy, jw, jh);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    const big = G.jumbo && now - G.jumbo.t < 1600;
+    if (big) {
+      const blink = Math.floor((now - G.jumbo.t) / 160) % 2;
+      c.font = '700 ' + Math.round(jh * .36) + "px Silkscreen, monospace";
+      c.fillStyle = blink ? '#ffd23f' : '#ffffff';
+      c.fillText(G.jumbo.text, jx + jw / 2, jy + jh * .42);
+      c.font = '700 ' + Math.round(jh * .2) + "px Silkscreen, monospace"; c.fillStyle = '#ff6a2b';
+      c.fillText(G.jumbo.sub, jx + jw / 2, jy + jh * .76);
+    } else {
+      c.font = '700 ' + Math.round(jh * .17) + "px Silkscreen, monospace"; c.fillStyle = '#9fb0d0';
+      c.fillText(fill(DT.throwN, { n: Math.min(G.i + 1, DC.THROWS), total: DC.THROWS }).toUpperCase(), jx + jw / 2, jy + jh * .2);
+      c.font = '700 ' + Math.round(jh * .34) + "px Silkscreen, monospace";
+      const me = (G.opts.player && G.opts.player.color) || '#ff6a2b';
+      if (G.opts.rival) {
+        c.fillStyle = me; c.fillText(String(G.my), jx + jw * .27, jy + jh * .6);
+        c.fillStyle = '#ffffff'; c.fillText('-', jx + jw / 2, jy + jh * .6);
+        c.fillStyle = opColor(); c.fillText(String(G.opp), jx + jw * .73, jy + jh * .6);
+      } else { c.fillStyle = me; c.fillText(String(G.my), jx + jw / 2, jy + jh * .6); }
+    }
+    // trame de pixels de l'écran
+    c.fillStyle = 'rgba(0,0,0,.18)'; for (let y = jy; y < jy + jh; y += 3) c.fillRect(jx, y, jw, 1);
+    c.restore();
+  }
+
   // Receveur : planche de 4 images (générée par Grok, maillot vert recoloré aux couleurs du joueur)
   const RCV = { img: null, ready: false, tinted: {} };
   (() => { const im = new Image(); im.onload = () => { RCV.img = im; RCV.ready = true; }; im.src = 'theme/assets/duel/receiver.png'; })();

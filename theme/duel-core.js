@@ -40,6 +40,14 @@
       const drift = round1((r() < .5 ? -1 : 1) * (1.2 + r() * (1 + i * .8)));   // course (yards/s)
       out.push({ dist, x, wind, drift });
     }
+    // Course en profondeur (tirage séparé : ne change pas les autres valeurs) → trajet en diagonale.
+    const rd = rng('depth|' + seed);
+    out.forEach((o, i) => {
+      let vy = round1((rd() < .5 ? -1 : 1) * (0.8 + rd() * (0.6 + i * .35)));   // yards/s, + = s'éloigne
+      const t = 0.55 + o.dist / 28;
+      if (o.dist + vy * t > MAX_YDS - 4 || o.dist + vy * t < MIN_YDS + 6) vy = -vy;  // reste dans la portée
+      o.vy = vy;
+    });
     return out;
   }
 
@@ -53,8 +61,10 @@
     const x = range * Math.tan(a * Math.PI / 180) + windDrift;
     return { x, y: range, t, range, windDrift, a, p };
   }
-  // Position du receveur au temps t (il court latéralement pendant le vol)
-  function targetAt(round, t) { return { x: round.x + round.drift * t + (round.weave || 0) * (Math.sin(3.7 * t + (round.ph || 0)) - Math.sin(round.ph || 0)), y: round.dist }; }
+  // Position du receveur au temps t (il court en diagonale pendant le vol)
+  function targetAt(round, t) { return { x: round.x + round.drift * t + (round.weave || 0) * (Math.sin(3.7 * t + (round.ph || 0)) - Math.sin(round.ph || 0)), y: round.dist + (round.vy || 0) * t }; }
+  // Temps de vol d'un ballon lancé pile sur le receveur (portée R = dist + vy·t, t = 0,55 + R/28)
+  function arrive(round) { const vy = round.vy || 0, R = (round.dist + .55 * vy) / (1 - vy / 28); return { t: 0.55 + R / 28, R }; }
   function points(d) { for (let i = 0; i < RINGS.length; i++) if (d <= RINGS[i]) return RING_PTS[i]; return 0; }
 
   function throwResult(round, input) {
@@ -77,9 +87,10 @@
 
   // Geste parfait pour un lancer (vise le receveur là où il sera, en tenant compte du vent)
   function solve(round) {
-    const p = Math.max(0, Math.min(1, (round.dist - MIN_YDS) / (MAX_YDS - MIN_YDS)));
-    const t = 0.55 + round.dist / 28, tx = targetAt(round, t).x, wind = round.wind * 0.085 * t;
-    const a = Math.atan((tx - wind) / round.dist) * 180 / Math.PI;
+    const { t, R } = arrive(round);
+    const p = Math.max(0, Math.min(1, (R - MIN_YDS) / (MAX_YDS - MIN_YDS)));
+    const tx = targetAt(round, t).x, wind = round.wind * 0.085 * t;
+    const a = Math.atan((tx - wind) / R) * 180 / Math.PI;
     return { a: Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, a)), p };
   }
   // Adversaire simulé : geste parfait + erreur gaussienne selon son niveau (0 = maladroit, 1 = élite).
@@ -92,5 +103,5 @@
     }));
   }
 
-  return { THROWS, MIN_YDS, MAX_YDS, MAX_ANGLE, RINGS, RING_PTS, MAX_SCORE, rng, rounds, flight, targetAt, points, throwResult, validInputs, clean, score, solve, bot };
+  return { THROWS, MIN_YDS, MAX_YDS, MAX_ANGLE, RINGS, RING_PTS, MAX_SCORE, rng, rounds, flight, targetAt, arrive, points, throwResult, validInputs, clean, score, solve, bot };
 });
