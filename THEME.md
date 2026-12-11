@@ -387,6 +387,7 @@ pour un autre pays.
 |---|---|
 | `hq.<étape>(c, o, kit)` | décor de l'accueil (`js/hq.js`) ; étapes : `vide` (pas de partie), `garage` (> J-225), `permanence` (> J-150), `qg` (> J-30), `soiree`, `elysee` (victoire). `c` = pinceaux SVG, `o` = géométrie de la pièce, `kit` = outils du moteur (`shell`, `floorLines`, `floorBox`, `glow`, `poster`, `flagPole`…) |
 | `hq.body(female, col, raised, kit)` | le personnage de l'accueil et de la frise ; renvoie `<svg class="hq-body" viewBox="0 -10 24 40">…</svg>` (`kit.canvas()` donne les pinceaux, `raised` = poing levé quand la popularité est haute) |
+| `decorImages` | images des décors de dialogue, par clé (`debate`, `matinale`, `tvnews`, `radio`, `crisis`, `meeting`, `market`, `office`, `summit`) : `{ radio: 'theme/assets/decors/radio.jpg' }`. Format paysage ≈ 16:9, cadré « cover » (bas des côtés laissé libre pour les personnages) ; le bandeau défilant du décor est conservé |
 | `flagColors` | 3 couleurs de la bande en haut de la carte de partage (par défaut bleu-blanc-rouge) |
 | `timeline.colors` | couleurs du décor de la frise (`js/tlscenery.js` → `C` : `roofRed`, `roofBlue`, `wallA`…) |
 | `timeline.village(k, x, y, r)` | les maisons de campagne de la frise (emprise : 12 × 16 pixels logiques au-dessus de `(x, y)`). `k` = outils de dessin (`px`, `diamond`, `stamp`, `shadow`, `isoBox`, `isoBand`, `isoWindows`, `pine`, `oak`, `C`, `W`, `H`), `r()` = aléatoire déterministe ; 1 pixel logique = 3 px écran |

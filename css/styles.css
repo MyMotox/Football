@@ -6276,6 +6276,12 @@ section[data-screen="mp-match"] > #mp-match { flex: 1 1 auto; min-height: 0; }
 
 .ds-art > * { margin-top: env(safe-area-inset-top, 0px); }
 .ds-shade { left: 0; right: 0; top: env(safe-area-inset-top, 0px); bottom: 0; background: linear-gradient(180deg, rgba(11,14,32,.45) 0, rgba(11,14,32,.05) 56px, rgba(11,14,32,0) 180px, rgba(11,14,32,.6) 212px, var(--bg) 240px); }
+/* Décor en image (GAME_SKIN.decorImages) : plein cadre, léger travelling pour donner de la vie */
+.ds-art.ds-photo { background: #0b0e20; }
+.ds-photo-img { position: absolute; left: -3%; right: -3%; top: 0; bottom: 0; background-size: cover; background-position: center 62%;
+  animation: dsPhotoPan 28s ease-in-out infinite alternate; will-change: transform; }
+@keyframes dsPhotoPan { from { transform: translateX(-2%) scale(1.02); } to { transform: translateX(2%) scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .ds-photo-img { animation: none; } }
 .ds-ticker { left: 0; right: 0; top: 192px; height: 20px; overflow: hidden; white-space: nowrap; background: #1b2b55; border-top: 2px solid #ffd166;
   font-family: 'Silkscreen', monospace, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"; font-size: 10px; line-height: 18px; color: #fff; }
 .ds-ticker span { display: inline-block; padding-left: 100%; animation: dsTicker 16s linear infinite; }
