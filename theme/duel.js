@@ -414,16 +414,16 @@
         c.globalAlpha = k === 0 ? .95 : .78; c.fillStyle = fills[k]; c.fill(); c.globalAlpha = 1;
         c.lineWidth = 2.5; c.strokeStyle = '#0a1220'; c.stroke();
       }
-      // course du receveur (flèche : 1 seconde de course)
+      receiver(c, tp);
+      // course du receveur, par-dessus lui (flèche = où il sera quand le ballon arrive)
       if ((r.drift || r.weave) && G.phase === 'aim') {
         const T = 0.55 + r.dist / 28, pts = [];   // sa course pendant le vol d'un ballon lancé jusqu'à lui
         for (let t = 0; t <= T + 1e-6; t += T / 24) { const q = DC.targetAt(r, t); pts.push(proj(q.x, q.y)); }
-        c.setLineDash([5, 4]); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath();
+        c.setLineDash([8, 6]); c.strokeStyle = '#ffffff'; c.lineWidth = 3.5; c.beginPath();
         pts.forEach((q, i) => { if (i) c.lineTo(q.x, q.y); else c.moveTo(q.x, q.y); }); c.stroke(); c.setLineDash([]);
         const b = pts[pts.length - 1], a2 = pts[pts.length - 3], dir = Math.sign(b.x - a2.x) || 1;
-        c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(b.x + dir * 7, b.y); c.lineTo(b.x - dir * 2, b.y - 5); c.lineTo(b.x - dir * 2, b.y + 5); c.fill();
+        c.fillStyle = '#ffffff'; c.strokeStyle = '#0a1220'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath(); c.moveTo(b.x + dir * 18, b.y); c.lineTo(b.x - dir * 4, b.y - 12); c.lineTo(b.x - dir * 4, b.y + 12); c.closePath(); c.stroke(); c.fill();
       }
-      receiver(c, proj(tg.x, tg.y));
     }
     // impacts de la manche
     G.marks.forEach((m) => { const p = proj(m.x, m.y); dot(c, p, m.who === 'me' ? '#ffffff' : opColor(), m.pts ? 1 : .6); });
