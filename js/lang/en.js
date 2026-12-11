@@ -1142,7 +1142,7 @@
     "<span class=\"pw-ck\">✓</span> <strong>Tous les scénarios premium</strong> : scandale, cellule de crise, {{election}}": "<span class=\"pw-ck\">✓</span> <strong>Every premium scenario</strong>: scandal, crisis room, {{election}}",
     "<span class=\"pw-ck\">✓</span> <strong>Réponses libres illimitées</strong>, écris tes propres répliques": "<span class=\"pw-ck\">✓</span> <strong>Unlimited free-form answers</strong>, write your own lines",
     "<span class=\"pw-ck\">✓</span> <strong>Fonde {{ton:clan}}</strong> 🏛️ : jusqu'à 5 membres, chat et classement {{des:clans}}": "<span class=\"pw-ck\">✓</span> <strong>Start {{your:clan}}</strong> 🏛️: up to 5 members, chat and {{clan}} rankings",
-    "+ carnet {{de:campagne}}, mode entraînement, badge au classement": "+ {{campagne}} notebook, practice mode, rankings badge",
+    "+ mode arcade, carnet {{de:campagne}}, mode entraînement, badge au classement": "+ arcade mode, {{campagne}} notebook, practice mode, rankings badge",
     "Paiement sécurisé · facturé une fois": "Secure payment · billed once",
     "Un problème avec ton achat ? Écris-nous": "A problem with your purchase? Email us",
     "{{Debat}} exclusif Premium": "Exclusive Premium {{debat}}",
