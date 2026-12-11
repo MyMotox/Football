@@ -5565,7 +5565,15 @@
     // Glissement sur la scène : la direction est reconnue dès 24 px (réactif)
     const stage = el.querySelector('#mgo-stage');
     let sx = 0, sy = 0, down = false;
-    stage.addEventListener('pointerdown', (e) => { down = true; sx = e.clientX; sy = e.clientY; });
+    // Sur ordinateur, appuyer sur le portrait lançait le glisser-déposer natif de l'image (pas de swipe) :
+    // on le bloque et on capture le pointeur pour que le geste marche aussi en partant du candidat.
+    stage.addEventListener('dragstart', (e) => e.preventDefault());
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, .mgo-end')) return;
+      down = true; sx = e.clientX; sy = e.clientY;
+      if (e.pointerType === 'mouse') e.preventDefault();
+      try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    });
     stage.addEventListener('pointermove', (e) => {
       if (!down) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
