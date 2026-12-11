@@ -664,7 +664,7 @@
   function renderHub() {
     if (!hubEl) return;
     const d = hubData;
-    const tro = d ? d.trophies : ((UI().getUser && UI().getUser() && UI().getUser().trophies) || 0);
+    const tro = (d && typeof d.trophies === 'number') ? d.trophies : ((UI().getUser && UI().getUser() && UI().getUser().trophies) || 0);
     let h = '<div class="mp-chips"><div class="mp-chip"><span class="mp-chip-ico">🏆</span><span id="mp-trophies">' + tro + '</span></div>' +
       '<button class="mp-chip mp-chip-info" data-duel="how" aria-label="How it works">ℹ️</button></div>' +
       '<div class="mp-hub dl-hub"><p class="mp-hub-note">' + HT.intro + '</p>' +
