@@ -48,6 +48,7 @@
      (sc-signature) et l'élection (J-0) restent des DIALOGUES classiques pour ne
      pas casser la narration. Déterministe par index → stable entre les rendus,
      et appliqué AUX DEUX timelines (éclair ET complète). */
+  let practice = null;   // mode arcade : { prevIdx } pendant une partie d'entraînement
   const MINIGAMES_READY = ['debat', 'poster', 'discours', 'twitter', 'budget'];   // types implémentés
   // 'manif' n'est PAS dans la rotation : uniquement sur des cases imposées (kind: 'manif').
   const MG = TC.minigames || {};
@@ -478,6 +479,8 @@
 
   /* ---------- screen router ---------- */
   function showScreen(name) {
+    // Mode arcade : la fin (ou l'abandon) d'une partie d'entraînement ramène à l'arcade.
+    if (practice && (name === 'timeline' || name === 'result' || name === 'menu')) { endPractice(false); return; }
     if (name !== 'dialogue') stopDialogueTyping();   // stoppe son + vibrations de frappe en quittant le dialogue
     $$('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
     if (name !== 'multiplayer') window.GameAds?.hideBanner?.();   // bannière réservée au multijoueur (débats)
@@ -898,6 +901,7 @@
       return;
     }
     if (loadBtn) loadBtn.hidden = true;
+    const arcBtn = $('#btn-arcade'); if (arcBtn) arcBtn.hidden = !(currentUser && arcadeUnlocked());
 
     if (strip) strip.hidden = !currentUser;
     if (currentUser) $('#user-email').textContent = currentUser.email;
@@ -5773,7 +5777,71 @@
     tickerDirty = true;   // le bandeau d'info reparlera des nouvelles déclarations
   }
 
+  /* ---------- MODE ARCADE ----------
+     Débloqué en gagnant {{le:campagne}} : chaque mini-jeu de la frise se rejoue à volonté,
+     gratuitement (0 ⚡), sans rien changer à la partie (popularité, cases, bulletins). */
+  const ARCADE_KEY = 'GAME_ARCADE';
+  function arcadeUnlocked() {
+    try { if (localStorage.getItem(ARCADE_KEY) === '1') return true; } catch (_) {}
+    let won = false; try { won = electionNodeDone(); } catch (_) {}
+    if (won) unlockArcade();
+    return won;
+  }
+  function unlockArcade() { try { localStorage.setItem(ARCADE_KEY, '1'); } catch (_) {} }
+  function arcadeEntries() {
+    const seen = {}, out = [];
+    for (let i = 0; i < timeline.length; i++) {
+      const k = miniGameKindFor(i);
+      if (k === 'appel') continue;                                     // appel vidéo : jamais en arcade
+      if (k === 'debat') {
+        const sc = scenarioForNode(timeline[i]);
+        if (!seen.duel && sc && usesThemeDuel(i, sc)) {
+          seen.duel = 1;
+          const a = (window.GAME_DUEL && window.GAME_DUEL.arcade) || {};
+          out.push({ idx: i, kind: 'duel', emoji: a.emoji || '⚔️', label: a.label || L("Duel") });
+        }
+        continue;
+      }
+      if (seen[k] || !isPlayableNode(timeline[i], i)) continue;
+      seen[k] = 1;
+      out.push({ idx: i, kind: k, emoji: MINIGAME_EMOJI[k] || '🎲', label: MINIGAME_LABEL[k] || k });
+    }
+    return out;
+  }
+  function renderArcade() {
+    const grid = $('#arcade-grid'); if (!grid) return;
+    const list = arcadeEntries();
+    grid.innerHTML = list.length ? list.map(e =>
+      '<button class="arcade-card" data-action="arcade-play" data-idx="' + e.idx + '"><span class="arcade-emoji">' + escapeHtml(e.emoji) + '</span>' +
+      '<b class="arcade-name">' + escapeHtml(e.label) + '</b><span class="arcade-go">' + L("Jouer ▶") + '</span></button>').join('')
+      : '<p class="arcade-sub">' + L("Aucun mini-jeu dans cette partie.") + '</p>';
+  }
+  function openArcade() {
+    if (!arcadeUnlocked()) { toast(L("Gagne {{ton:campagne}} pour débloquer le mode arcade.")); return; }
+    showScreen('arcade'); renderArcade();
+  }
+  function playArcade(idx) {
+    if (!GameState.get().candidate) { toast(L("Choisissez d'abord {{un:candidat}}.")); return showScreen('candidate'); }
+    if (!timeline[idx]) return;
+    practice = { prevIdx: activeNodeIndex };
+    activeNodeIndex = idx;
+    window.GameHaptics?.light?.();
+    startScenario(0);
+  }
+  function endPractice(done) {
+    const p = practice; practice = null;
+    GameState.abortScenario();                 // popularité / axe d'avant la partie
+    const d = dlg;
+    if (p) activeNodeIndex = p.prevIdx;
+    showScreen('arcade'); renderArcade();
+    if (done && d) {
+      const res = d.result || ((d.kind && d.kind !== 'debat') ? miniGameResultText(d.kind, d.popDelta) : null);
+      toast((res && res.title) || L("Bien joué !"), 2600);
+    }
+  }
+
   async function endScenario() {
+    if (practice) return endPractice(true);   // mode arcade : rien n'est enregistré
     const storyWasNew = !GameState.isCompleted(activeNodeIndex);
     storyPending = null;
     GameState.markCompleted(activeNodeIndex, timeline, isPlayableNode);
@@ -5841,6 +5909,7 @@
       const endScreen = finalPopularity >= 75 ? 'end-win' : 'end-lose';   // victoire : popularité ≥ 75 %
       showScreen(endScreen);
       animateEndScreen(endScreen, finalElectors, finalPopularity);
+      if (endScreen === 'end-win') unlockArcade();
       if (endScreen === 'end-win') { const c = GameState.get().candidate; window.GameTrack?.event('campaign_win', { candidate: String(c && c.id || '') }); window.GameHaptics?.heavy(); setTimeout(() => window.GameHaptics?.success(), 220); }   // victoire : vibration forte
       else window.GameHaptics?.error();
       return;
@@ -8094,6 +8163,8 @@
           showScreen('candidate');
           break;
         case 'back-menu':       showScreen('menu');     break;
+        case 'open-arcade':     openArcade();           break;
+        case 'arcade-play':     playArcade(Number(target.dataset.idx)); break;
         case 'open-leaderboard': openLeaderboard();     break;
         case 'lb-more':          loadMoreLeaderboard(); break;
         case 'candidate-prev':  goToCandidate(currentCandidateIndex - 1); break;
