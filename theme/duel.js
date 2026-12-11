@@ -218,7 +218,7 @@
   // Visée : on redessine en continu (vent animé)
   function idle() {
     if (!G) return;
-    if (G.phase === 'aim' || (G.phase !== 'fly' && G.fx && G.fx.length) || G.shake > 0) draw();
+    if (G.phase !== 'fly' && G.phase !== 'end') draw();   // visée, impact, effets : le receveur court sur place
     G.idleRaf = requestAnimationFrame(idle);
   }
   function stop() {
@@ -308,7 +308,7 @@
       G.trail = (G.trail || []).concat([proj(x, f.range * u, G.ball.h)]).slice(-10);
       draw();
       if (u < 1) { G.anim = requestAnimationFrame(step); return; }
-      G.ball = null; G.trail = []; G.marks.push({ x: res.x, y: res.y, who, pts: res.pts });
+      G.phase = 'land'; G.ball = null; G.trail = []; G.marks.push({ x: res.x, y: res.y, who, pts: res.pts });
       burst(res, who);
       if (who === 'me') { G.my += res.pts; bump('.dl-side.me', G.my); } else { G.opp += res.pts; bump('.dl-side.op', G.opp); }
       popText(res.pts, who);
@@ -505,8 +505,39 @@
     c.strokeStyle = '#f4f1ea'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-5, 0); c.lineTo(5, 0); for (let i = -3; i <= 3; i += 2) { c.moveTo(i, -2); c.lineTo(i, 2); } c.stroke();
     c.restore();
   }
-  // receveur (pixel art) aux couleurs du joueur
+  // Receveur : planche de 4 images (générée par Grok, maillot vert recoloré aux couleurs du joueur)
+  const RCV = { img: null, ready: false, tinted: {} };
+  (() => { const im = new Image(); im.onload = () => { RCV.img = im; RCV.ready = true; }; im.src = 'theme/assets/duel/receiver.png'; })();
+  function rcvSheet(col) {
+    if (RCV.tinted[col]) return RCV.tinted[col];
+    const im = RCV.img, cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+    const x = cv.getContext('2d'); x.drawImage(im, 0, 0);
+    const m = /^#?([0-9a-f]{6})$/i.exec(col || ''), n = m ? parseInt(m[1], 16) : 0xff6a2b, tr = n >> 16, tg = (n >> 8) & 255, tb = n & 255;
+    const d = x.getImageData(0, 0, cv.width, cv.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) {
+      if (!a[i + 3]) continue;
+      const r = a[i], g = a[i + 1], b = a[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (g === mx && g - Math.max(r, b) > 40 && (mx - mn) / mx > .35) {          // vert du maillot et des chaussettes
+        const k = Math.min(1.35, g / 205);                                       // garde les ombres et reflets
+        a[i] = Math.min(255, tr * k); a[i + 1] = Math.min(255, tg * k); a[i + 2] = Math.min(255, tb * k);
+      }
+    }
+    x.putImageData(d, 0, 0);
+    return (RCV.tinted[col] = cv);
+  }
   function receiver(c, p) {
+    if (RCV.ready) {
+      const sheet = rcvSheet((G.opts.player && G.opts.player.color) || '#ff6a2b');
+      const fw = sheet.width / 4, fh = sheet.height, now = performance.now();
+      const run = G.phase !== 'end', f = run ? Math.floor(now / 120) % 4 : 0;
+      const h = Math.max(.8, p.s) * 3 * 54, w = fw * h / fh;
+      const bob = run ? Math.abs(Math.sin(now / 120 * Math.PI / 2)) * h * .025 : 0;
+      c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(p.x, p.y + 1, w * .32, w * .1, 0, 0, Math.PI * 2); c.fill();
+      const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false;
+      c.drawImage(sheet, f * fw, 0, fw, fh, Math.round(p.x - w / 2), Math.round(p.y - h - bob + h * .02), Math.round(w), Math.round(h));
+      c.imageSmoothingEnabled = sm;
+      return;
+    }
     const s = Math.max(.8, p.s) * 3, col = (G.opts.player && G.opts.player.color) || '#ff6a2b', R = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(p.x + x * s, p.y + y * s, w * s, h * s); };
     R(-6, -40, 12, 10, '#c9ced6'); R(-5, -39, 10, 8, col);                // casque
     R(-9, -30, 18, 6, col); R(-7, -24, 14, 10, col); R(-3, -27, 6, 5, '#fff');   // maillot + numéro

@@ -150,6 +150,9 @@
     },
 
     /* ---------- FONCTIONNALITÉS (true / false) ---------- */
+    // Musique de fond plus discrète : 40 % du réglage du joueur.
+    audio: { music: 0.4 },
+
     features: {
       multiplayer: true,     // duels de lancer en ligne (theme/duel.js) + clubs
       map: true,             // carte des 50 États (theme/map.js → GAME_MAP)
