@@ -726,12 +726,19 @@ window.MP = (() => {
     </div>`;
   }
 
+  // Sujet « Pour ou contre X ? » écrit par le serveur (anciens matchs) → traduit à l'affichage.
+  function dilemmaTxt(d) {
+    const m = /^Pour ou contre (.+?)\s*\?$/.exec(String(d || ''));
+    return m ? L("Pour ou contre {0} ?", [m[1]]) : String(d || '');
+  }
+
   // « Tu es POUR · Méringuon est CONTRE » (débat contre l'IA sur un sujet choisi).
   function stanceLine() {
     if (!cur || !cur.motion || !cur.stance || !mySide) return '';
     const other = mySide === 'p1' ? 'p2' : 'p1';
     const on = (cur[other] && cur[other].name || L("L'adversaire")).split(' ').slice(-1)[0];
-    return L("<div class=\"mp-stance\"><span class=\"me\">Tu es {0}</span> · <span>{1} est {2}</span></div>", [esc(String(cur.stance[mySide]).toUpperCase()), esc(on), esc(String(cur.stance[other]).toUpperCase())]);
+    const sideTxt = (v) => v === 'contre' ? L("CONTRE") : v === 'pour' ? L("POUR") : String(v).toUpperCase();
+    return L("<div class=\"mp-stance\"><span class=\"me\">Tu es {0}</span> · <span>{1} est {2}</span></div>", [esc(sideTxt(cur.stance[mySide])), esc(on), esc(sideTxt(cur.stance[other]))]);
   }
 
   // Le serveur efface les messages en fin de match → on garde une copie pour la carte de partage.
@@ -833,7 +840,7 @@ window.MP = (() => {
       if (cur.status === 'active' && !cur.judged && verdictAt && now < verdictAt) {
         const secs = Math.max(0, Math.ceil((verdictAt - now) / 1000));
         const tr = turns.map(turnHTML).join('');
-        box.innerHTML = L("\n          <div class=\"mp-match-head\">{0}</div>\n          <div class=\"mp-dilemma\">🗳️ {1}{2}</div>\n          <div class=\"mp-transcript\" id=\"mp-transcript\">{3}</div>\n          <div class=\"mp-verdict-wait\">🧑‍⚖️ Verdict dans <b id=\"mp-verdict-cd\">{4}</b>&nbsp;s — relis la dernière réplique&nbsp;!</div>", [vsHeader(false), esc(cur.dilemma || ''), stanceLine(), tr, secs]);
+        box.innerHTML = L("\n          <div class=\"mp-match-head\">{0}</div>\n          <div class=\"mp-dilemma\">🗳️ {1}{2}</div>\n          <div class=\"mp-transcript\" id=\"mp-transcript\">{3}</div>\n          <div class=\"mp-verdict-wait\">🧑‍⚖️ Verdict dans <b id=\"mp-verdict-cd\">{4}</b>&nbsp;s — relis la dernière réplique&nbsp;!</div>", [vsHeader(false), esc(dilemmaTxt(cur.dilemma)), stanceLine(), tr, secs]);
         const trEnd = $('mp-transcript'); if (trEnd) trEnd.scrollTop = trEnd.scrollHeight;   // on voit direct la dernière réplique
         afterVoiceRender();
         return;
@@ -849,7 +856,7 @@ window.MP = (() => {
     const remaining = Math.max(0, Math.ceil((turnStartAt() + TURN_MS - now) / 1000));
     const transcript = turns.map(turnHTML).join('');
 
-    box.innerHTML = L("\n      <div class=\"mp-match-head\">{0}</div>\n      <div class=\"mp-dilemma\">🗳️ {1}{2}</div>\n      <div class=\"mp-transcript\" id=\"mp-transcript\">{3}</div>\n      <div class=\"mp-turnbar\">\n        <span class=\"mp-tour\">Tour {4}/{5}</span>\n        <span class=\"mp-timer {6}\" id=\"mp-timer\">{7}s</span>\n      </div>\n      {8}\n      <button class=\"mp-end-btn\" id=\"mp-end-btn\" data-mp=\"end\">🤝 Terminer {{le:debat}}</button>\n    ", [vsHeader(false), esc(cur.dilemma || ''), stanceLine(), transcript || L("<p class=\"mp-empty\">Le premier joueur ouvre {{le:debat}}…</p>"), turns.length + 1, MAX_TURNS, remaining <= 10 ? 'low' : '', remaining, myTurn
+    box.innerHTML = L("\n      <div class=\"mp-match-head\">{0}</div>\n      <div class=\"mp-dilemma\">🗳️ {1}{2}</div>\n      <div class=\"mp-transcript\" id=\"mp-transcript\">{3}</div>\n      <div class=\"mp-turnbar\">\n        <span class=\"mp-tour\">Tour {4}/{5}</span>\n        <span class=\"mp-timer {6}\" id=\"mp-timer\">{7}s</span>\n      </div>\n      {8}\n      <button class=\"mp-end-btn\" id=\"mp-end-btn\" data-mp=\"end\">🤝 Terminer {{le:debat}}</button>\n    ", [vsHeader(false), esc(dilemmaTxt(cur.dilemma)), stanceLine(), transcript || L("<p class=\"mp-empty\">Le premier joueur ouvre {{le:debat}}…</p>"), turns.length + 1, MAX_TURNS, remaining <= 10 ? 'low' : '', remaining, myTurn
         ? L("<div class=\"mp-answer\">\n             <div class=\"mp-compose\" id=\"mp-compose\">\n               <textarea id=\"mp-answer\" maxlength=\"1500\" rows=\"4\" placeholder=\"{0}\"></textarea>\n               <button type=\"button\" class=\"mp-mic\" data-mp=\"mic\" aria-label=\"Enregistrer un message vocal\">{1}</button>\n             </div>\n             <div class=\"mp-rec\" id=\"mp-rec\" hidden>\n               <button type=\"button\" class=\"mp-rec-x\" data-mp=\"rec-cancel\" aria-label=\"Annuler le vocal\">✕</button>\n               <span class=\"mp-rec-dot\"></span><span class=\"mp-rec-t\" id=\"mp-rec-t\">0:00</span>\n               <span class=\"mp-rec-wave\" id=\"mp-rec-wave\"></span>\n               <button type=\"button\" class=\"mp-rec-send\" data-mp=\"rec-send\" aria-label=\"Envoyer le vocal\">{2}</button>\n             </div>\n             <button class=\"btn btn-primary btn-centered\" id=\"mp-send-btn\" data-mp=\"send\"><span class=\"btn-label btn-label-center\">Envoyer</span></button>\n           </div>", [turns.length === 0 ? L("Ouvre {{le:debat}} sur ce dilemme…") : L("Réplique à ton adversaire…"), MIC_SVG, SEND_SVG])
         : L("<p class=\"mp-wait\">✍️ {0} rédige sa réplique<span class=\"mp-dots\"></span></p>", [esc((owner === 'p1' ? cur.p1 && cur.p1.name : cur.p2 && cur.p2.name) || 'L\'adversaire')])]);
     const tr = $('mp-transcript'); if (tr) tr.scrollTop = tr.scrollHeight;
@@ -1219,7 +1226,7 @@ window.MP = (() => {
         <span class="mp-hist-res">${ico(m)}</span>
         <div class="mp-hist-body">
           <div class="mp-hist-vs"><strong>${esc(m.me)}</strong> vs ${esc(m.opp)}</div>
-          <div class="mp-hist-meta">${esc(m.dilemma || '')}</div>
+          <div class="mp-hist-meta">${esc(dilemmaTxt(m.dilemma))}</div>
           <div class="mp-hist-date">${new Date(m.at).toLocaleDateString(I18N.tag)}${m.forfeit ? L(" · par forfait") : ''}</div>
         </div>
         <span class="mp-hist-go">›</span>
@@ -1245,7 +1252,7 @@ window.MP = (() => {
       const turns = (log && log.turns) || [];
       const nameOf = by => (side ? (by === side ? row.me : row.opp) : (by === 'p1' ? L("Joueur 1") : L("Joueur 2"))) || '';
       const bubbles = turns.map(t => `<div class="mp-turn${side && t.by === side ? ' mine' : ''}"><span class="mp-turn-who">${esc(nameOf(t.by))}${t.voice ? L(" · 🎙️ vocal") : ''}</span><span class="mp-turn-txt">${esc(t.text)}</span></div>`).join('');
-      box.innerHTML = L("<button class=\"mp-hist-back\" data-mp=\"hist-back\">‹ Tous {{mes:debats}}</button>\n        <div class=\"mp-hist-head\">\n          <div class=\"mp-hist-vs\"><strong>{0}</strong> vs {1}</div>\n          <div class=\"mp-hist-date\">{2} · {3}{4}</div>\n        </div>\n        {5}\n        <div class=\"mp-hist-thread\">{6}</div>\n        {7}", [esc(row.me || ''), esc(row.opp || ''), row.at ? new Date(row.at).toLocaleDateString(I18N.tag, { day: 'numeric', month: 'long', year: 'numeric' }) : '', res, row.forfeit ? L(" par forfait") : '', (row.dilemma || (log && log.dilemma)) ? `<div class="mp-dilemma">🗳️ ${esc(row.dilemma || log.dilemma)}</div>` : '', bubbles || '<p class="mp-empty">' + (log ? L("Aucune réplique échangée.") : L("Les messages de {{ce:debat}} ne sont pas disponibles ({{debat}} joué avant cette mise à jour).")) + '</p>', log && log.verdict ? `<div class="mp-hist-verdict"><b>🧑‍⚖️ Verdict</b><p>${esc(log.verdict)}</p></div>` : '']);
+      box.innerHTML = L("<button class=\"mp-hist-back\" data-mp=\"hist-back\">‹ Tous {{mes:debats}}</button>\n        <div class=\"mp-hist-head\">\n          <div class=\"mp-hist-vs\"><strong>{0}</strong> vs {1}</div>\n          <div class=\"mp-hist-date\">{2} · {3}{4}</div>\n        </div>\n        {5}\n        <div class=\"mp-hist-thread\">{6}</div>\n        {7}", [esc(row.me || ''), esc(row.opp || ''), row.at ? new Date(row.at).toLocaleDateString(I18N.tag, { day: 'numeric', month: 'long', year: 'numeric' }) : '', res, row.forfeit ? L(" par forfait") : '', (row.dilemma || (log && log.dilemma)) ? `<div class="mp-dilemma">🗳️ ${esc(dilemmaTxt(row.dilemma || log.dilemma))}</div>` : '', bubbles || '<p class="mp-empty">' + (log ? L("Aucune réplique échangée.") : L("Les messages de {{ce:debat}} ne sont pas disponibles ({{debat}} joué avant cette mise à jour).")) + '</p>', log && log.verdict ? `<div class="mp-hist-verdict"><b>🧑‍⚖️ Verdict</b><p>${esc(log.verdict)}</p></div>` : '']);
     } catch (e) {
       if (e && e.data && e.data.code === 'premium_hist') { UI().openPaywall && UI().openPaywall(-1, 'debate'); return openHistory(); }
       box.innerHTML = L("<button class=\"mp-hist-back\" data-mp=\"hist-back\">‹ Tous {{mes:debats}}</button><p class=\"mp-empty\">{0}</p>", [esc((e && e.message) || L("Erreur de chargement."))]);
