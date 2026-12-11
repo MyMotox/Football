@@ -7707,3 +7707,11 @@ button.clan-btn.off { cursor: pointer; }/* Liste des partis : Rejoindre = vert, 
 .btn-unfiltered-yes .btn-arrow, .btn-unfiltered-no .btn-arrow { display: none; }
 .btn-unfiltered-no { width: 100%; justify-content: center; margin-top: 8px; }
 .tl-node.nocall .tl-bubble { opacity: .5; filter: grayscale(.6); }
+
+/* Côtés du cadre sur ordinateur : logo + nom (theme.js → brand.sideLogo) */
+.brand-side-logo { text-align: center; }
+.brand-side-logo .brand-logo { display: block; width: min(220px, 62%); height: auto; margin: 0 auto 20px; border-radius: 22%;
+  image-rendering: pixelated; box-shadow: 0 0 0 4px #000, 0 14px 34px rgba(0,0,0,.6); }
+.brand-side-logo [data-wordmark] { display: block; margin-top: 8px; color: #fff;
+  text-shadow: -3px 0 #000, 3px 0 #000, 0 -3px #000, 0 3px #000, -3px -3px #000, 3px -3px #000, -3px 3px #000, 3px 3px #000, 0 8px 18px rgba(0,0,0,.6); }
+.brand-side-logo [data-wordmark]:empty { display: none; }
