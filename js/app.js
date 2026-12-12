@@ -902,7 +902,6 @@
       return;
     }
     if (loadBtn) loadBtn.hidden = true;
-    const arcBtn = $('#btn-arcade'); if (arcBtn) arcBtn.hidden = !(currentUser && arcadeUnlocked());
 
     if (strip) strip.hidden = !currentUser;
     if (currentUser) $('#user-email').textContent = currentUser.email;

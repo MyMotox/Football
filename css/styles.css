@@ -7743,7 +7743,7 @@ button.clan-btn.off { cursor: pointer; }/* Liste des partis : Rejoindre = vert, 
 .arcade-card.locked { opacity: .78; }
 .arcade-card.locked .arcade-emoji { filter: grayscale(.5); }
 @keyframes arcadeGlow { 50% { box-shadow: 0 0 18px rgba(255,209,102,.35); } }
-.btn-arcade { margin-top: 8px; }
+
 
 /* Case « Mode arcade » au bout de la frise (campagne gagnée) */
 .tl-arcade { position: absolute; left: 50%; transform: translateX(-50%); z-index: 2; width: min(78%, 290px); }
