@@ -1469,7 +1469,8 @@
     const TOP = 50;
     const BUBBLE = 64;
     // Campagne gagnée : une case « Mode arcade » (plus large, centrée) suit la dernière case.
-    let showArcade = false; try { showArcade = visibleNodes.length > 0 && arcadeUnlocked(); } catch (_) {}
+    // seulement quand la campagne EN COURS est terminée (case finale jouée) ; cachée sinon, même si l'arcade a déjà été débloquée avant
+    let showArcade = false; try { showArcade = visibleNodes.length > 0 && electionNodeDone(); } catch (_) {}
     const ARC_H = 76;
     const arcY = TOP + visibleNodes.length * SLOT + BUBBLE / 2 + 6;
     const totalH = showArcade ? arcY + ARC_H / 2 + 170 : TOP + (visibleNodes.length - 1) * SLOT + BUBBLE + 30;
