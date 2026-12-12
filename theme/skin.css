@@ -130,3 +130,37 @@
   --flag-v: radial-gradient(circle at 7% 12%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 19% 12%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 31% 12%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 7% 30%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 19% 30%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 31% 30%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 7% 46%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 19% 46%, #fff 0 1.1px, transparent 1.5px), radial-gradient(circle at 31% 46%, #fff 0 1.1px, transparent 1.5px), linear-gradient(#3c3b6e, #3c3b6e) 0 0 / 40% 54% no-repeat, repeating-linear-gradient(180deg, #b22234 0 7.69%, #fff 7.69% 15.38%);
   --flag-a: #3c3b6e; --flag-b: #b22234;
 }
+
+/* ===== Boutique de footballs : visuels Grok (stade « jackpot » + bourse / caisse / coffre) ===== */
+.bshop { padding-top: 0; }
+.bshop .modal-mini-icon { display: none; }
+.bshop::before {
+  content: ''; display: block; height: 170px; margin: 0 -24px 0; border-radius: 22px 22px 0 0;
+  background: url('assets/packs/hero.jpg') center 45% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent);
+}
+.bshop .modal-title { position: relative; margin-top: -40px; font-size: 22px; color: #ffd54f;
+  text-shadow: 0 3px 0 #1a0f00, 0 0 18px rgba(255, 190, 60, .55); }
+.bshop .bshop-desc { margin-top: 6px; }
+.bshop .bshop-card { overflow: hidden; }
+.bshop .bshop-card .bshop-img { width: 88px; height: 88px; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
+.bshop .bshop-card.popular {
+  border-color: #ffc83d; box-shadow: 0 0 0 1px #ffc83d, 0 0 24px rgba(255, 190, 60, .35);
+  background: linear-gradient(135deg, rgba(255, 200, 61, .16), rgba(255, 122, 47, .08)), var(--bg-card);
+}
+.bshop .bshop-card.popular .bshop-img { width: 104px; height: 104px; animation: bshopBob 2.4s ease-in-out infinite; }
+.bshop .bshop-card.popular .bshop-pop { background: linear-gradient(90deg, #ffc83d, #ff7a2f); color: #2a1400; }
+.bshop .bshop-card.popular .bshop-price { color: #ffd54f; font-size: 22px; }
+.bshop .bshop-card.popular::after {   /* reflet qui balaie la carte */
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16), transparent);
+  animation: bshopShine 3.2s ease-in-out infinite;
+}
+@keyframes bshopBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes bshopShine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@media (max-width: 400px) {
+  .bshop .bshop-card .bshop-img { width: 70px; height: 70px; }
+  .bshop .bshop-card.popular .bshop-img { width: 84px; height: 84px; }
+  .bshop::before { height: 140px; }
+}
+@media (prefers-reduced-motion: reduce) { .bshop .bshop-card.popular .bshop-img, .bshop .bshop-card.popular::after { animation: none; } }
